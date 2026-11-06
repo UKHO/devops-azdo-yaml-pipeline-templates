@@ -20,13 +20,14 @@ pr:
 jobs:
   - template: jobs/terraform_build.yml@AzDOPipelineTemplates
     parameters:
-      TerraformVersion: 1.13.0
-      RelativePathToTerraformFiles: tests/shared_resources/snyk_iac/insecure
-      Checks:
-        - Check: UkhoSnykIacScan
-          ServiceConnection: Snyk
-          Organization: devops-chapter
-          TreatAsWarnings: true
+      TerraformBuildConfig:
+        TerraformVersion: 1.13.0
+        RelativePathToTerraformFiles: tests/shared_resources/snyk_iac/insecure
+        Checks:
+          - Check: UkhoSnykIacScan
+            ServiceConnection: Snyk
+            Organization: devops-chapter
+            TreatAsWarnings: true
 
   - job: ValidateResults
     dependsOn:

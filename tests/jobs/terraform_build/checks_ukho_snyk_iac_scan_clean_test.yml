@@ -23,10 +23,11 @@ variables:
 jobs:
   - template: jobs/terraform_build.yml@AzDOPipelineTemplates
     parameters:
-      TerraformVersion: 1.13.0
-      RelativePathToTerraformFiles: tests/shared_resources/snyk_iac/clean
-      Checks:
-        - Check: UkhoSnykIacScan
-          ServiceConnection: Snyk
-          Organization: $(SnykOrgId)
-          Debug: true
+      TerraformBuildConfig:
+        TerraformVersion: 1.13.0
+        RelativePathToTerraformFiles: tests/shared_resources/snyk_iac/clean
+        Checks:
+          - Check: UkhoSnykIacScan
+            ServiceConnection: Snyk
+            Organization: $(SnykOrgId)
+            Debug: true
