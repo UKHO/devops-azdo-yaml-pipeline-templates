@@ -14,6 +14,7 @@
 #   - UsePowerShellCoreOnWindows (boolean, optional): Use PowerShell Core (pwsh.exe) on Windows. Default: false
 #   - WorkingDirectory (string, optional): Working directory for the script. Default: ''
 #   - FailOnStandardError (boolean, optional): Fail on standard error. Default: false
+#   - ContinueOnError (boolean, optional): When true, a failure marks the step as SucceededWithIssues (a warning) and the job carries on. Default: false
 #
 # Example Usage:
 #   - template: tasks/powershell.yml
@@ -84,12 +85,19 @@ parameters:
     default: false
     displayName: 'Fail on standard error'
 
+  - name: ContinueOnError
+    type: boolean
+    default: false
+    displayName: 'Mark a failure as SucceededWithIssues (warning) and let the job carry on'
+
 steps:
   - task: PowerShell@2
     ${{ if ne(parameters.TaskName, '') }}:
       name: ${{ parameters.TaskName }}
       displayName: 'PowerShell ${{ parameters.TaskName }}'
     env: ${{ parameters.TaskEnvironmentVariables }}
+    ${{ if parameters.ContinueOnError }}:
+      continueOnError: true
     inputs:
       targetType: '${{ parameters.TargetType }}'
       ${{ if and(eq(parameters.TargetType, 'filePath'), ne(parameters.ScriptFilePath, '')) }}:

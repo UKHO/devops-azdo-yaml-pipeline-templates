@@ -93,6 +93,17 @@ $validTestCases = @(
       "failOnStderr: true"
       "pwsh: true"
     )
+  },
+  @{
+    Description = "with ContinueOnError enabled"
+    Parameters = @{
+      TargetType = "inline"
+      InlineScript = "Write-Host 'Hello'"
+      ContinueOnError = $true
+    }
+    ExpectedYaml = @(
+      "continueOnError: true"
+    )
   }
 )
 
