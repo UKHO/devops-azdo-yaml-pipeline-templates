@@ -3,6 +3,8 @@ $repoRoot = git rev-parse --show-toplevel
 
 # Branch coverage (tasks/powershell.yml):
 #   if TaskName != ''                               -> "with TaskName" (entered), "inline script" (not entered)
+#   if TaskDisplayName != ''                        -> "with TaskName and TaskDisplayName", "with TaskDisplayName only" (entered)
+#   elseif TaskName != ''                           -> "with TaskName" (entered), "inline script" (neither branch entered)
 #   if TargetType == filePath and ScriptFilePath    -> "file script" (entered)
 #   if TargetType == filePath and ScriptFileArguments -> "file script with arguments" (entered), "file script" (not entered)
 #   if TargetType == inline and InlineScript        -> "inline script" (entered)
@@ -55,6 +57,30 @@ $validTestCases = @(
     ExpectedYaml = @(
       "name: SetVersion"
       "displayName: PowerShell SetVersion"
+    )
+  },
+  @{
+    Description = "with TaskName and TaskDisplayName, which overrides the default label"
+    Parameters = @{
+      TargetType = "inline"
+      InlineScript = "Write-Host 'Hello'"
+      TaskName = "SetVersion"
+      TaskDisplayName = "Set the build version"
+    }
+    ExpectedYaml = @(
+      "name: SetVersion"
+      "displayName: Set the build version"
+    )
+  },
+  @{
+    Description = "with TaskDisplayName only"
+    Parameters = @{
+      TargetType = "inline"
+      InlineScript = "Write-Host 'Hello'"
+      TaskDisplayName = "Say hello"
+    }
+    ExpectedYaml = @(
+      "displayName: Say hello"
     )
   },
   @{

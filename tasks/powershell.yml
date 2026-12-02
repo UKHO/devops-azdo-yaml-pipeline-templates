@@ -7,6 +7,7 @@
 # Parameters:
 #   - TaskEnvironmentVariables (object, optional): Environment variables to be passed to the task. Default: {}
 #   - TaskName (string, optional): Task name for the powershell task. Default: ''
+#   - TaskDisplayName (string, optional): Label shown in the pipeline UI. When empty, 'PowerShell <TaskName>' is used if TaskName is set. Default: ''
 #   - TargetType (string, required): 'filePath' or 'inline'. Determines script execution mode.
 #   - ScriptFilePath (string, optional): Path to the PowerShell script (when TargetType is filePath). Default: ''
 #   - InlineScript (string, optional): Inline PowerShell script (when TargetType is inline). Default: ''
@@ -44,6 +45,11 @@ parameters:
     type: string
     default: ''
     displayName: 'Task name for the powershell task'
+
+  - name: TaskDisplayName
+    type: string
+    default: ''
+    displayName: 'Label shown in the pipeline UI (defaults to PowerShell <TaskName>)'
 
   # PowerShell Task Inputs
 
@@ -94,6 +100,9 @@ steps:
   - task: PowerShell@2
     ${{ if ne(parameters.TaskName, '') }}:
       name: ${{ parameters.TaskName }}
+    ${{ if ne(parameters.TaskDisplayName, '') }}:
+      displayName: '${{ parameters.TaskDisplayName }}'
+    ${{ elseif ne(parameters.TaskName, '') }}:
       displayName: 'PowerShell ${{ parameters.TaskName }}'
     env: ${{ parameters.TaskEnvironmentVariables }}
     ${{ if parameters.ContinueOnError }}:
