@@ -14,6 +14,7 @@ jobs:
       # Pool: ''                                     # Agent pool to run this job on; empty uses the pipeline/stage default pool.
       # DependsOn:                                   # (list) Jobs this job depends on. Defaults to an empty list.
       # Condition: succeeded()                       # Condition controlling whether this job runs.
+      # CheckoutAlias: 'AzDOPipelineTemplates'       # Repository alias used to check out this template repo for check scripts. Internal usage only.
 
       # AdditionalFilesToPackage:                    # (list) Extra files/folders to bundle into the artifact alongside the terraform files. Defaults to an empty list. Example item structure:
       #   - SourceDirectory: 'config/shared'         # Relative path from repo root to source directory.
