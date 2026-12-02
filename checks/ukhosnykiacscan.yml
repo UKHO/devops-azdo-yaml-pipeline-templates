@@ -129,6 +129,7 @@ steps:
   - template: /tasks/powershell.yml
     parameters:
       TaskName: SnykReportCheck_iac${{ iif(ne(parameters.Name, ''), format('_{0}', parameters.Name), '') }}
+      TaskDisplayName: "Snyk iac report check${{ iif(ne(parameters.Name, ''), format(' ({0})', parameters.Name), '') }}"
       TargetType: filePath
       ScriptFilePath: $(ScriptDirectory)/snyk/snyk_report_check.ps1
       ScriptFileArguments: -ReportFilePath "$(Agent.TempDirectory)/snyk-iac${{ iif(ne(parameters.Name, ''), format('-{0}', parameters.Name), '') }}.json"

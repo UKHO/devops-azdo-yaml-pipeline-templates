@@ -37,6 +37,7 @@ $validTestCases = @(
       'reportFileName: snyk-iac'
       'task: UkhoSnykScanTask@0*name: SnykReportCheck_iac*filePath: $(ScriptDirectory)/snyk/snyk_report_check.ps1'
       'arguments: -ReportFilePath "$(Agent.TempDirectory)/snyk-iac.json"'
+      'displayName: Snyk iac report check'
     )
   },
   @{
@@ -46,6 +47,7 @@ $validTestCases = @(
       'name: SnykScanTask_iac_Modules'
       'reportFileName: snyk-iac-Modules'
       'name: SnykReportCheck_iac_Modules'
+      'displayName: Snyk iac report check (Modules)'
       'arguments: -ReportFilePath "$(Agent.TempDirectory)/snyk-iac-Modules.json"'
     )
   },
