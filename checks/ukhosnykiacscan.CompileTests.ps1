@@ -35,6 +35,8 @@ $validTestCases = @(
       'severityThreshold: low'
       'failOnIssues: true'
       'reportFileName: snyk-iac'
+      'task: UkhoSnykScanTask@0*name: SnykReportCheck_iac*filePath: $(ScriptDirectory)/snyk/snyk_report_check.ps1'
+      'arguments: -ReportFilePath "$(Agent.TempDirectory)/snyk-iac.json"'
     )
   },
   @{
@@ -43,13 +45,15 @@ $validTestCases = @(
     ExpectedYaml = @(
       'name: SnykScanTask_iac_Modules'
       'reportFileName: snyk-iac-Modules'
+      'name: SnykReportCheck_iac_Modules'
+      'arguments: -ReportFilePath "$(Agent.TempDirectory)/snyk-iac-Modules.json"'
     )
   },
   @{
-    Description = "with TreatAsWarnings true, which sets continueOnError"
+    Description = "with TreatAsWarnings true, which sets continueOnError on the scan and the report check"
     Parameters = $required.Clone() + @{ TreatAsWarnings = $true }
     ExpectedYaml = @(
-      'continueOnError: true'
+      'task: UkhoSnykScanTask@0*continueOnError: true*name: SnykReportCheck_iac*continueOnError: true'
     )
   },
   @{
