@@ -215,6 +215,21 @@ $validTestCases = @(
       'testDirectory: $(TerraformWorkingDirectory)',
       'reportFileName: snyk-iac'
     )
+  },
+  @{
+    Description = "Checks with UkhoSnykIacScan verifies the report with the script from this repository"
+    Parameters = @{
+      Checks = @"
+ - Check: UkhoSnykIacScan
+   ServiceConnection: Snyk
+   Organization: my-team
+"@
+    }
+    ExpectedYaml = @(
+      'name: ScriptDirectory*value: $(RepositoryDirectory)/scripts',
+      'task: UkhoSnykScanTask@0*name: SnykReportCheck_iac*RemoveTerraformDirectory',
+      'filePath: $(ScriptDirectory)/snyk/snyk_report_check.ps1'
+    )
   }
 )
 
@@ -272,9 +287,10 @@ $invalidTestCases = @(
 # RUN TESTS
 # ============================================================================
 
-# PreviousJob is appended so that cases can set DependsOn to an existing job
+# PreviousJob is appended so that cases can set DependsOn to an existing job.
+# AzDOPipelineTemplates is replaced with self because the compile API has no such repository resource.
 Run-Tests `
   -YamlPath "jobs/terraform_build.yml" `
-  -TransformYamlFunction { param($yaml) return $yaml + "`n  - job: PreviousJob`n    steps:`n      - script: echo PreviousJob`n" } `
+  -TransformYamlFunction { param($yaml) return ($yaml -replace 'AzDOPipelineTemplates', 'self') + "`n  - job: PreviousJob`n    steps:`n      - script: echo PreviousJob`n" } `
   -ValidTestCases $validTestCases `
   -InvalidTestCases $invalidTestCases
