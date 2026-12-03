@@ -199,6 +199,37 @@ $validTestCases = @(
       'name: TerraformTask_validate*name: TerraformTask_fmt*RemoveTerraformDirectory',
       'terraform fmt -check -diff -recursive'
     )
+  },
+  @{
+    Description = "Checks with UkhoSnykIacScan scans the Terraform working directory after validate"
+    Parameters = @{
+      Checks = @"
+ - Check: UkhoSnykIacScan
+   ServiceConnection: Snyk
+   Organization: my-team
+"@
+    }
+    ExpectedYaml = @(
+      'name: TerraformTask_validate*task: UkhoSnykScanTask@0*RemoveTerraformDirectory',
+      'testType: iac',
+      'testDirectory: $(TerraformWorkingDirectory)',
+      'reportFileName: snyk-iac'
+    )
+  },
+  @{
+    Description = "Checks with UkhoSnykIacScan verifies the report with the script from this repository"
+    Parameters = @{
+      Checks = @"
+ - Check: UkhoSnykIacScan
+   ServiceConnection: Snyk
+   Organization: my-team
+"@
+    }
+    ExpectedYaml = @(
+      'name: ScriptDirectory*value: $(RepositoryDirectory)/scripts',
+      'task: UkhoSnykScanTask@0*name: SnykReportCheck_iac*RemoveTerraformDirectory',
+      'filePath: $(ScriptDirectory)/snyk/snyk_report_check.ps1'
+    )
   }
 )
 
@@ -238,7 +269,7 @@ $invalidTestCases = @(
  - Check: NotValidCheck
 "@
     }
-    ErrorMessage = "Invalid Checks: 'NotValidCheck' is not a supported check for terraform_build. Supported: TerraformFormat."
+    ErrorMessage = "Invalid Checks: 'NotValidCheck' is not a supported check for terraform_build. Supported: TerraformFormat, UkhoSnykIacScan."
   },
   @{
     # Without a guard in the job, this builds the path /checks/../tasks/terraform.yml; the schema error must still fail the compile.
@@ -256,9 +287,10 @@ $invalidTestCases = @(
 # RUN TESTS
 # ============================================================================
 
-# PreviousJob is appended so that cases can set DependsOn to an existing job
+# PreviousJob is appended so that cases can set DependsOn to an existing job.
+# AzDOPipelineTemplates is replaced with self because the compile API has no such repository resource.
 Run-Tests `
   -YamlPath "jobs/terraform_build.yml" `
-  -TransformYamlFunction { param($yaml) return $yaml + "`n  - job: PreviousJob`n    steps:`n      - script: echo PreviousJob`n" } `
+  -TransformYamlFunction { param($yaml) return ($yaml -replace 'AzDOPipelineTemplates', 'self') + "`n  - job: PreviousJob`n    steps:`n      - script: echo PreviousJob`n" } `
   -ValidTestCases $validTestCases `
   -InvalidTestCases $invalidTestCases

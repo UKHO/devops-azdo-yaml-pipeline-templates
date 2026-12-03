@@ -8,7 +8,19 @@ All notable changes to this repository are documented in this file.
 
 - Added an optional `Checks` list to `terraform_build`, so you can switch on extra quality checks that run after `terraform validate` and before the artifact is packaged. Each entry is `- Check: <Name>` plus any settings for that check; every check accepts `Name` (needed when the same check is listed more than once) and `TreatAsWarnings` (report problems as warnings instead of failing the build). Unsupported or misspelt checks are rejected when the pipeline is queued. Defaults to an empty list, so existing builds are unchanged.
 - Added the `TerraformFormat` check, which fails the build when Terraform files are not formatted canonically (`terraform fmt -check`). Set `Recursive: false` to check only the top-level folder.
-- Added Build Checks user documentation, with a page per check.
+- Added the `UkhoSnykIacScan` check, which scans the build's Terraform for security misconfigurations with the UKHO Snyk scan task and fails on issues at or above `SeverityThreshold` (default `low`) or on any scan error. Set `TreatAsWarnings: true` to report these as a warning instead. A JSON report named `snyk-iac` (or `snyk-iac-<Name>`) is attached to the run, and results are only uploaded to Snyk if you pass `--report` in `AdditionalArguments`. `ServiceConnection` and `Organization` are required. Set `Debug: true` to turn on Snyk CLI debug logging (`-d`) in the step log.
+- The `UkhoSnykIacScan` check needs the UKHO Azure Pipeline Scan Task extension, a Snyk Enterprise plan (for the service account), and a Snyk Authentication service connection. Consumers who don't use the check need none of these.
+- The `UkhoSnykIacScan` check scans the files of downloaded Terraform modules but does not evaluate module calls or their input values; scan a Terraform plan separately for that coverage.
+- The `UkhoSnykIacScan` check fails (or warns, with `TreatAsWarnings`) when the scan does not produce a valid JSON report. This catches scans that never ran, such as when `AdditionalArguments` contains an argument `snyk iac test` does not support and the Snyk CLI prints its help instead of scanning.
+- The `UkhoSnykIacScan` check's steps are shown in the run as `Snyk iac scan` and `Snyk iac report check`, with ` (<Name>)` added when `Name` is set.
+- Added an end-to-end test for the `UkhoSnykIacScan` check with an `Organization` that does not exist, confirming the scan error is reported (as a warning, with `TreatAsWarnings`) rather than passing silently.
+- Added an optional `CheckoutAlias` parameter to `terraform_build` (default `AzDOPipelineTemplates`, internal/testing use), matching `terraform_deploy`. When `UkhoSnykIacScan` is selected, the build job also checks out this template repository so the check can run its scripts; your template repository resource must be named `AzDOPipelineTemplates`. Builds without the check are unchanged.
+- Added Build Checks user documentation, with a page per check, including a Prerequisites section for checks that need an extension or service connection.
+
+### Changed
+
+- Check names and their settings are now part of the versioned public API: removing or renaming a check or setting, changing a default, or making a check stricter is a breaking change.
+- Opt-in build checks may now depend on a licensed or internal Azure DevOps extension, listed under Prerequisites on the check's page. You only need that extension if you use the check.
 
 ## 0.4.0 - 2026-10-23
 

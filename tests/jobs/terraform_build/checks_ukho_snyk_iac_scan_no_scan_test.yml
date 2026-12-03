@@ -1,0 +1,53 @@
+resources:
+  repositories:
+    - repository: AzDOPipelineTemplates
+      type: github
+      endpoint: UKHO
+      name: UKHO/devops-azdo-yaml-pipeline-templates
+      ref: ${{ variables['Build.SourceBranch'] }} # Build.SourceBranch doesn't work when you click 'Validate' must click the 'Download full YAML' button as it triggers a build
+
+pool:
+  name: 'Mare Nubium'
+
+trigger: none
+
+pr:
+  branches:
+    include:
+      - main
+  drafts: false
+
+variables:
+  - group: DevOpsChapterAzureSubscription
+
+# '--help' makes the Snyk CLI print its help and exit 0 without scanning, so the task reports success
+# with no report. The report check must catch this. TreatAsWarnings keeps the pipeline green, and
+# ValidateResults asserts the build was SucceededWithIssues rather than Succeeded.
+jobs:
+  - template: jobs/terraform_build.yml@AzDOPipelineTemplates
+    parameters:
+      TerraformVersion: 1.13.0
+      RelativePathToTerraformFiles: tests/shared_resources/snyk_iac/clean
+      Checks:
+        - Check: UkhoSnykIacScan
+          ServiceConnection: Snyk
+          Organization: $(SnykOrgId)
+          AdditionalArguments: --help
+          TreatAsWarnings: true
+
+  - job: ValidateResults
+    dependsOn:
+      - TerraformBuild_TerraformArtifact
+    variables:
+      - name: TerraformBuildResult
+        value: $[ dependencies.TerraformBuild_TerraformArtifact.result ]
+        readonly: true
+    steps:
+      - checkout: none
+      - pwsh: |
+          if ($env:TERRAFORM_BUILD_RESULT -ne 'SucceededWithIssues') {
+            throw "Expected the Snyk report check to catch a scan that never ran (SucceededWithIssues), got '$env:TERRAFORM_BUILD_RESULT'."
+          }
+        displayName: 'Assert the Snyk report check caught the scan that did not run'
+        env:
+          TERRAFORM_BUILD_RESULT: $(TerraformBuildResult)
