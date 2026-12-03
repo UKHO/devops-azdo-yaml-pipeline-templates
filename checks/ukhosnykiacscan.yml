@@ -23,7 +23,8 @@
 #
 # Parameters:
 #   Supplied by the calling job (consumers never set this):
-#   - WorkingDirectory (string, required): Folder containing the Terraform files.
+#   - WorkingDirectory (string, required): Folder to scan. Internal only, so it is not part of the versioned
+#     interface: only build jobs in this repository set it, and it may change at any time.
 #   Common check contract:
 #   - Name (string, optional): Label for this entry. Required (and unique) when the check is listed more
 #     than once. Letters, digits and underscores only, because it becomes part of the step name. Default: ''
@@ -40,9 +41,7 @@
 #   - Prerequisites: the UKHO Snyk extension installed in the organisation, a Snyk Enterprise plan (for the
 #     service account), a Snyk Authentication service connection authorised for the pipeline, and outbound
 #     internet access to Snyk from the agent.
-#   - The scan is recursive and runs after 'terraform init', so the files of modules downloaded into
-#     .terraform/ are scanned too. Snyk's static scan does not support external modules, though, so module
-#     calls and their input values are not evaluated; that needs a separate Terraform plan scan.
+#   - The scan is recursive: it covers every supported IaC file in WorkingDirectory and its subfolders.
 #   - Any issue at or above SeverityThreshold, and any scan error, fails the step. The task's own
 #     failOnIssues switch is deliberately not exposed, because turning it off also hides scan errors.
 #   - Reports are attached to the build (not packaged), named 'snyk-iac' or 'snyk-iac-<Name>'.
@@ -91,6 +90,9 @@ parameters:
       - critical
     displayName: 'Lowest severity that fails the check'
 
+  # WARNING: an argument 'snyk iac test' does not support does not fail the Snyk CLI. It prints its help
+  # and exits 0 without scanning, so the Snyk step alone would show as passed. Step 4 (the report check)
+  # catches this by failing when no valid JSON report was written.
   - name: AdditionalArguments
     type: string
     default: ''
