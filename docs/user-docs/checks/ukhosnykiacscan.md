@@ -34,11 +34,12 @@ The check scans the build job's Terraform working directory (`RelativePathToTerr
 
 ## Behaviour
 
-- **What fails the build:** any issue at or above `SeverityThreshold`, and any scan error such as an invalid token or no Terraform files found. To report these as a warning instead, set `TreatAsWarnings: true`; there is no setting that hides them.
+- **What fails the build:** any issue at or above `SeverityThreshold`, and any scan error such as an invalid token, an `Organization` that does not exist, or no Terraform files found. To report these as a warning instead, set `TreatAsWarnings: true`; there is no setting that hides them.
 - **Scans that never ran also fail:** after the scan, the check confirms the JSON report exists and is valid. If the Snyk CLI is given an argument that `snyk iac test` does not support, it prints its help and exits without scanning, and the Snyk step on its own would show as passed. The check catches this and fails (or warns, with `TreatAsWarnings`). If you see this, check `AdditionalArguments` against the [`iac test` options](https://docs.snyk.io/developer-tools/snyk-cli/commands/iac-test).
 - **External modules are only partly covered:** the check runs after `terraform init`, so the `.tf` files of modules downloaded into `.terraform/` are scanned as files. However, [Snyk's static Terraform scan does not support external modules](https://docs.snyk.io/developer-tools/snyk-cli/scan-and-maintain-projects-using-the-cli/snyk-cli-for-iac/test-your-iac-files/terraform-files), so it does not check how you call a module or the input values you pass to it. To cover the resources your modules actually create, also scan a Terraform plan (`snyk iac test` on a `terraform show -json` plan file); built-in support for this in the deploy jobs is tracked in [#109](https://github.com/UKHO/devops-azdo-yaml-pipeline-templates/issues/109).
 - **Reports:** a JSON report named `snyk-iac` (or `snyk-iac-<Name>`) is attached to the run. It is not added to the Terraform artifact. The task currently also attaches an HTML report and shows the results on a scan report tab. All reports come from the task and are not covered by versioning.
 - **Results in Snyk:** results are not uploaded to Snyk unless you add `--report` to `AdditionalArguments`.
+- **Steps in the run:** the check adds two steps, shown as `Snyk iac scan` and `Snyk iac report check`. When you set `Name`, it is added in brackets, for example `Snyk iac report check (Modules)`.
 
 ---
 
@@ -79,7 +80,7 @@ Checks:
     TreatAsWarnings: true
 ```
 
-**Live example**: [`tests/jobs/terraform_build/checks_ukho_snyk_iac_scan_treat_as_warnings_test.yml`](../../../tests/jobs/terraform_build/checks_ukho_snyk_iac_scan_treat_as_warnings_test.yml), and [`tests/jobs/terraform_build/checks_ukho_snyk_iac_scan_no_scan_test.yml`](../../../tests/jobs/terraform_build/checks_ukho_snyk_iac_scan_no_scan_test.yml) for a scan that never ran
+**Live example**: [`tests/jobs/terraform_build/checks_ukho_snyk_iac_scan_treat_as_warnings_test.yml`](../../../tests/jobs/terraform_build/checks_ukho_snyk_iac_scan_treat_as_warnings_test.yml), and [`tests/jobs/terraform_build/checks_ukho_snyk_iac_scan_no_scan_test.yml`](../../../tests/jobs/terraform_build/checks_ukho_snyk_iac_scan_no_scan_test.yml) for a scan that never ran, and [`tests/jobs/terraform_build/checks_ukho_snyk_iac_scan_invalid_organization_test.yml`](../../../tests/jobs/terraform_build/checks_ukho_snyk_iac_scan_invalid_organization_test.yml) for an `Organization` that does not exist
 
 ### Upload Results to Snyk
 
