@@ -26,7 +26,6 @@ pr:
       - main
   drafts: true
 
-# Must match var.azdo_agent_pool_name in cicd/ukho.tfvars (the pipeline is authorised for that queue)
 pool:
   name: Mare Nectaris
 

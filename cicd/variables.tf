@@ -26,16 +26,3 @@ variable "github_serviceconnection_name" {
     error_message = "Service connection name must be 1-128 characters and cannot contain: ' \" / \\ [ ] : | < > + = ; ? *"
   }
 }
-
-variable "azdo_agent_pool_name" {
-  type        = string
-  description = "Name of the Azure DevOps agent pool to use for pipeline execution"
-  validation {
-    condition = (
-      length(var.azdo_agent_pool_name) > 0 &&
-      length(var.azdo_agent_pool_name) <= 128 &&
-      can(regex("^[^'\"/\\\\\\[\\]:|<>+=;?*]+$", var.azdo_agent_pool_name))
-    )
-    error_message = "Agent pool name must be 1-128 characters and cannot contain: ' \" / \\ [ ] : | < > + = ; ? *"
-  }
-}

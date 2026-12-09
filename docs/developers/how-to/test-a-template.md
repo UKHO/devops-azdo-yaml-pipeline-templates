@@ -132,6 +132,17 @@ Set `ErrorMessage` to the **full** error message the case should produce, not a 
 
 To find the exact text, run the case once with a placeholder `ErrorMessage`; the failure output shows the message Azure DevOps returned. Leave out only parts that come from the test harness rather than the template, such as a `Job Job:` prefix.
 
+## Choosing the Agent Pool
+
+Every `tests/**/*_test.yml` declares its `pool:` explicitly in the YAML. Nothing relies on a default pool set on the pipeline definition.
+
+| Pool                                | Use for                                                                                                                                                                   |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Azure-UKHO-Engineering`            | Only test pipelines that need access to the Azure tenant: they deploy or destroy real resources, or plan against real Terraform state through an Azure service connection or backend. |
+| `Mare Nectaris` or `Mare Nubium`    | Every other test pipeline, such as those that build, validate or scan fake Terraform, or only compile templates.                                                          |
+
+Access to the agent pools, environment, service connection and variable group is set to "Open access" in Azure DevOps. It is not managed by Terraform, so `cicd/` does not authorise pipelines for any pool. The `pool:` in the YAML alone decides where a test runs.
+
 ## Pull Request Process
 
 1. Create a **draft PR** early for initial feedback.
