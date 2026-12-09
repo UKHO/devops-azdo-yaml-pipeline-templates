@@ -44,6 +44,14 @@ parameters:
     default: []
     displayName: 'Build checks to run after terraform validate, in order (for example "- Check: TerraformFormat")'
 
+  - name: CheckoutAlias
+    type: string
+    default: AzDOPipelineTemplates
+    values:
+      - AzDOPipelineTemplates
+      - self
+    displayName: 'The checkout alias for the template repository, used by checks that run scripts (testing purposes)'
+
 jobs:
   - job: TerraformBuild_${{ parameters.ArtifactName }}
     displayName: "Build '${{ parameters.ArtifactName }}' Terraform Artifact"
@@ -65,6 +73,16 @@ jobs:
       - name: TerraformWorkingDirectory
         value: $(RepositoryDirectory)/${{ parameters.RelativePathToTerraformFiles }}
         readonly: true
+      - name: CheckoutPath
+        value: devops-azdo-yaml-pipeline-templates
+        readonly: true
+      # When CheckoutAlias is self, this repository is already checked out as the build repository
+      - name: ScriptDirectory
+        ${{ if eq(parameters.CheckoutAlias, 'self') }}:
+          value: $(RepositoryDirectory)/scripts
+        ${{ else }}:
+          value: $(Pipeline.Workspace)/$(CheckoutPath)/scripts
+        readonly: true
 
     steps:
       - ${{ if ne(length(parameters.Checks), 0) }}:
@@ -76,6 +94,15 @@ jobs:
         displayName: 'Checkout self repository'
         clean: true
         path: $(RepositoryCheckoutFolderName)
+
+      # Checks that run scripts from this repository need it checked out. Only check it out when such a
+      # check is selected, so builds without them are unchanged. Match the whole '"Check": "<name>"' pair so a
+      # setting value (such as Name: UkhoSnykIacScan) does not trigger it. format() supplies the space after
+      # the colon, because ': ' inside this YAML key would break parsing (same pattern as the schema).
+      - ${{ if and(ne(parameters.CheckoutAlias, 'self'), contains(lower(convertToJson(parameters.Checks)), format('"check":{0}"ukhosnykiacscan"', ' '))) }}:
+          - checkout: ${{ parameters.CheckoutAlias }}
+            displayName: 'Checkout template repository (for check scripts)'
+            path: $(CheckoutPath)
 
       - download: none
 

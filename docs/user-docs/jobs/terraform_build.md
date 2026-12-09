@@ -14,6 +14,7 @@ jobs:
       # Pool: ''                                     # Agent pool to run this job on; empty uses the pipeline/stage default pool.
       # DependsOn:                                   # (list) Jobs this job depends on. Defaults to an empty list.
       # Condition: succeeded()                       # Condition controlling whether this job runs.
+      # CheckoutAlias: 'AzDOPipelineTemplates'       # Repository alias used to check out this template repo for check scripts. Internal usage only.
 
       # AdditionalFilesToPackage:                    # (list) Extra files/folders to bundle into the artifact alongside the terraform files. Defaults to an empty list. Example item structure:
       #   - SourceDirectory: 'config/shared'         # Relative path from repo root to source directory.
@@ -26,6 +27,9 @@ jobs:
 
       # Checks:                                      # (list) Quality checks run after terraform validate, before packaging. Defaults to an empty list. Each check has its own settings - see Supported Checks below. Example:
       #   - Check: TerraformFormat
+      #   - Check: UkhoSnykIacScan
+      #     ServiceConnection: Snyk                  # Required: your Snyk Authentication service connection.
+      #     Organization: my-team                    # Required: your Snyk organisation slug or ID.
 ```
 
 ---
@@ -35,6 +39,7 @@ jobs:
 The `Checks` parameter accepts the following checks. See [Build Checks](../checks/README.md) for how checks run and the settings every check shares.
 
 - [TerraformFormat](../checks/terraformformat.md) – Fails when Terraform files are not formatted canonically (`terraform fmt -check`).
+- [UkhoSnykIacScan](../checks/ukhosnykiacscan.md) – Scans Terraform for security misconfigurations with Snyk (needs the UKHO Snyk extension and a Snyk service connection).
 
 ---
 

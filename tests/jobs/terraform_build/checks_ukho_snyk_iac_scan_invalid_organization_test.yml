@@ -1,0 +1,54 @@
+resources:
+  repositories:
+    - repository: AzDOPipelineTemplates
+      type: github
+      endpoint: UKHO
+      name: UKHO/devops-azdo-yaml-pipeline-templates
+      ref: ${{ variables['Build.SourceBranch'] }} # Build.SourceBranch doesn't work when you click 'Validate' must click the 'Download full YAML' button as it triggers a build
+
+pool:
+  name: 'Mare Nectaris'
+
+trigger: none
+
+pr:
+  branches:
+    include:
+      - main
+  drafts: false
+
+# UkhoSnykIacScan with an Organization that does not exist, on Terraform with no issues. The scan cannot
+# run against the organisation and errors, so the only reason for the check to report anything is the bad
+# organisation. TreatAsWarnings makes the steps continueOnError, so the job is marked SucceededWithIssues
+# and carries on to package and publish the artifact. The ValidateResults job proves the scan error was
+# surfaced as a warning (not silently passed) and the artifact was still published.
+# Expected result: the run is "partially succeeded".
+jobs:
+  - template: jobs/terraform_build.yml@AzDOPipelineTemplates
+    parameters:
+      TerraformVersion: 1.13.0
+      RelativePathToTerraformFiles: tests/shared_resources/snyk_iac/clean
+      Checks:
+        - Check: UkhoSnykIacScan
+          ServiceConnection: Snyk
+          Organization: not-a-real-org-8f3k2j9x
+          TreatAsWarnings: true
+
+  - job: ValidateResults
+    dependsOn:
+      - TerraformBuild_TerraformArtifact
+    variables:
+      - name: TerraformBuildResult
+        value: $[ dependencies.TerraformBuild_TerraformArtifact.result ]
+        readonly: true
+    steps:
+      - pwsh: |
+          if ($env:TERRAFORM_BUILD_RESULT -ne 'SucceededWithIssues') {
+            throw "Expected UkhoSnykIacScan with an invalid Organization to produce SucceededWithIssues, got '$env:TERRAFORM_BUILD_RESULT'."
+          }
+        displayName: 'Assert UkhoSnykIacScan reported a warning for an invalid Organization'
+        env:
+          TERRAFORM_BUILD_RESULT: $(TerraformBuildResult)
+      - template: tasks/download_pipeline_artifact.yml@AzDOPipelineTemplates
+        parameters:
+          ArtifactName: TerraformArtifact
