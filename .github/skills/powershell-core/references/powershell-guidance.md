@@ -269,7 +269,7 @@ function Invoke-WithRetry {
 ## What NOT to Generate
 
 - **No `Write-Host`** for data (only use for intentional console-only output like progress UIs).
-- **No `$_` in `catch` blocks without `$Error[0]`** — prefer `$_` inside the catch scope only.
+- **No `$_` outside the `catch` block scope** — inside `catch`, use `$_` directly (as in the examples above); copy it to a variable (or use `$Error[0]`) before using it in a nested script block or after the block ends.
 - **No positional parameter usage** in generated examples — always use named parameters for clarity.
 - **No `Invoke-Expression`** — it is a security risk.
 - **No global variable mutation** (`$global:`) — prefer returning values or using `$script:` in modules.
