@@ -11,7 +11,8 @@ resource "azuredevops_build_definition" "template_tests" {
   project_id = data.azuredevops_project.this.id
   for_each   = local.template_tests_to_deploy
 
-  name = each.value.azdo_name
+  name            = each.value.azdo_name
+  agent_pool_name = each.value.agent_pool_name
 
   path = "\\${local.repository_name}\\${each.value.azdo_folder_name}"
   repository {
@@ -46,8 +47,9 @@ resource "azuredevops_build_definition" "template_tests" {
 # ---------------------------------------------------------------------------
 
 resource "azuredevops_build_definition" "compile_tests" {
-  project_id = data.azuredevops_project.this.id
-  name       = local.compile_tests_pipeline.azdo_name
+  project_id      = data.azuredevops_project.this.id
+  name            = local.compile_tests_pipeline.azdo_name
+  agent_pool_name = local.compile_tests_pipeline.agent_pool_name
 
   path = "\\${local.repository_name}"
   repository {
