@@ -24,6 +24,7 @@ pr:
   branches:
     include:
       - main
+      - development
   drafts: true
 
 pool:
