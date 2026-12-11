@@ -57,4 +57,3 @@ jobs:
         RunMode: 'ApplyOnly'
         JobsVariableMappings:
           - group: DevOpsChapterAzureSubscription
-

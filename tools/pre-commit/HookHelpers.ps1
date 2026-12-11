@@ -17,7 +17,7 @@ function Get-HookToolInstalledVersion
   [OutputType([string])]
   param(
     [Parameter(Mandatory = $true)]
-    [ValidateSet('Terraform', 'TFLint', 'MarkdownLint', 'PSScriptAnalyzer')]
+    [ValidateSet('Terraform', 'TFLint', 'MarkdownLint', 'PSScriptAnalyzer', 'YamlLint')]
     [string] $Name
   )
 
@@ -49,6 +49,15 @@ function Get-HookToolInstalledVersion
     {
       return (Get-Command -Name 'PSScriptAnalyzer\Invoke-ScriptAnalyzer').Module.Version.ToString()
     }
+    'YamlLint'
+    {
+      $output = (& yamllint --version) -join "`n"
+      if ($output -match '^yamllint (\d+\.\d+\.\d+)$')
+      {
+        return $Matches[1]
+      }
+      return $null
+    }
   }
 }
 
@@ -61,7 +70,7 @@ function Assert-HookToolVersion
   [CmdletBinding()]
   param(
     [Parameter(Mandatory = $true)]
-    [ValidateSet('Terraform', 'TFLint', 'MarkdownLint', 'PSScriptAnalyzer')]
+    [ValidateSet('Terraform', 'TFLint', 'MarkdownLint', 'PSScriptAnalyzer', 'YamlLint')]
     [string] $Name
   )
 
@@ -70,6 +79,7 @@ function Assert-HookToolVersion
     TFLint           = 'tflint'
     MarkdownLint     = 'markdownlint-cli2'
     PSScriptAnalyzer = 'PSScriptAnalyzer\Invoke-ScriptAnalyzer'
+    YamlLint         = 'yamllint'
   }
   $setupDoc = 'docs/developers/how-to/setup-local-development-environment.md'
   $pinned = (Import-PowerShellDataFile -Path (Join-Path $PSScriptRoot 'HookToolVersions.psd1'))[$Name]

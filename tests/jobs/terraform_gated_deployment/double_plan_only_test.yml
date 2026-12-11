@@ -18,7 +18,7 @@ variables:
     value: terraform_build_two
   - name: terraform_path
     value: tests/shared_resources/basic_terraform
-    
+
 
 pr:
   branches:

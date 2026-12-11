@@ -8,4 +8,5 @@
   TFLint           = '0.64.0'
   MarkdownLint     = '0.24.2'
   PSScriptAnalyzer = '1.25.0'
+  YamlLint         = '1.38.0'
 }

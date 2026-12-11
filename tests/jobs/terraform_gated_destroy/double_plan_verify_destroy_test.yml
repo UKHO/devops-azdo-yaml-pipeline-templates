@@ -109,4 +109,3 @@ jobs:
           - group: DevOpsChapterAzureSubscription
         VerificationTimeoutInMinutes: 5
         VerificationTimeoutBehaviour: resume
-

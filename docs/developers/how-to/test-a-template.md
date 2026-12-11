@@ -36,6 +36,7 @@ Static checks run locally through [pre-commit](https://pre-commit.com/), configu
 | `terraform_tflint` | Terraform lint rules, including `azurerm` rules | `tools/pre-commit/Invoke-TFLint.ps1` | `.tflint.hcl` (pins plugin versions) |
 | `markdownlint` | Markdown style; reports findings without changing files or checking link targets | `tools/pre-commit/Invoke-MarkdownLint.ps1` | `.markdownlint.json` |
 | `powershell_analyzer` | PowerShell analysis and formatting diagnostics for `.ps1`, `.psm1` and `.psd1`; errors and warnings fail, without rewriting files | `tools/pre-commit/Invoke-PSScriptAnalyzer.ps1` | `PSScriptAnalyzerSettings.psd1` |
+| `yaml_lint` | YAML syntax and style in all `.yml` and `.yaml` files; warnings also fail | `tools/pre-commit/Invoke-YamlLint.ps1` | `.yamllint.yml` |
 
 ```powershell
 pre-commit run --all-files                          # check the whole repository
@@ -46,6 +47,8 @@ pre-commit run terraform_tflint --all-files         # run a single hook
 There is no `terraform validate` hook, because initialising providers made every commit slow. Run `terraform init -backend=false` and `terraform validate` in a module folder yourself when you need to check it.
 
 `terraform_fmt` rewrites files in place. When it changes files the run fails; review the changes with `git diff`, then stage them.
+
+`yaml_lint` reports findings without rewriting files; fix them manually and rerun. It accepts Azure DevOps expressions and leaves multiline script contents unchanged. It does not validate the Azure DevOps schema or expand templates; use the authenticated compile tests above for that.
 
 Fixtures under `tests/shared_resources/` that are deliberately non-compliant (for example `terraform_format/unformatted*`) are excluded in `.pre-commit-config.yaml`. Add any new deliberately non-compliant fixture to the relevant `exclude` pattern.
 

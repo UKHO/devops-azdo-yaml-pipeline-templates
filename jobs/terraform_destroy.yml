@@ -15,7 +15,7 @@ parameters:
 
   - name: DependsOn
     type: object
-    default: [ ]
+    default: []
     displayName: 'List of jobs this job depends on'
 
   - name: Pool
@@ -137,4 +137,3 @@ jobs:
                     TaskEnvironmentVariables: ${{ parameters.TerraformDestroyConfig.EnvironmentVariableMappings }}
                     ${{ if parameters.TerraformDestroyConfig.AzureServiceConnection }}:
                       ServiceConnection: ${{ parameters.TerraformDestroyConfig.AzureServiceConnection }}
-

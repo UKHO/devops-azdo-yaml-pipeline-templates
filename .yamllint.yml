@@ -1,0 +1,20 @@
+# yamllint's built-in rules are pinned with its CLI in tools/pre-commit/HookToolVersions.psd1.
+extends: default
+
+rules:
+  # Azure DevOps templates omit document markers and contain long expressions and scripts.
+  document-start: disable
+  line-length: disable
+  indentation:
+    spaces: 2
+    indent-sequences: true
+    # Script indentation belongs to the embedded language; never reformat scalar contents.
+    check-multi-line-strings: false
+  comments:
+    min-spaces-from-content: 1
+  # GitHub Actions uses the YAML 1.1 truthy word "on" as a key.
+  truthy:
+    allowed-values: ['true', 'false']
+    check-keys: false
+  new-lines:
+    type: unix

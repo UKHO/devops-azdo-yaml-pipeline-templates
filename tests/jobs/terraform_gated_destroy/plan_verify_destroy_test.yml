@@ -74,4 +74,3 @@ jobs:
           - config/discovery.tfvars
         VerificationTimeoutInMinutes: 5
         VerificationTimeoutBehaviour: resume
-

@@ -37,7 +37,7 @@ jobs:
               - ${{ if or(not(mapping.Key), not(mapping.Value), eq(mapping.Key, ''), eq(mapping.Value, '')) }}:
                   - "'${{ parameters.EnvironmentName }}' environment error: BackendConfig is not correct. Must be an object of key/value pairs.": "Error"
 
-    # OPTIONAL PARAMETERS
+  # OPTIONAL PARAMETERS
   - ${{ if parameters.TerraformDestroyConfig.EnvironmentVariableMappings }}:
       - ${{ if not(contains(convertToJson(parameters.TerraformDestroyConfig.EnvironmentVariableMappings), '{')) }}:
           - ? "'${{ parameters.EnvironmentName }}' environment error: EnvironmentVariableMappings is not correct. Must be an object of key/value pairs."
@@ -57,4 +57,3 @@ jobs:
               - ${{ if or(contains(convertToJson(variable), '['), contains(convertToJson(variable), '{')) }}:
                   - ? "'${{ parameters.EnvironmentName }}' environment error: VariableFiles item '${{ replace(convertToJson(variable), '\n', ' ') }}' is not a string. This parameter must be a list of string values."
                     : "Error"
-

@@ -23,7 +23,7 @@ jobs:
       TimeoutInMinutes: 1
       OnTimeoutBehaviour: resume
       JobName: ManualVerification_1
-      
+
   - template: jobs/manual_verification.yml@AzDOPipelineTemplates
     parameters:
       TimeoutInMinutes: 1

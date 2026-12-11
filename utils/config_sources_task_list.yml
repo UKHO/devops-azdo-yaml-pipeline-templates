@@ -36,15 +36,12 @@ steps:
       ConfigSources: ${{ parameters.ConfigSources }}
 
   - ${{ each source in parameters.ConfigSources }}:
-    - ${{ if eq(source.Type, 'KeyVault') }}:
-      - template: /tasks/azure_key_vault.yml
-        parameters:
-          KeyVaultServiceConnection: ${{ source.ServiceConnection }}
-          KeyVaultName: ${{ source.Name }}
-          ${{ if contains(convertToJson(source), '"SecretsFilter"') }}:
-            SecretsFilter: ${{ source.SecretsFilter }}
-          ${{ if contains(convertToJson(source), '"RunAsPreJob"') }}:
-            RunAsPreJob: ${{ source.RunAsPreJob }}
-
-
-
+      - ${{ if eq(source.Type, 'KeyVault') }}:
+          - template: /tasks/azure_key_vault.yml
+            parameters:
+              KeyVaultServiceConnection: ${{ source.ServiceConnection }}
+              KeyVaultName: ${{ source.Name }}
+              ${{ if contains(convertToJson(source), '"SecretsFilter"') }}:
+                SecretsFilter: ${{ source.SecretsFilter }}
+              ${{ if contains(convertToJson(source), '"RunAsPreJob"') }}:
+                RunAsPreJob: ${{ source.RunAsPreJob }}

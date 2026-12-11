@@ -26,7 +26,7 @@
 parameters:
   - name: Items
     type: object
-    default: [ ]
+    default: []
     displayName: 'List of items to concatenate together with prefix and suffix on each item.'
 
   - name: Prefix

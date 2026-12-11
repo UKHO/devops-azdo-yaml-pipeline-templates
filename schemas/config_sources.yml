@@ -43,5 +43,3 @@ steps:
 
               - ${{ if and(contains(convertToJson(source), '"RunAsPreJob"'), notIn(source.RunAsPreJob, true, false)) }}:
                   - "Invalid ConfigSources: KeyVault entry field 'RunAsPreJob' must be a boolean when provided. See docs/definition_docs/shared/config_sources.md": "Error"
-
-
