@@ -17,7 +17,7 @@ function Get-HookToolInstalledVersion
   [OutputType([string])]
   param(
     [Parameter(Mandatory = $true)]
-    [ValidateSet('Terraform', 'TFLint')]
+    [ValidateSet('Terraform', 'TFLint', 'MarkdownLint')]
     [string] $Name
   )
 
@@ -36,6 +36,15 @@ function Get-HookToolInstalledVersion
       }
       return $null
     }
+    'MarkdownLint'
+    {
+      $output = (& markdownlint-cli2 --help) -join "`n"
+      if ($output -match '^markdownlint-cli2 v(\d+\.\d+\.\d+)\s')
+      {
+        return $Matches[1]
+      }
+      return $null
+    }
   }
 }
 
@@ -48,11 +57,12 @@ function Assert-HookToolVersion
   [CmdletBinding()]
   param(
     [Parameter(Mandatory = $true)]
-    [ValidateSet('Terraform', 'TFLint')]
+    [ValidateSet('Terraform', 'TFLint', 'MarkdownLint')]
     [string] $Name
   )
 
   $commands = @{ Terraform = 'terraform'; TFLint = 'tflint' }
+  $commands['MarkdownLint'] = 'markdownlint-cli2'
   $setupDoc = 'docs/developers/how-to/setup-local-development-environment.md'
   $pinned = (Import-PowerShellDataFile -Path (Join-Path $PSScriptRoot 'HookToolVersions.psd1'))[$Name]
 

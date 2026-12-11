@@ -18,7 +18,7 @@ Each item in `AdditionalFilesToPackage` is processed as a separate copy operatio
 
 ### Example Artifact Structure
 
-```
+```text
 {ArtifactName}/
 ├── main.tf                    # From RelativePathToTerraformFiles
 ├── variables.tf               # From RelativePathToTerraformFiles
@@ -86,6 +86,7 @@ AdditionalFilesToPackage:
 **Purpose:** Enables multiple environments to reference shared variables during deployment.
 
 **Usage in Terraform:**
+
 ```hcl
 terraform {
   required_version = ">= 1.0"
@@ -113,6 +114,7 @@ AdditionalFilesToPackage:
 **Purpose:** Includes local terraform modules alongside main configuration.
 
 **Usage in Terraform:**
+
 ```hcl
 module "networking" {
   source = "./modules/networking"
@@ -140,6 +142,7 @@ AdditionalFilesToPackage:
 **Purpose:** Include PowerShell or other scripts needed during deployment.
 
 **Usage in TerraformBuildInjectionSteps:**
+
 ```yaml
 TerraformBuildInjectionSteps:
   - task: PowerShell@2
@@ -163,7 +166,8 @@ AdditionalFilesToPackage:
 **Purpose:** Organize multiple configuration sources while preserving directory structure in the artifact.
 
 **Directory structure:**
-```
+
+```text
 config/
 ├── shared/
 │   ├── networking.json
@@ -186,6 +190,7 @@ If files aren't being copied as expected, follow these debugging steps:
 Patterns are relative to `SourceDirectory`, not the repository root.
 
 **Example issue:**
+
 ```yaml
 # WRONG: FilesPattern: '*.tfvars' with files in subdirectories
 AdditionalFilesToPackage:
@@ -197,6 +202,7 @@ AdditionalFilesToPackage:
 The pattern `*.tfvars` only matches `.tfvars` files in the root of `SourceDirectory`, not subdirectories like `config/dev/app.tfvars`.
 
 **Solution:**
+
 ```yaml
 # CORRECT: Use ** for recursive matching
 AdditionalFilesToPackage:
@@ -210,11 +216,13 @@ AdditionalFilesToPackage:
 If `SourceDirectory` doesn't exist, the copy operation succeeds silently with no files copied.
 
 **Debugging:**
+
 - Verify the path is relative to the repository root
 - Check that the directory actually exists in your repository
 - Use simpler patterns to isolate the issue
 
 **Example:**
+
 ```yaml
 # Verify this directory exists: {repo}/terraform/modules
 AdditionalFilesToPackage:
@@ -233,6 +241,7 @@ Pattern matching behaves differently on Windows vs. Linux/Mac runners.
 | Linux/Mac | Case-sensitive   | Only exact case matches (`*.tfvars` matches `file.tfvars` but not `file.TFVARS`) |
 
 **Debugging on Linux/Mac:**
+
 ```yaml
 # Might not work on Linux (case-sensitive):
 FilesPattern: '*.TFVARS'
@@ -246,6 +255,7 @@ FilesPattern: '*.tfvars'
 Break complex patterns into multiple `AdditionalFilesToPackage` items to isolate issues:
 
 **Complex pattern (hard to debug):**
+
 ```yaml
 AdditionalFilesToPackage:
   - SourceDirectory: 'config'
@@ -255,6 +265,7 @@ AdditionalFilesToPackage:
 ```
 
 **Simplified patterns (easier to debug):**
+
 ```yaml
 AdditionalFilesToPackage:
   - SourceDirectory: 'config'
@@ -270,6 +281,7 @@ AdditionalFilesToPackage:
 When multiple items target the same `TargetSubdirectoryName`, files with the same name may overwrite each other.
 
 **Example problem:**
+
 ```yaml
 AdditionalFilesToPackage:
   - SourceDirectory: 'config/shared'
@@ -284,7 +296,8 @@ If both `config/shared/` and `config/env/` contain a file named `common.tfvars`,
 
 **Solutions:**
 
-**Option 1: Use different target directories**
+#### Option 1: Use different target directories
+
 ```yaml
 AdditionalFilesToPackage:
   - SourceDirectory: 'config/shared'
@@ -295,7 +308,8 @@ AdditionalFilesToPackage:
     TargetSubdirectoryName: 'config/env'     # Different target
 ```
 
-**Option 2: Use a single item with merged patterns**
+#### Option 2: Use a single item with merged patterns
+
 ```yaml
 AdditionalFilesToPackage:
   - SourceDirectory: 'config'
@@ -322,6 +336,7 @@ Each `AdditionalFilesToPackage` item executes one copy operation during the buil
 ### Performance Analysis
 
 **Less efficient (multiple copy operations):**
+
 ```yaml
 AdditionalFilesToPackage:
   - SourceDirectory: 'config'
@@ -338,6 +353,7 @@ AdditionalFilesToPackage:
 This executes 3 separate copy operations per build.
 
 **More efficient (consolidated patterns):**
+
 ```yaml
 AdditionalFilesToPackage:
   - SourceDirectory: 'config'
@@ -360,6 +376,7 @@ This executes 1 copy operation per build.
 | Different pattern purposes | Consider separate items for clarity    |
 
 **Example - Good separation:**
+
 ```yaml
 AdditionalFilesToPackage:
   # Configuration files (separate purpose)
@@ -387,4 +404,3 @@ AdditionalFilesToPackage:
 - [Terraform Pipeline Parameters in Detail](./terraform_pipeline_parameters_in_detail.md) - Quick reference and other parameters
 - [AdditionalFilesToPackage Definition](../../definition_docs/terraform_pipeline/additional_files_to_package.md) - Object structure and properties
 - [Copy Files Task Documentation](https://learn.microsoft.com/en-us/azure/devops/pipelines/tasks/reference/copy-files-v2?view=azure-devops) - Microsoft Azure DevOps documentation
-

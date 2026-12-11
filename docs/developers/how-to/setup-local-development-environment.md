@@ -13,12 +13,14 @@ Install the tools below, clone the repository, and enable the pre-commit hooks. 
 | [Terraform CLI](https://developer.hashicorp.com/terraform/install) | `terraform_fmt` and `terraform_validate` hooks | Exactly `1.15.8` (pinned) | `terraform version` |
 | [TFLint](https://github.com/terraform-linters/tflint#installation) | `terraform_tflint` hook | Exactly `0.64.0` (pinned); plugin versions are pinned in `.tflint.hcl` and installed automatically | `tflint --version` |
 | [Azure CLI](https://learn.microsoft.com/cli/azure/install-azure-cli) | Compile/test framework (`az login`) | Any current | `az version` |
+| [Node.js](https://nodejs.org/) | Runs markdownlint-cli2 | 22 or later | `node --version` |
+| [markdownlint-cli2](https://github.com/DavidAnson/markdownlint-cli2) | `markdownlint` hook | Exactly `0.24.2` (pinned, including bundled rules) | `markdownlint-cli2 --help` (version is in the first line) |
 
 If `pre-commit` installs but the command is not found, its scripts folder is not on `PATH`. Add it to `PATH`, or run it as `python -m pre_commit`.
 
 ### Pinned Hook Tool Versions
 
-The Terraform and TFLint versions used by the hooks are pinned in `tools/pre-commit/HookToolVersions.psd1`, so the same files pass or fail the same way for every developer. Each hook checks the installed version before running and fails with a message naming the required version if it does not match.
+The CLI versions used by the hooks are pinned in `tools/pre-commit/HookToolVersions.psd1`, so the same files pass or fail the same way for every developer. Each hook checks the installed version before running and fails with a message naming the required version if it does not match.
 
 To change a pinned version, update `tools/pre-commit/HookToolVersions.psd1` and the table above, run `pre-commit run --all-files`, and fix any new findings in the same Pull Request.
 

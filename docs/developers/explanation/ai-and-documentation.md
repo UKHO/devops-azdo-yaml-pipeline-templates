@@ -17,7 +17,7 @@
 This repository uses GitHub Copilot via files under `.github/`. This page intentionally does not restate what each file says — read the file itself for current rules. It only answers: which files exist, when they load, and who owns them.
 
 | File | Loads | Owner |
-|---|---|---|
+| --- | --- | --- |
 | `.github/copilot-instructions.md` | Always (repo-wide) | Whoever changes a repo-wide convention |
 | `.github/instructions/*.instructions.md` | Automatically, scoped to files matching each file's `applyTo` glob | Whoever changes the convention it encodes |
 | `.github/skills/*/SKILL.md` | On demand, when the agent matches the skill's `description` trigger to the task | Whoever owns the capability the skill encodes |

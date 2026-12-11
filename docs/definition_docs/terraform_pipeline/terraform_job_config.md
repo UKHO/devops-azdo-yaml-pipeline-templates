@@ -77,7 +77,7 @@ Controls whether `terraform_deploy.yml`'s Plan job adds the plan-verification st
 
 Free-form key-value pairs passed as `-backend-config` arguments to `terraform init`. If not provided, backend configuration can be hardcoded directly in your Terraform files (e.g., in `main.tf` or `terraform.tf`).
 
-**Option 1: Pipeline Parameter (Flexible)**
+##### Option 1: Pipeline Parameter (Flexible)
 
 ```yaml
 BackendConfig:
@@ -87,7 +87,7 @@ BackendConfig:
   key: 'production.terraform.tfstate'
 ```
 
-**Option 2: Hardcoded in Terraform (Simple)**
+##### Option 2: Hardcoded in Terraform (Simple)
 
 ```hcl
 # main.tf or terraform.tf
@@ -140,11 +140,11 @@ EnvironmentVariableMappings:
 
 Configuration for retrieving secrets from Azure Key Vault. All-or-nothing configuration - if any property is set, all three must be set. Mutually exclusive with `ConfigSources`. Key Vault secrets are retrieved during the Deploy stage, before Terraform operations.
 
-| Property            | Type   | Description                                                                        |
-|----------------------|--------|-------------------------------------------------------------------------------------|
-| `ServiceConnection`  | string | Azure service connection for Key Vault access. Example: `'AzureServiceConnection-Production'` |
-| `Name`               | string | Key Vault name. Example: `'kv-production-secrets'`                                  |
-| `SecretsFilter`      | string | Filter for secrets to retrieve. Use `'*'` for all secrets or comma-separated secret names. |
+| Property | Type | Description |
+| --- | --- | --- |
+| `ServiceConnection` | string | Azure service connection for Key Vault access. Example: `'AzureServiceConnection-Production'` |
+| `Name` | string | Key Vault name. Example: `'kv-production-secrets'` |
+| `SecretsFilter` | string | Filter for secrets to retrieve. Use `'*'` for all secrets or comma-separated secret names. |
 
 ---
 

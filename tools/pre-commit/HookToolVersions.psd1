@@ -6,4 +6,5 @@
 
   Terraform = '1.15.8'
   TFLint    = '0.64.0'
+  MarkdownLint = '0.24.2'
 }

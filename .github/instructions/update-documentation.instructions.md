@@ -52,7 +52,7 @@ New public templates also need catalogue entries as listed in the downstream tab
 
 Start each check with a short interface comment listing its name, purpose, and every setting with type and default. Provide a page at `docs/user-docs/checks/<lowercase-check-name>.md`.
 
-The page format is H1 `# <CheckName> Check`, a one-line description, then a `yaml` block starting with `Checks:` and `  - Check: <CheckName>`. Comment out every other setting at its default with an inline type such as `(string)` or `(boolean)`. Follow with `**Supported by:**` job-doc links, `## Examples` with `**Live example**:` links, and `## See Also`.
+The page format is H1 `# <CheckName> Check`, a one-line description, then a `yaml` block starting with `Checks:` and an indented `- Check: <CheckName>` entry. Comment out every other setting at its default with an inline type such as `(string)` or `(boolean)`. Follow with `**Supported by:**` job-doc links, `## Examples` with `**Live example**:` links, and `## See Also`.
 
 When adding a check, update its page, both Available Checks tables (`docs/user-docs/checks/README.md` and `docs/user-docs/README.md`), and each supporting job doc. In job docs, add only the check name to the commented `Checks:` block (`#   - Check: <CheckName>`) and a bullet under `## Supported Checks`.
 
@@ -69,7 +69,7 @@ Create a definition page for each new schema. Keep property definitions, require
 Changes can cascade across documentation. Be aware of these relationships:
 
 | What Changed | Also Update |
-|---|---|
+| --- | --- |
 | Task/util parameter | [Tasks and Utilities](#tasks-and-utilities) |
 | Pipeline or job parameter | [Pipelines, Jobs and Stages](#pipelines-jobs-and-stages) |
 | Schema validation rule | [Schemas](#schemas), including the purpose/scope condition for header updates |
