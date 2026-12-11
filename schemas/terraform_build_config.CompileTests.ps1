@@ -109,23 +109,23 @@ Checks:
     }
   },
   @{
-    Description = "with a UkhoSnykIac entry and its settings"
+    Description = "with a UkhoSnykIacScan entry and its settings"
     Parameters = @{
       TerraformBuildConfig = @"
 Checks:
-  - Check: UkhoSnykIac
+  - Check: UkhoSnykIacScan
     ServiceConnection: Snyk
     Organization: my-team
 "@
     }
   },
   @{
-    Description = "with TerraformFormat and UkhoSnykIac together (different checks need no Name)"
+    Description = "with TerraformFormat and UkhoSnykIacScan together (different checks need no Name)"
     Parameters = @{
       TerraformBuildConfig = @"
 Checks:
   - Check: TerraformFormat
-  - Check: UkhoSnykIac
+  - Check: UkhoSnykIacScan
     ServiceConnection: Snyk
     Organization: my-team
 "@
@@ -260,7 +260,7 @@ Checks:
   - Name: Modules
 "@
     }
-    ErrorMessage = "Invalid TerraformBuildConfig.Checks: entry is missing required field 'Check'. Supported: TerraformFormat, UkhoSnykIac. $seeChecksDocs"
+    ErrorMessage = "Invalid TerraformBuildConfig.Checks: entry is missing required field 'Check'. Supported: TerraformFormat, UkhoSnykIacScan. $seeChecksDocs"
   },
   @{
     Description = "with an empty Check field"
@@ -270,7 +270,7 @@ Checks:
   - Check: ''
 "@
     }
-    ErrorMessage = "Invalid TerraformBuildConfig.Checks: entry is missing required field 'Check'. Supported: TerraformFormat, UkhoSnykIac. $seeChecksDocs"
+    ErrorMessage = "Invalid TerraformBuildConfig.Checks: entry is missing required field 'Check'. Supported: TerraformFormat, UkhoSnykIacScan. $seeChecksDocs"
   },
   @{
     Description = "with a Check field that is a list"
@@ -281,7 +281,7 @@ Checks:
       - TerraformFormat
 "@
     }
-    ErrorMessage = "Invalid TerraformBuildConfig.Checks: 'Check' must be a string. Supported: TerraformFormat, UkhoSnykIac. $seeChecksDocs"
+    ErrorMessage = "Invalid TerraformBuildConfig.Checks: 'Check' must be a string. Supported: TerraformFormat, UkhoSnykIacScan. $seeChecksDocs"
   },
   @{
     Description = "with a Check field that is an object"
@@ -292,7 +292,7 @@ Checks:
       Name: TerraformFormat
 "@
     }
-    ErrorMessage = "Invalid TerraformBuildConfig.Checks: 'Check' must be a string. Supported: TerraformFormat, UkhoSnykIac. $seeChecksDocs"
+    ErrorMessage = "Invalid TerraformBuildConfig.Checks: 'Check' must be a string. Supported: TerraformFormat, UkhoSnykIacScan. $seeChecksDocs"
   },
   @{
     Description = "with an unsupported check"
@@ -302,7 +302,7 @@ Checks:
   - Check: TFLint
 "@
     }
-    ErrorMessage = "Invalid TerraformBuildConfig.Checks: 'TFLint' is not a supported check for terraform_build. Supported: TerraformFormat, UkhoSnykIac. $seeChecksDocs"
+    ErrorMessage = "Invalid TerraformBuildConfig.Checks: 'TFLint' is not a supported check for terraform_build. Supported: TerraformFormat, UkhoSnykIacScan. $seeChecksDocs"
   },
   @{
     Description = "with a path-like Check value"
@@ -312,7 +312,7 @@ Checks:
   - Check: ../tasks/terraform
 "@
     }
-    ErrorMessage = "Invalid TerraformBuildConfig.Checks: '../tasks/terraform' is not a supported check for terraform_build. Supported: TerraformFormat, UkhoSnykIac. $seeChecksDocs"
+    ErrorMessage = "Invalid TerraformBuildConfig.Checks: '../tasks/terraform' is not a supported check for terraform_build. Supported: TerraformFormat, UkhoSnykIacScan. $seeChecksDocs"
   },
   @{
     Description = "with an empty check Name"

@@ -108,7 +108,7 @@ jobs:
       # check is selected, so builds without them are unchanged. Match the whole '"Check": "<name>"' pair so a
       # setting value (such as Name: UkhoSnykIacScan) does not trigger it. format() supplies the space after
       # the colon, because ': ' inside this YAML key would break parsing (same pattern as the schema).
-      - ${{ if and(ne(parameters.CheckoutAlias, 'self'), contains(lower(convertToJson(parameters.Checks)), format('"check":{0}"ukhosnykiacscan"', ' '))) }}:
+      - ${{ if and(ne(parameters.CheckoutAlias, 'self'), contains(lower(convertToJson(parameters.TerraformBuildConfig.Checks)), format('"check":{0}"ukhosnykiacscan"', ' '))) }}:
           - checkout: ${{ parameters.CheckoutAlias }}
             displayName: 'Checkout template repository (for check scripts)'
             path: $(CheckoutPath)

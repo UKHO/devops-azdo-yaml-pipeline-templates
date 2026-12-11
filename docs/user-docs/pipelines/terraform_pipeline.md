@@ -35,7 +35,7 @@ extends:
       #   InjectionSteps:                             # (list) Custom steps run before terraform init/validate. Defaults to an empty list.
       #   Checks:                                     # (list) Quality checks run after terraform validate. Defaults to an empty list.
       #     - Check: TerraformFormat
-      #     - Check: UkhoSnykIac
+      #     - Check: UkhoSnykIacScan
 ```
 
 See the [Terraform Build Job](../jobs/terraform_build.md) for every `TerraformBuildConfig` field and the supported checks. The older top-level `RelativePathToTerraformFiles`, `AdditionalFilesToPackage` and `TerraformBuildInjectionSteps` parameters are deprecated but still work; see the [upgrade guide](../upgrades/0.4.x-to-0.5.0-terraform-build-config.md).

@@ -26,13 +26,14 @@ pr:
 jobs:
   - template: jobs/terraform_build.yml@AzDOPipelineTemplates
     parameters:
-      TerraformVersion: 1.13.0
-      RelativePathToTerraformFiles: tests/shared_resources/snyk_iac/clean
-      Checks:
-        - Check: UkhoSnykIacScan
-          ServiceConnection: Snyk
-          Organization: not-a-real-org-8f3k2j9x
-          TreatAsWarnings: true
+      TerraformBuildConfig:
+        TerraformVersion: 1.13.0
+        RelativePathToTerraformFiles: tests/shared_resources/snyk_iac/clean
+        Checks:
+          - Check: UkhoSnykIacScan
+            ServiceConnection: Snyk
+            Organization: not-a-real-org-8f3k2j9x
+            TreatAsWarnings: true
 
   - job: ValidateResults
     dependsOn:

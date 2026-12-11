@@ -5,7 +5,7 @@
 #
 # Tests cover:
 # - TerraformBuildConfig: artifact name, Terraform version, path, injection steps, additional files
-# - Checks (TerraformFormat, UkhoSnykIac): each runs after validate and before packaging, and unsupported
+# - Checks (TerraformFormat, UkhoSnykIacScan): each runs after validate and before packaging, and unsupported
 #   checks are rejected. Each check's own settings are tested in checks/<name>.CompileTests.ps1.
 # - Deprecated top-level parameters: still work, log a warning, and can't be combined with the config
 # - Job orchestration: Condition, DependsOn, Pool
@@ -145,11 +145,11 @@ Checks:
     )
   },
   @{
-    Description = "Checks with UkhoSnykIac scans the Terraform working directory after validate"
+    Description = "Checks with UkhoSnykIacScan scans the Terraform working directory after validate"
     Parameters = @{
       TerraformBuildConfig = @"
 Checks:
-  - Check: UkhoSnykIac
+  - Check: UkhoSnykIacScan
     ServiceConnection: Snyk
     Organization: my-team
 "@
@@ -159,6 +159,22 @@ Checks:
       'testType: iac',
       'testDirectory: $(TerraformWorkingDirectory)',
       'reportFileName: snyk-iac'
+    )
+  },
+  @{
+    Description = "Checks with UkhoSnykIacScan verifies the report with the script from this repository"
+    Parameters = @{
+      TerraformBuildConfig = @"
+Checks:
+  - Check: UkhoSnykIacScan
+    ServiceConnection: Snyk
+    Organization: my-team
+"@
+    }
+    ExpectedYaml = @(
+      'name: ScriptDirectory*value: $(RepositoryDirectory)/scripts',
+      'task: UkhoSnykScanTask@0*name: SnykReportCheck_iac*RemoveTerraformDirectory',
+      'filePath: $(ScriptDirectory)/snyk/snyk_report_check.ps1'
     )
   },
 
@@ -322,7 +338,7 @@ Checks:
   - Check: NotValidCheck
 "@
     }
-    ErrorMessage = "Invalid TerraformBuildConfig.Checks: 'NotValidCheck' is not a supported check for terraform_build. Supported: TerraformFormat, UkhoSnykIac."
+    ErrorMessage = "Invalid TerraformBuildConfig.Checks: 'NotValidCheck' is not a supported check for terraform_build. Supported: TerraformFormat, UkhoSnykIacScan."
   },
   @{
     # Without a guard in the job, this builds the path /checks/../tasks/terraform.yml; the schema error must still fail the compile.
