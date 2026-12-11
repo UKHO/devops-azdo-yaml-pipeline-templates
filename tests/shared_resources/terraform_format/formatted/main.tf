@@ -1,6 +1,10 @@
 // Fixture for the TerraformFormat check: every file here is formatted, so 'terraform fmt -check' passes.
 // Keep this file formatted. Run 'terraform fmt -recursive' in this folder after editing.
 
+terraform {
+  required_version = ">= 1.7.0"
+}
+
 variable "environment" {
   type    = string
   default = "dev"

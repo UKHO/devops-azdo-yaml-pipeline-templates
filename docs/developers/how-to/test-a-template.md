@@ -2,14 +2,11 @@
 
 > **Note:** The testing story for this repository is evolving. The long-term goal is to provision dedicated Azure DevOps pipelines via Terraform so that templates can be validated automatically.
 
-## Environment Setup
-
-- Use an IDE with YAML support configured to follow `.editorconfig`.
-- 2-space indentation and no tabs are critical formatting standards.
+Install the required tools first: see [Set Up a Local Development Environment](setup-local-development-environment.md).
 
 ## Running the Compile/Test Framework
 
-Install Azure CLI and authenticate with `az login` using an account with access to the preview pipeline configured in `tests/framework/Config.ps1`. Confirm the organisation, project, and pipeline ID match your environment.
+Authenticate with `az login` using an account with access to the preview pipeline configured in `tests/framework/Config.ps1`. Confirm the organisation, project, and pipeline ID match your environment.
 
 Commit and push template changes to the branch under test before running these commands. `TargetBranch` defaults to the current branch in `tests/framework/Config.ps1`. The framework sends fixture YAML to the Azure DevOps preview API, which resolves referenced templates remotely; unpushed edits to those templates are not tested.
 
@@ -27,7 +24,29 @@ Run-DirectoryCompileTests -DirectoryPath "tests/pipelines"
 
 - For Terraform templates, use mock providers where available.
 - Document any testing limitations or manual verification steps in the Pull Request description.
-- There are no other local testing tools; beyond the compile/test framework above, validation is done by running pipelines in Azure DevOps.
+- Beyond the compile/test framework above and the [pre-commit hooks](#pre-commit-hooks), validation is done by running pipelines in Azure DevOps.
+
+## Pre-commit Hooks
+
+Static checks run locally through [pre-commit](https://pre-commit.com/), configured in `.pre-commit-config.yaml` at the repository root. Hooks only check files tracked by Git. They run as local commands (`language: system`) using the tools on your `PATH`, so no Bash is required on Windows. Install the tools and enable the hooks as described in [Set Up a Local Development Environment](setup-local-development-environment.md).
+
+| Hook | Checks | Runs | Config |
+| --- | --- | --- | --- |
+| `terraform_fmt` | Terraform formatting; rewrites files in place | `tools/pre-commit/Invoke-TerraformFmt.ps1` | — |
+| `terraform_validate` | Terraform configuration is valid | `tools/pre-commit/Invoke-TerraformValidate.ps1` | — |
+| `terraform_tflint` | Terraform lint rules, including `azurerm` rules | `tools/pre-commit/Invoke-TFLint.ps1` | `.tflint.hcl` (pins plugin versions) |
+
+```powershell
+pre-commit run --all-files                          # check the whole repository
+pre-commit run --all-files --show-diff-on-failure   # also print what auto-fixing hooks changed
+pre-commit run terraform_tflint --all-files         # run a single hook
+```
+
+`terraform_validate` runs `terraform init -backend=false` in a temporary data directory, so it needs no Azure access and never touches your existing `.terraform/` folders. It does not change committed `.terraform.lock.hcl` files, and removes any lock file it generates. Providers are cached in `~/.terraform.d/plugin-cache` (override with `TF_PLUGIN_CACHE_DIR`).
+
+`terraform_fmt` rewrites files in place. When it changes files the run fails; review the changes with `git diff`, then stage them.
+
+Fixtures under `tests/shared_resources/` that are deliberately non-compliant (for example `terraform_format/unformatted*`) are excluded in `.pre-commit-config.yaml`. Add any new deliberately non-compliant fixture to the relevant `exclude` pattern.
 
 ## Writing a Test
 

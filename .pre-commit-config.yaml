@@ -1,0 +1,39 @@
+# Pre-commit hooks for repository quality checks.
+# Install: see docs/developers/how-to/setup-local-development-environment.md
+# Run all: pre-commit run --all-files
+# See docs/developers/how-to/test-a-template.md#pre-commit-hooks
+#
+# Hooks use `language: system` so they run the same on Windows and Linux without Bash.
+# CLI versions are pinned in tools/pre-commit/HookToolVersions.psd1 and enforced by each hook script.
+# Plugin versions are pinned in the tool's own config (e.g. .tflint.hcl).
+
+repos:
+  # Terraform formatting and linting (#122)
+  - repo: local
+    hooks:
+      - id: terraform_fmt
+        name: Terraform fmt
+        # Rewrites files in place; pre-commit fails the run when files change so they can be reviewed and staged.
+        entry: pwsh -NoProfile -File tools/pre-commit/Invoke-TerraformFmt.ps1
+        language: system
+        files: \.(tf|tfvars)$
+        # Fixtures that are deliberately unformatted to test the TerraformFormat check.
+        exclude: ^tests/shared_resources/terraform_format/unformatted
+
+      - id: terraform_validate
+        name: Terraform validate
+        entry: pwsh -NoProfile -File tools/pre-commit/Invoke-TerraformValidate.ps1
+        language: system
+        files: \.tf$
+        # The script groups files by directory; a single batch avoids validating a directory twice.
+        require_serial: true
+
+      - id: terraform_tflint
+        name: TFLint
+        entry: pwsh -NoProfile -File tools/pre-commit/Invoke-TFLint.ps1
+        language: system
+        files: \.tf$
+        # The script groups files by directory; a single batch avoids linting a directory twice.
+        require_serial: true
+        # Fixtures that are deliberately non-compliant to test build checks.
+        exclude: ^tests/shared_resources/(terraform_format/unformatted|snyk_iac/insecure)
