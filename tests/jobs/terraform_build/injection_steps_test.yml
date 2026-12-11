@@ -39,4 +39,3 @@ jobs:
       - template: tasks/download_pipeline_artifact.yml@AzDOPipelineTemplates
         parameters:
           ArtifactName: TerraformArtifact
-

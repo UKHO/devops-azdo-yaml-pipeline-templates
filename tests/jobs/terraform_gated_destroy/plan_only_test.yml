@@ -60,4 +60,3 @@ jobs:
         RunMode: 'PlanOnly'
         JobsVariableMappings:
           - group: DevOpsChapterAzureSubscription
-

@@ -48,5 +48,3 @@ jobs:
         VariableFiles:
           - config/common.tfvars
           - config/discovery.tfvars
-
-

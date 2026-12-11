@@ -16,6 +16,7 @@ Install the tools below, clone the repository, and enable the pre-commit hooks. 
 | [Node.js](https://nodejs.org/) | Runs markdownlint-cli2 | 22 or later | `node --version` |
 | [markdownlint-cli2](https://github.com/DavidAnson/markdownlint-cli2) | `markdownlint` hook | Exactly `0.24.2` (pinned, including bundled rules) | `markdownlint-cli2 --help` (version is in the first line) |
 | [PSScriptAnalyzer](https://learn.microsoft.com/powershell/utility-modules/psscriptanalyzer/overview) | `powershell_analyzer` hook | Exactly `1.25.0` (pinned) | `pwsh -NoProfile -Command "(Get-Command PSScriptAnalyzer\Invoke-ScriptAnalyzer).Module.Version"` |
+| [yamllint](https://github.com/adrienverge/yamllint) | `yaml_lint` hook | Exactly `1.38.0` (pinned); requires Python 3.10 or later | `yamllint --version` |
 
 If `pre-commit` installs but the command is not found, its scripts folder is not on `PATH`. Add it to `PATH`, or run it as `python -m pre_commit`.
 

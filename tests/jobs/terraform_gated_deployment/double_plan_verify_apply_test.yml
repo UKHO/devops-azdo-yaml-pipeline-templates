@@ -30,7 +30,7 @@ jobs:
     parameters:
       RelativePathToTerraformFiles: $(terraform_path)
       ArtifactName: ${{ variables.artifact_name_one }}
-      
+
 
   - template: jobs/terraform_gated_deployment.yml@AzDOPipelineTemplates
     parameters:
@@ -66,7 +66,7 @@ jobs:
     parameters:
       RelativePathToTerraformFiles: $(terraform_path)
       ArtifactName: ${{ variables.artifact_name_two }}
-      
+
   - template: jobs/terraform_gated_deployment.yml@AzDOPipelineTemplates
     parameters:
       DependsOn: TerraformBuild_${{ variables.artifact_name_two }}

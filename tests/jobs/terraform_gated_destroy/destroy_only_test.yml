@@ -60,4 +60,3 @@ jobs:
         RunMode: 'DestroyOnly'
         JobsVariableMappings:
           - group: DevOpsChapterAzureSubscription
-

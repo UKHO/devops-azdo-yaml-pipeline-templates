@@ -11,7 +11,7 @@ parameters:
 
   - name: AdditionalFilesToPackage
     type: object
-    default: [ ]
+    default: []
     displayName: 'List of additional files to include in the terraform artifact (SourceDirectory, FilesPattern, TargetSubdirectoryName)'
 
   - name: TerraformVersion
@@ -21,7 +21,7 @@ parameters:
 
   - name: TerraformBuildInjectionSteps
     type: stepList
-    default: [ ]
+    default: []
     displayName: 'Steps to be carried out before the terraform is init, validated, and packaged'
 
 stages:

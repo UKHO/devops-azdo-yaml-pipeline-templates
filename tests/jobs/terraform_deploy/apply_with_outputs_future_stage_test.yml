@@ -65,17 +65,16 @@ stages:
               Write-Host "Validating output variables..."
               Write-Host "RandomNumber: $(RandomNumber)"
               Write-Host "RandomString: $(RandomString)"
-              
+
               if ([string]::IsNullOrWhiteSpace("$(RandomNumber)")) {
                 Write-Host "##[error]Output variable 'random_number' is empty"
                 exit 1
               }
-              
+
               if ([string]::IsNullOrWhiteSpace("$(RandomString)")) {
                 Write-Host "##[error]Output variable 'random_string' is empty"
                 exit 1
               }
-              
+
               Write-Host "##[section]All output variables are populated successfully"
             displayName: 'Check Output Variables Are Not Empty'
-  

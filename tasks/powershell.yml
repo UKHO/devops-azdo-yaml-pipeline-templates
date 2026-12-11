@@ -38,7 +38,7 @@
 parameters:
   - name: TaskEnvironmentVariables
     type: object
-    default: { }
+    default: {}
     displayName: 'Key/value pairs of environment variables to be passed to the task'
 
   - name: TaskName

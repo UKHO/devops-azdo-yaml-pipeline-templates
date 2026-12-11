@@ -64,7 +64,7 @@ parameters:
   - name: OnTimeoutBehaviour
     type: string
     default: 'reject'
-    values: [ reject, resume ]
+    values: [reject, resume]
     displayName: 'Action to take when validation times out (reject or resume)'
 
   - name: TimeoutInMinutes

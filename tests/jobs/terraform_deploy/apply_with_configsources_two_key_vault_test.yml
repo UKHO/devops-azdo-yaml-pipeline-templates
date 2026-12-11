@@ -82,5 +82,3 @@ jobs:
 
           Write-Host "##[section]All output variables are populated successfully"
         displayName: 'Check Output Variables Are Not Empty'
-
-

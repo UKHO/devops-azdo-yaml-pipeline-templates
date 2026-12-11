@@ -52,3 +52,14 @@ repos:
         language: system
         files: (?i)\.(ps1|psm1|psd1)$
         require_serial: true
+
+  # YAML linting (#122)
+  - repo: local
+    hooks:
+      - id: yaml_lint
+        name: YAML lint
+        entry: pwsh -NoProfile -File tools/pre-commit/Invoke-YamlLint.ps1
+        language: system
+        files: \.ya?ml$
+        # Check the tool version once per run, not once per parallel batch.
+        require_serial: true
