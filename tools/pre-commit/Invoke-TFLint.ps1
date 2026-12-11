@@ -11,7 +11,7 @@
   Terraform files to lint. Supplied by pre-commit.
 
 .EXAMPLE
-  ./tools/Invoke-TFLint.ps1 cicd/main.tf examples/variables_and_scopes/terraform/main.tf
+  ./tools/pre-commit/Invoke-TFLint.ps1 cicd/main.tf examples/variables_and_scopes/terraform/main.tf
 #>
 [CmdletBinding()]
 param(

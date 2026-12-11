@@ -32,9 +32,9 @@ Static checks run locally through [pre-commit](https://pre-commit.com/), configu
 
 | Hook | Checks | Runs | Config |
 | --- | --- | --- | --- |
-| `terraform_fmt` | Terraform formatting; rewrites files in place | `tools/Invoke-TerraformFmt.ps1` | — |
-| `terraform_validate` | Terraform configuration is valid | `tools/Invoke-TerraformValidate.ps1` | — |
-| `terraform_tflint` | Terraform lint rules, including `azurerm` rules | `tools/Invoke-TFLint.ps1` | `.tflint.hcl` (pins plugin versions) |
+| `terraform_fmt` | Terraform formatting; rewrites files in place | `tools/pre-commit/Invoke-TerraformFmt.ps1` | — |
+| `terraform_validate` | Terraform configuration is valid | `tools/pre-commit/Invoke-TerraformValidate.ps1` | — |
+| `terraform_tflint` | Terraform lint rules, including `azurerm` rules | `tools/pre-commit/Invoke-TFLint.ps1` | `.tflint.hcl` (pins plugin versions) |
 
 ```powershell
 pre-commit run --all-files                          # check the whole repository

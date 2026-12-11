@@ -21,7 +21,7 @@
   Terraform files to validate. Supplied by pre-commit.
 
 .EXAMPLE
-  ./tools/Invoke-TerraformValidate.ps1 cicd/main.tf examples/variables_and_scopes/terraform/main.tf
+  ./tools/pre-commit/Invoke-TerraformValidate.ps1 cicd/main.tf examples/variables_and_scopes/terraform/main.tf
 #>
 [CmdletBinding()]
 param(

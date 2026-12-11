@@ -5,13 +5,13 @@
 .DESCRIPTION
   Used by the terraform_fmt pre-commit hook. Files are rewritten in place; pre-commit fails the
   run when files change so they can be reviewed and staged. Fails if the installed Terraform
-  version differs from the version pinned in tools/HookToolVersions.psd1.
+  version differs from the version pinned in tools/pre-commit/HookToolVersions.psd1.
 
 .PARAMETER Path
   Terraform files to format. Supplied by pre-commit.
 
 .EXAMPLE
-  ./tools/Invoke-TerraformFmt.ps1 cicd/main.tf
+  ./tools/pre-commit/Invoke-TerraformFmt.ps1 cicd/main.tf
 #>
 [CmdletBinding()]
 param(

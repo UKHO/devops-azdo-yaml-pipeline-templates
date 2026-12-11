@@ -37,4 +37,4 @@ When checking out repositories, specify the repository name as the path.
 
 ## Repository Tools
 
-Check the `tools/` and `scripts/` directories for available utilities (e.g., `Set-TerraformVersionAcrossRepository.ps1`). Scripts in `tools/` named `Invoke-<Tool>.ps1` are run by pre-commit hooks; see [Test a Template](../how-to/test-a-template.md#pre-commit-hooks). See [Architecture](../../../ARCHITECTURE.md) for the distinction between the two folders.
+Check the `tools/` and `scripts/` directories for available utilities (e.g., `Set-TerraformVersionAcrossRepository.ps1`). Scripts run by pre-commit hooks live in `tools/pre-commit/`: hook wrappers are named `Invoke-<Tool>.ps1`, shared helpers are in `HookHelpers.ps1`, and pinned tool versions are in `HookToolVersions.psd1`. See [Test a Template](../how-to/test-a-template.md#pre-commit-hooks). See [Architecture](../../../ARCHITECTURE.md) for the distinction between the two folders.

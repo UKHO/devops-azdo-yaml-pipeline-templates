@@ -3,8 +3,8 @@
   Shared helpers for the pre-commit hook scripts in tools/.
 
 .DESCRIPTION
-  Dot-source this file from a tools/Invoke-<Tool>.ps1 hook script, then call Assert-HookToolVersion
-  before running the tool. Pinned versions live in tools/HookToolVersions.psd1.
+  Dot-source this file from a tools/pre-commit/Invoke-<Tool>.ps1 hook script, then call Assert-HookToolVersion
+  before running the tool. Pinned versions live in tools/pre-commit/HookToolVersions.psd1.
 
 .EXAMPLE
   . (Join-Path $PSScriptRoot 'HookHelpers.ps1')
@@ -65,7 +65,7 @@ function Assert-HookToolVersion
   $installed = Get-HookToolInstalledVersion -Name $Name
   if ($installed -ne $pinned)
   {
-    Write-Host "$Name $pinned is required (pinned in tools/HookToolVersions.psd1) but $installed is installed. See $setupDoc."
+    Write-Host "$Name $pinned is required (pinned in tools/pre-commit/HookToolVersions.psd1) but $installed is installed. See $setupDoc."
     exit 1
   }
 }

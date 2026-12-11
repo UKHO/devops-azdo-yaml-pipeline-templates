@@ -18,9 +18,9 @@ If `pre-commit` installs but the command is not found, its scripts folder is not
 
 ### Pinned Hook Tool Versions
 
-The Terraform and TFLint versions used by the hooks are pinned in `tools/HookToolVersions.psd1`, so the same files pass or fail the same way for every developer. Each hook checks the installed version before running and fails with a message naming the required version if it does not match.
+The Terraform and TFLint versions used by the hooks are pinned in `tools/pre-commit/HookToolVersions.psd1`, so the same files pass or fail the same way for every developer. Each hook checks the installed version before running and fails with a message naming the required version if it does not match.
 
-To change a pinned version, update `tools/HookToolVersions.psd1` and the table above, run `pre-commit run --all-files`, and fix any new findings in the same Pull Request.
+To change a pinned version, update `tools/pre-commit/HookToolVersions.psd1` and the table above, run `pre-commit run --all-files`, and fix any new findings in the same Pull Request.
 
 If you need a different Terraform version for other work, use a version manager (for example `tfenv` or `tfswitch`) or put the pinned version first on `PATH` when committing in this repository.
 
