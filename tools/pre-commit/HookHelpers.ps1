@@ -17,7 +17,7 @@ function Get-HookToolInstalledVersion
   [OutputType([string])]
   param(
     [Parameter(Mandatory = $true)]
-    [ValidateSet('Terraform', 'TFLint', 'MarkdownLint')]
+    [ValidateSet('Terraform', 'TFLint', 'MarkdownLint', 'PSScriptAnalyzer')]
     [string] $Name
   )
 
@@ -45,6 +45,10 @@ function Get-HookToolInstalledVersion
       }
       return $null
     }
+    'PSScriptAnalyzer'
+    {
+      return (Get-Command -Name 'PSScriptAnalyzer\Invoke-ScriptAnalyzer').Module.Version.ToString()
+    }
   }
 }
 
@@ -57,21 +61,22 @@ function Assert-HookToolVersion
   [CmdletBinding()]
   param(
     [Parameter(Mandatory = $true)]
-    [ValidateSet('Terraform', 'TFLint', 'MarkdownLint')]
+    [ValidateSet('Terraform', 'TFLint', 'MarkdownLint', 'PSScriptAnalyzer')]
     [string] $Name
   )
 
   $commands = @{
-    Terraform    = 'terraform'
-    TFLint       = 'tflint'
-    MarkdownLint = 'markdownlint-cli2'
+    Terraform        = 'terraform'
+    TFLint           = 'tflint'
+    MarkdownLint     = 'markdownlint-cli2'
+    PSScriptAnalyzer = 'PSScriptAnalyzer\Invoke-ScriptAnalyzer'
   }
   $setupDoc = 'docs/developers/how-to/setup-local-development-environment.md'
   $pinned = (Import-PowerShellDataFile -Path (Join-Path $PSScriptRoot 'HookToolVersions.psd1'))[$Name]
 
   if (-not (Get-Command -Name $commands[$Name] -ErrorAction SilentlyContinue))
   {
-    Write-Host "$Name $pinned is required but '$($commands[$Name])' was not found on PATH. See $setupDoc."
+    Write-Host "$Name $pinned is required but '$($commands[$Name])' is not available. See $setupDoc."
     exit 1
   }
 

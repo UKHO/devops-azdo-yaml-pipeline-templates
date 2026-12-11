@@ -39,10 +39,10 @@ $invalidTestCases = @(
 Run-Tests `
   -YamlPath "tasks/delay.yml" `
   -TransformYamlFunction {
-    param($yaml)
-    $parts = $yaml -split '(?m)^steps:\s*$', 2
-    $steps = ($parts[1] -split "`n" | ForEach-Object { "    $_" }) -join "`n"
-    return $parts[0] + "jobs:`n  - job: ServerJob`n    pool: server`n    steps:" + $steps
-  } `
+  param($yaml)
+  $parts = $yaml -split '(?m)^steps:\s*$', 2
+  $steps = ($parts[1] -split "`n" | ForEach-Object { "    $_" }) -join "`n"
+  return $parts[0] + "jobs:`n  - job: ServerJob`n    pool: server`n    steps:" + $steps
+} `
   -ValidTestCases $validTestCases `
   -InvalidTestCases $invalidTestCases

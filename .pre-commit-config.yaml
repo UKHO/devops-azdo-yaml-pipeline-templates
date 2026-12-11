@@ -42,3 +42,13 @@ repos:
         require_serial: true
         # Preserve changelog text, including intentional code-span spacing and immutable release history.
         exclude: ^CHANGELOG\.md$
+
+  # PowerShell analysis (#122)
+  - repo: local
+    hooks:
+      - id: powershell_analyzer
+        name: PSScriptAnalyzer
+        entry: pwsh -NoProfile -File tools/pre-commit/Invoke-PSScriptAnalyzer.ps1
+        language: system
+        files: (?i)\.(ps1|psm1|psd1)$
+        require_serial: true
