@@ -31,10 +31,8 @@ param(
 
 $ErrorActionPreference = 'Stop'
 
-if (-not (Get-Command -Name 'terraform' -ErrorAction SilentlyContinue))
-{
-  Write-Error "terraform was not found on PATH. Install it from https://developer.hashicorp.com/terraform/install."
-}
+. (Join-Path $PSScriptRoot 'HookHelpers.ps1')
+Assert-HookToolVersion -Name 'Terraform'
 
 if (-not $env:TF_PLUGIN_CACHE_DIR)
 {

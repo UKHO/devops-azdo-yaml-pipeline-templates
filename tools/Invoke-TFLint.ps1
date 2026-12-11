@@ -21,10 +21,8 @@ param(
 
 $ErrorActionPreference = 'Stop'
 
-if (-not (Get-Command -Name 'tflint' -ErrorAction SilentlyContinue))
-{
-  Write-Error "tflint was not found on PATH. Install it from https://github.com/terraform-linters/tflint."
-}
+. (Join-Path $PSScriptRoot 'HookHelpers.ps1')
+Assert-HookToolVersion -Name 'TFLint'
 
 $repoRoot = (git rev-parse --show-toplevel).Trim()
 $configPath = Join-Path $repoRoot '.tflint.hcl'

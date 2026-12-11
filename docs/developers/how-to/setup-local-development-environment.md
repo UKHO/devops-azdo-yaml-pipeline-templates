@@ -10,11 +10,19 @@ Install the tools below, clone the repository, and enable the pre-commit hooks. 
 | [PowerShell 7+](https://learn.microsoft.com/powershell/scripting/install/installing-powershell) | Compile/test framework, `tools/` scripts, pre-commit hooks | 7.0 or later (`pwsh`, not Windows PowerShell 5.1) | `pwsh --version` |
 | [Python 3](https://www.python.org/downloads/) | Runs pre-commit | Any supported 3.x | `python --version` |
 | [pre-commit](https://pre-commit.com/#install) | Runs the local quality hooks | Any current | `pre-commit --version` |
-| [Terraform CLI](https://developer.hashicorp.com/terraform/install) | `terraform_fmt` and `terraform_validate` hooks | Meets the `required_version` in the repository's `.tf` files (currently `>= 1.7.0`) | `terraform version` |
-| [TFLint](https://github.com/terraform-linters/tflint#installation) | `terraform_tflint` hook | Any current; plugin versions are pinned in `.tflint.hcl` and installed automatically | `tflint --version` |
+| [Terraform CLI](https://developer.hashicorp.com/terraform/install) | `terraform_fmt` and `terraform_validate` hooks | Exactly `1.15.8` (pinned) | `terraform version` |
+| [TFLint](https://github.com/terraform-linters/tflint#installation) | `terraform_tflint` hook | Exactly `0.64.0` (pinned); plugin versions are pinned in `.tflint.hcl` and installed automatically | `tflint --version` |
 | [Azure CLI](https://learn.microsoft.com/cli/azure/install-azure-cli) | Compile/test framework (`az login`) | Any current | `az version` |
 
 If `pre-commit` installs but the command is not found, its scripts folder is not on `PATH`. Add it to `PATH`, or run it as `python -m pre_commit`.
+
+### Pinned Hook Tool Versions
+
+The Terraform and TFLint versions used by the hooks are pinned in `tools/HookToolVersions.psd1`, so the same files pass or fail the same way for every developer. Each hook checks the installed version before running and fails with a message naming the required version if it does not match.
+
+To change a pinned version, update `tools/HookToolVersions.psd1` and the table above, run `pre-commit run --all-files`, and fix any new findings in the same Pull Request.
+
+If you need a different Terraform version for other work, use a version manager (for example `tfenv` or `tfswitch`) or put the pinned version first on `PATH` when committing in this repository.
 
 ## Optional Tools
 
