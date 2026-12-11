@@ -28,7 +28,7 @@ $repoRoot = Split-Path -Path (Split-Path -Path $PSScriptRoot -Parent) -Parent
 $settingsPath = Join-Path $repoRoot 'PSScriptAnalyzerSettings.psd1'
 $failed = $false
 
-foreach ($file in ($Path | Sort-Object -Unique))
+foreach ($file in ($Path | Sort-Object -Unique -CaseSensitive))
 {
   $resolvedPath = (Resolve-Path -LiteralPath $file).ProviderPath
   $parseErrors = $null
