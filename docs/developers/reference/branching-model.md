@@ -12,10 +12,10 @@ main ─────────────────────────
   └── feature/my-feature ──────────────┘
 ```
 
-| Branch              | Purpose                                | Lifetime                |
-|---------------------|-----------------------------------------|--------------------------|
-| `main`              | Integration branch containing approved merges; not a fixed release. | Permanent                |
-| `feature/<name>`    | A single unit of work.                 | Lives until merged to `main` |
+| Branch | Purpose | Lifetime |
+| --- | --- | --- |
+| `main` | Integration branch containing approved merges; not a fixed release. | Permanent |
+| `feature/<name>` | A single unit of work. | Lives until merged to `main` |
 
 There is no "feature main" or nested development-branch hierarchy. Keep each `feature/<name>` branch scoped to one piece of work and merge it directly into `main`. A nested hierarchy adds long-lived integration branches and repeated merges for little benefit at this repository's size; see [Current Scaling Limits](#current-scaling-limits) for how we keep work small instead.
 
@@ -49,12 +49,12 @@ git push -u origin feature/my-feature
 
 ## Branch Naming Conventions
 
-| Prefix           | Use                                   |
-|------------------|----------------------------------------|
-| `feature/<name>` | New features or significant changes   |
-| `fix/<name>`     | Bug fixes                             |
-| `docs/<name>`    | Documentation-only changes            |
-| `chore/<name>`   | Maintenance, tooling, or housekeeping |
+| Prefix | Use |
+| --- | --- |
+| `feature/<name>` | New features or significant changes |
+| `fix/<name>` | Bug fixes |
+| `docs/<name>` | Documentation-only changes |
+| `chore/<name>` | Maintenance, tooling, or housekeeping |
 
 ---
 

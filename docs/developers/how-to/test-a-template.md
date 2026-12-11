@@ -35,6 +35,7 @@ Static checks run locally through [pre-commit](https://pre-commit.com/), configu
 | `terraform_fmt` | Terraform formatting; rewrites files in place | `tools/pre-commit/Invoke-TerraformFmt.ps1` | — |
 | `terraform_validate` | Terraform configuration is valid | `tools/pre-commit/Invoke-TerraformValidate.ps1` | — |
 | `terraform_tflint` | Terraform lint rules, including `azurerm` rules | `tools/pre-commit/Invoke-TFLint.ps1` | `.tflint.hcl` (pins plugin versions) |
+| `markdownlint` | Markdown style; reports findings without changing files or checking link targets | `tools/pre-commit/Invoke-MarkdownLint.ps1` | `.markdownlint.json` |
 
 ```powershell
 pre-commit run --all-files                          # check the whole repository
@@ -136,9 +137,9 @@ Rules the framework enforces before making any compile call (a file that breaks 
 
 How values are matched:
 
-| Key            | Matching                                                                                                                                                                                                                  |
-| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `ErrorMessage` | **Literal**, case-insensitive substring of the Azure DevOps error message. `*`, `?`, `[` and `]` have no special meaning.                                                                                                  |
+| Key | Matching |
+| --- | --- |
+| `ErrorMessage` | **Literal**, case-insensitive substring of the Azure DevOps error message. `*`, `?`, `[` and `]` have no special meaning. |
 | `ExpectedYaml` | **Wildcard** (`-like "*<value>*"`). `*` matches any text, including line breaks, so `'inputs:*TerraformVersion:**1.14.0'` spans lines. `?`, `[` and `]` are also pattern characters: avoid them, or escape them with a backtick. |
 
 ### Writing an `ErrorMessage`
@@ -155,10 +156,10 @@ To find the exact text, run the case once with a placeholder `ErrorMessage`; the
 
 Every `tests/**/*_test.yml` declares its `pool:` explicitly in the YAML. Nothing relies on a default pool set on the pipeline definition.
 
-| Pool                                | Use for                                                                                                                                                                   |
-| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Azure-UKHO-Engineering`            | Only test pipelines that need access to the Azure tenant: they deploy or destroy real resources, or plan against real Terraform state through an Azure service connection or backend. |
-| `Mare Nectaris` or `Mare Nubium`    | Every other test pipeline, such as those that build, validate or scan fake Terraform, or only compile templates.                                                          |
+| Pool | Use for |
+| --- | --- |
+| `Azure-UKHO-Engineering` | Only test pipelines that need access to the Azure tenant: they deploy or destroy real resources, or plan against real Terraform state through an Azure service connection or backend. |
+| `Mare Nectaris` or `Mare Nubium` | Every other test pipeline, such as those that build, validate or scan fake Terraform, or only compile templates. |
 
 Access to the agent pools, environment, service connection and variable group is set to "Open access" in Azure DevOps. It is not managed by Terraform, so `cicd/` does not authorise pipelines for any pool. The `pool:` in the YAML alone decides where a test runs.
 

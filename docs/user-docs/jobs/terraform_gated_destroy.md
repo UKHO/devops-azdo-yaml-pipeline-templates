@@ -41,11 +41,11 @@ There is no `VerificationMode` option for destroy – verification behavior is d
 
 Based on the `RunMode` configuration, this job creates one to three sub-jobs:
 
-| RunMode               | Plan | Manual Verification | Destroy |
-|------------------------|------|-----------------------|---------|
-| `PlanOnly`             | Yes  | No                    | No      |
-| `DestroyOnly`          | No   | No                    | Yes     |
-| `PlanVerifyDestroy`    | Yes  | Yes (always)          | Yes     |
+| RunMode | Plan | Manual Verification | Destroy |
+| --- | --- | --- | --- |
+| `PlanOnly` | Yes | No | No |
+| `DestroyOnly` | No | No | Yes |
+| `PlanVerifyDestroy` | Yes | Yes (always) | Yes |
 
 The manual verification job for `PlanVerifyDestroy` is **always** inserted – it is never conditional on the plan's detected changes.
 

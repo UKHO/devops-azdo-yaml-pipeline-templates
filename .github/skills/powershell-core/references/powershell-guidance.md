@@ -27,10 +27,12 @@ my-module/
 
 - Each exported function lives in its own `.ps1` file named after the function.
 - The `.psm1` dot-sources all files, e.g.:
+
   ```powershell
   Get-ChildItem "$PSScriptRoot/Private/*.ps1" | ForEach-Object { . $_.FullName }
   Get-ChildItem "$PSScriptRoot/Public/*.ps1"  | ForEach-Object { . $_.FullName }
   ```
+
 - The `.psd1` manifest uses `FunctionsToExport` to explicitly list public functions.
 
 ---
@@ -148,6 +150,7 @@ finally {
 - **Return objects, not formatted strings.** Let PowerShell's formatting system handle display.
 - Use `Write-Output`, `Write-Verbose`, `Write-Warning` and `Write-Error` for their respective streams.
 - Use `[PSCustomObject]` for structured output:
+
   ```powershell
   [PSCustomObject]@{
     Name   = $name
@@ -155,6 +158,7 @@ finally {
     Path   = $path
   }
   ```
+
 - Use `Select-Object` with `[ordered]` hashtables or `PSCustomObject` to control property order.
 - Add `Add-Member -MemberType NoteProperty` or `Update-TypeData` for richer type output.
 - Use `Write-Verbose` for progress/debug info, **not** `Write-Output`.

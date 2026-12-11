@@ -27,19 +27,19 @@ Complete end-to-end pipeline templates for specific use cases.
 
 Optional quality checks enabled through a build job's `Checks` parameter. See **[Build Checks](./checks/README.md)** for how they work.
 
-| Check                                              | Purpose                                                                     |
-|----------------------------------------------------|-----------------------------------------------------------------------------|
-| **[TerraformFormat](./checks/terraformformat.md)** | Fails when Terraform files are not formatted canonically                    |
-| **[UkhoSnykIacScan](./checks/ukhosnykiacscan.md)**         | Scans Terraform for security misconfigurations with the UKHO Snyk scan task |
+| Check | Purpose |
+| --- | --- |
+| **[TerraformFormat](./checks/terraformformat.md)** | Fails when Terraform files are not formatted canonically |
+| **[UkhoSnykIacScan](./checks/ukhosnykiacscan.md)** | Scans Terraform for security misconfigurations with the UKHO Snyk scan task |
 
 ## 📦 Upgrade Guides
 
 Guides for upgrading between versions of this repository.
 
-| Upgrade Path                                                                      | Changes                                                                |
-|-----------------------------------------------------------------------------------|------------------------------------------------------------------------|
-| **0.3.x → 0.4.0**                                                                 | No breaking changes. The new `ApplyEvenIfNoChanges` field is additive and optional (defaults to `false`); existing configurations continue to work without modification. |
-| **0.2.0 → 0.3.0**                                                                 | No breaking changes. All new fields (`VerificationTimeoutInMinutes`, `VerificationTimeoutBehaviour`, `TerraformDestroyConfig`) are additive and optional; existing configurations continue to work without modification. |
+| Upgrade Path | Changes |
+| --- | --- |
+| **0.3.x → 0.4.0** | No breaking changes. The new `ApplyEvenIfNoChanges` field is additive and optional (defaults to `false`); existing configurations continue to work without modification. |
+| **0.2.0 → 0.3.0** | No breaking changes. All new fields (`VerificationTimeoutInMinutes`, `VerificationTimeoutBehaviour`, `TerraformDestroyConfig`) are additive and optional; existing configurations continue to work without modification. |
 | **[0.1.0 → 0.2.0](./upgrades/0.1.0-to-0.2.0-keyvaultconfig-to-configsources.md)** | Migrate from `KeyVaultConfig` to `ConfigSources` (multi-vault support) |
 
 ## Self-Documentation

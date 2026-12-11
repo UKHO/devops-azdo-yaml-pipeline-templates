@@ -46,11 +46,11 @@ jobs:
 
 Based on the `RunMode` configuration, this job creates one to three sub-jobs:
 
-| RunMode            | Plan | Manual Verification    | Apply                   |
-|----------------------|------|--------------------------|-------------------------|
-| `PlanOnly`           | Yes  | No                       | No                      |
-| `ApplyOnly`          | No   | No                       | Yes                     |
-| `PlanVerifyApply`    | Yes  | Conditional (see below)  | Conditional (see below) |
+| RunMode | Plan | Manual Verification | Apply |
+| --- | --- | --- | --- |
+| `PlanOnly` | Yes | No | No |
+| `ApplyOnly` | No | No | Yes |
+| `PlanVerifyApply` | Yes | Conditional (see below) | Conditional (see below) |
 
 For `PlanVerifyApply`, the manual verification job only runs if the plan detects changes **and** `VerificationMode` determines approval is required:
 
@@ -238,11 +238,11 @@ jobs:
 
 ## Comparison with Other Jobs
 
-| Job                     | Plan Job | Manual Verification | Apply Job | Use Case          |
-|-------------------------|----------|----------------------|-----------|--------------------|
-| **Terraform Deploy**    | ✓        | ✗                    | ✓         | Individual steps  |
-| **Manual Verification** | ✗        | ✓                    | ✗         | Generic approval  |
-| **Gated Deployment**    | ✓        | ✓                    | ✓         | Complete workflow |
+| Job | Plan Job | Manual Verification | Apply Job | Use Case |
+| --- | --- | --- | --- | --- |
+| **Terraform Deploy** | ✓ | ✗ | ✓ | Individual steps |
+| **Manual Verification** | ✗ | ✓ | ✗ | Generic approval |
+| **Gated Deployment** | ✓ | ✓ | ✓ | Complete workflow |
 
 ---
 

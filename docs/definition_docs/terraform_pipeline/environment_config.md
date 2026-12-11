@@ -40,6 +40,7 @@ EnvironmentConfigs:
 **Description:** The stage(s) that must complete before this stage runs. Use the generated stage name format or reference previous stages.
 
 **Examples:**
+
 - `'Build_Terraform'` - Depends on the build stage
 - `['Build_Terraform', 'Deploy_dev_Terraform']` - Depends on multiple stages
 
@@ -52,6 +53,7 @@ EnvironmentConfigs:
 **Description:** The condition that controls whether this stage runs. Uses Azure DevOps expressions.
 
 **Examples:**
+
 - `succeeded()` - Run if previous stages succeeded
 - `and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/main'))` - Conditional logic
 - `eq(dependencies.Build_Terraform.result, 'Succeeded')` - Explicit dependency check
@@ -135,4 +137,3 @@ parameters:
 - [Terraform Job Config Documentation](./terraform_job_config.md) - Complete details on `TerraformDeploymentConfig` properties
 - [Terraform Pipeline User Documentation](../../user-docs/pipelines/terraform_pipeline.md) - End-user pipeline documentation
 - [Terraform Gated Deployment Job](../../user-docs/jobs/terraform_gated_deployment.md) - Job that uses EnvironmentConfigs
-

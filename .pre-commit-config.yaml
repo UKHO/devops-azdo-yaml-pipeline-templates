@@ -37,3 +37,16 @@ repos:
         require_serial: true
         # Fixtures that are deliberately non-compliant to test build checks.
         exclude: ^tests/shared_resources/(terraform_format/unformatted|snyk_iac/insecure)
+
+  # Markdown formatting and linting (#121)
+  - repo: local
+    hooks:
+      - id: markdownlint
+        name: Markdown lint
+        entry: pwsh -NoProfile -File tools/pre-commit/Invoke-MarkdownLint.ps1
+        language: system
+        files: \.md$
+        # Check the tool version once per run, not once per parallel batch.
+        require_serial: true
+        # Preserve changelog text, including intentional code-span spacing and immutable release history.
+        exclude: ^CHANGELOG\.md$

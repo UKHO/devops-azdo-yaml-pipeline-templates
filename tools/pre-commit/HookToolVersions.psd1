@@ -4,6 +4,7 @@
   # Update a version here, run 'pre-commit run --all-files', and fix any new findings in the same change.
   # Documented in docs/developers/how-to/setup-local-development-environment.md.
 
-  Terraform = '1.15.8'
-  TFLint    = '0.64.0'
+  Terraform    = '1.15.8'
+  TFLint       = '0.64.0'
+  MarkdownLint = '0.24.2'
 }

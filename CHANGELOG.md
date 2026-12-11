@@ -17,6 +17,7 @@ All notable changes to this repository are documented in this file.
 - Added an optional `CheckoutAlias` parameter to `terraform_build` (default `AzDOPipelineTemplates`, internal/testing use), matching `terraform_deploy`. When `UkhoSnykIacScan` is selected, the build job also checks out this template repository so the check can run its scripts; your template repository resource must be named `AzDOPipelineTemplates`. Builds without the check are unchanged.
 - Added Build Checks user documentation, with a page per check, including a Prerequisites section for checks that need an extension or service connection.
 - Added pre-commit hooks for contributors that format, validate and lint the repository's Terraform (`terraform fmt`, `terraform validate` and TFLint with the `azurerm` ruleset) using pinned tool versions, plus a guide to setting up a local development environment.
+- Added a `markdownlint` pre-commit hook for contributors that lints the repository's Markdown against `.markdownlint.json` using a pinned `markdownlint-cli2` version, and brought existing documentation into line with it.
 
 ### Changed
 

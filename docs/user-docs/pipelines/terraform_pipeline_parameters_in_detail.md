@@ -3,6 +3,7 @@
 This document provides detailed information about all parameters available in the Terraform Pipeline template.
 
 **Quick links**:
+
 - For basic usage examples, see [Terraform Pipeline](./terraform_pipeline.md)
 - For common scenarios, see [Common Scenarios in Terraform Pipeline](./terraform_pipeline.md#common-scenarios--patterns)
 - For manual verification details, see [Manual Verification](./terraform_pipeline_manual_verification.md)
@@ -13,6 +14,7 @@ This document provides detailed information about all parameters available in th
 ## Configuration Documentation
 
 **For comprehensive configuration details, see the developer documentation:**
+
 - **[EnvironmentConfig Documentation](../../definition_docs/terraform_pipeline/environment_config.md)** - Complete environment configuration structure including Name, Stage dependencies/conditions, and TerraformDeploymentConfig
 - **[TerraformDeploymentConfig Documentation](../../definition_docs/terraform_pipeline/terraform_job_config.md)** - Detailed terraform deployment configuration (Azure connections, backend, Key Vault, variables, etc.)
 
@@ -41,13 +43,13 @@ The deploy stage behaviour is controlled by `RunMode` and `VerificationMode` par
 
 These parameters apply to the entire pipeline and all environments:
 
-| Parameter                                                     | Type     | Required | Default    | Description                                                                        |
-|---------------------------------------------------------------|----------|----------|------------|------------------------------------------------------------------------------------|
-| [RelativePathToTerraformFiles](#relativepathtoterraformfiles) | string   |          | `''`       | Target Path to Terraform files (.tf,.tfvars) that require publishing as artifact.  |
-| [AdditionalFilesToPackage](#additionalfilestopackage)         | object   |          | `[ ]`      | List of additional files to include in the terraform artifact (see details below). |
-| [TerraformVersion](#terraformversion)                         | string   |          | `'1.14.0'` | Version of Terraform CLI tool to use ('latest' or semantic version x.y.z).         |
-| [TerraformBuildInjectionSteps](#terraformbuildinjectionsteps) | stepList |          | `[ ]`      | Steps to be carried out before the terraform is init, validated, and packaged.     |
-| [EnvironmentConfigs](#environmentconfigs)                     | object   | ❗        | -          | List of environment configurations (see dev docs for complete structure).          |
+| Parameter | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| [RelativePathToTerraformFiles](#relativepathtoterraformfiles) | string | | `''` | Target Path to Terraform files (.tf,.tfvars) that require publishing as artifact. |
+| [AdditionalFilesToPackage](#additionalfilestopackage) | object | | `[ ]` | List of additional files to include in the terraform artifact (see details below). |
+| [TerraformVersion](#terraformversion) | string | | `'1.14.0'` | Version of Terraform CLI tool to use ('latest' or semantic version x.y.z). |
+| [TerraformBuildInjectionSteps](#terraformbuildinjectionsteps) | stepList | | `[ ]` | Steps to be carried out before the terraform is init, validated, and packaged. |
+| [EnvironmentConfigs](#environmentconfigs) | object | ❗ | - | List of environment configurations (see dev docs for complete structure). |
 
 ## Environment Configuration
 
@@ -58,6 +60,7 @@ The `EnvironmentConfigs` parameter is a list of environment configuration object
 - **TerraformDeploymentConfig**: Complete terraform deployment configuration
 
 **See the comprehensive documentation:**
+
 - [EnvironmentConfig Structure](../../definition_docs/terraform_pipeline/environment_config.md)
 - [TerraformDeploymentConfig Properties](../../definition_docs/terraform_pipeline/terraform_job_config.md)
 
@@ -152,10 +155,12 @@ TerraformVersion: '1.6.0'
 ```
 
 **Valid formats:**
+
 - `'latest'` – Uses the latest available version
 - Semantic version (e.g., `'1.6.0'`, `'1.14.3'`) – Uses the specified exact version
 
 **Invalid formats (will fail):**
+
 - Wildcards like `'1.14.x'` or `'1.6.*'` are not accepted
 - Non-semantic formats will be rejected with a validation error
 
@@ -197,6 +202,7 @@ TerraformBuildInjectionSteps:
 The core configuration parameter that defines all environments to deploy to. This is a list of environment configuration objects.
 
 **For complete documentation, see:**
+
 - [EnvironmentConfig Structure](../../definition_docs/terraform_pipeline/environment_config.md)
 - [TerraformDeploymentConfig Properties](../../definition_docs/terraform_pipeline/terraform_job_config.md)
 
@@ -280,9 +286,10 @@ The following properties are configured within each environment's `TerraformDepl
 
 Define how to authenticate with Azure for deploying resources and accessing the Terraform state backend.
 
-**Option 1: Using Azure Service Connection (Recommended)**
+#### Option 1: Using Azure Service Connection (Recommended)
 
 Provide a service connection in `TerraformDeploymentConfig`:
+
 ```yaml
 TerraformDeploymentConfig:
   AzureServiceConnection: AzureServiceConnection-Production
@@ -290,9 +297,10 @@ TerraformDeploymentConfig:
   # ... other configuration ...
 ```
 
-**Option 2: Using Client Credentials (If No Service Connection Available)**
+#### Option 2: Using Client Credentials (If No Service Connection Available)
 
 If `AzureServiceConnection` is not provided, supply Azure credentials via environment variables:
+
 ```yaml
 TerraformDeploymentConfig:
   AzDOEnvironmentName: production-environment
@@ -322,6 +330,7 @@ TerraformDeploymentConfig:
 ```
 
 **Common Azure Backend Keys:**
+
 - `resource_group_name`: Resource group name
 - `storage_account_name`: Storage account name
 - `container_name`: Container name
@@ -336,12 +345,14 @@ See [TerraformDeploymentConfig Documentation](../../definition_docs/terraform_pi
 Define optional values for loading configuration during deployment.
 
 **Preferred: `TerraformDeploymentConfig.ConfigSources` (KeyVault entries)**
+
 - `Type`: Must be `KeyVault`
 - `Name`: Key Vault name
 - `ServiceConnection`: Service connection for Key Vault access
 - `SecretsFilter`: Optional filter for secrets (e.g., `'*'` for all)
 
 Example:
+
 ```yaml
 ConfigSources:
   - Type: KeyVault
@@ -351,6 +362,7 @@ ConfigSources:
 ```
 
 **Legacy: `TerraformDeploymentConfig.KeyVaultConfig`:**
+
 - `ServiceConnection`: Service connection for Key Vault access
 - `Name`: Key Vault name
 - `SecretsFilter`: Filter for secrets (e.g., `'*'` for all)
@@ -360,6 +372,7 @@ ConfigSources:
 **Note**: Key Vault secrets are only accessed during the **Deploy stage**, not during the Build stage.
 
 Example:
+
 ```yaml
 KeyVaultConfig:
   ServiceConnection: "MyAzureServiceConnection"
@@ -376,11 +389,13 @@ Controls when manual verification is required for each environment. **Note:** On
 **Within `TerraformDeploymentConfig.VerificationMode`:**
 
 Options:
+
 - `VerifyOnDestroy`: Manual verification only when resources will be destroyed
 - `VerifyOnAny`: Manual verification for any infrastructure changes
 - `VerifyDisabled`: No manual verification (auto-apply if changes detected)
 
 Example:
+
 ```yaml
 RunMode: PlanVerifyApply
 VerificationMode: 'VerifyOnAny'
@@ -395,6 +410,7 @@ By default, when the plan detects no changes in `PlanVerifyApply` mode, the appl
 **Within `TerraformDeploymentConfig.ApplyEvenIfNoChanges`:**
 
 Example:
+
 ```yaml
 RunMode: PlanVerifyApply
 VerificationMode: 'VerifyOnAny'
@@ -410,6 +426,7 @@ Provide environment variables for Terraform execution.
 **Within `TerraformDeploymentConfig.EnvironmentVariableMappings`:**
 
 Example:
+
 ```yaml
 EnvironmentVariableMappings:
   ARM_CLIENT_ID: 'xxxx-xxxx-xxxx'
@@ -426,6 +443,7 @@ Provide Terraform `.tfvars` files to use with the Terraform `.tf` files.
 **Within `TerraformDeploymentConfig.VariableFiles`:**
 
 Example:
+
 ```yaml
 VariableFiles:
   - 'config/common.tfvars'
@@ -445,6 +463,7 @@ Specify Terraform output variables to export as pipeline variables after deploym
 **Note**: Output variables are only exported during the **Apply job** (when `RunMode` is not `PlanOnly` and apply runs successfully). In `PlanVerifyApply` mode the apply job is skipped when the plan has no changes, unless `ApplyEvenIfNoChanges: true` is set.
 
 Example:
+
 ```yaml
 OutputVariables:
   - output1
@@ -456,11 +475,13 @@ OutputVariables:
 The output variables are exported as Azure DevOps pipeline variables with the following naming conventions:
 
 - Same stage (later job):
+
   ```text
   dependencies.TerraformDeployApply_{ArtifactName}.outputs['TerraformDeployApply_{ArtifactName}.TerraformExportOutputsVariables.{variableName}']
   ```
 
 - Later stage:
+
   ```text
   stageDependencies.Deploy_{EnvironmentName}_Terraform.TerraformDeployApply_{ArtifactName}.outputs['TerraformDeployApply_{ArtifactName}.TerraformExportOutputsVariables.{variableName}']
   ```
@@ -494,6 +515,7 @@ Specify variables, variable groups, or templates to add to deployment jobs.
 **Within `TerraformDeploymentConfig.JobsVariableMappings`:**
 
 Example:
+
 ```yaml
 JobsVariableMappings:
   - group: ProductionVariableGroup
