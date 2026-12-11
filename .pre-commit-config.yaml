@@ -1,0 +1,30 @@
+# Pre-commit hooks for repository quality checks.
+# Install: pip install pre-commit && pre-commit install
+# Run all: pre-commit run --all-files
+# See docs/developers/how-to/test-a-template.md#pre-commit-hooks
+#
+# Hooks use `language: system` so they run the same on Windows and Linux without Bash.
+# Tool versions are pinned in the tool's own config (e.g. .tflint.hcl) where supported.
+
+repos:
+  # Terraform formatting and linting (#122)
+  - repo: local
+    hooks:
+      - id: terraform_fmt
+        name: Terraform fmt
+        # Rewrites files in place; pre-commit fails the run when files change so they can be reviewed and staged.
+        entry: terraform fmt
+        language: system
+        files: \.(tf|tfvars)$
+        # Fixtures that are deliberately unformatted to test the TerraformFormat check.
+        exclude: ^tests/shared_resources/terraform_format/unformatted
+
+      - id: terraform_tflint
+        name: TFLint
+        entry: pwsh -NoProfile -File tools/Invoke-TFLint.ps1
+        language: system
+        files: \.tf$
+        # The script groups files by directory; a single batch avoids linting a directory twice.
+        require_serial: true
+        # Fixtures that are deliberately non-compliant to test build checks.
+        exclude: ^tests/shared_resources/(terraform_format/unformatted|snyk_iac/insecure)

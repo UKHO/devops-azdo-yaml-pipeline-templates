@@ -27,7 +27,29 @@ Run-DirectoryCompileTests -DirectoryPath "tests/pipelines"
 
 - For Terraform templates, use mock providers where available.
 - Document any testing limitations or manual verification steps in the Pull Request description.
-- There are no other local testing tools; beyond the compile/test framework above, validation is done by running pipelines in Azure DevOps.
+- Beyond the compile/test framework above and the [pre-commit hooks](#pre-commit-hooks), validation is done by running pipelines in Azure DevOps.
+
+## Pre-commit Hooks
+
+Static checks run locally through [pre-commit](https://pre-commit.com/), configured in `.pre-commit-config.yaml` at the repository root. Hooks only check files tracked by Git.
+
+Prerequisites:
+
+- Python 3 and `pip install pre-commit`.
+- PowerShell 7 (`pwsh`). Hooks run as local commands, so no Bash is required on Windows.
+- Tools for the hooks you run, on `PATH`:
+
+| Hook | Tools | Config |
+| --- | --- | --- |
+| `terraform_fmt` | [Terraform CLI](https://developer.hashicorp.com/terraform/install) | — |
+| `terraform_tflint` | [TFLint](https://github.com/terraform-linters/tflint), via `tools/Invoke-TFLint.ps1` | `.tflint.hcl` (pins plugin versions) |
+
+```powershell
+pre-commit install              # run hooks on every commit
+pre-commit run --all-files      # check the whole repository
+```
+
+Fixtures under `tests/shared_resources/` that are deliberately non-compliant (for example `terraform_format/unformatted*`) are excluded in `.pre-commit-config.yaml`. Add any new deliberately non-compliant fixture to the relevant `exclude` pattern.
 
 ## Writing a Test
 
