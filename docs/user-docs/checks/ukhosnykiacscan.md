@@ -16,7 +16,7 @@ Checks:
     # Debug: false                # (boolean) When true, turns on Snyk CLI debug logging (-d) in the step log.
 ```
 
-The check scans the build job's Terraform working directory (`RelativePathToTerraformFiles`) and everything below it.
+The check scans the build job's Terraform working directory (`TerraformBuildConfig.RelativePathToTerraformFiles`) and everything below it.
 
 **Supported by:** [Terraform Build Job](../jobs/terraform_build.md)
 
@@ -51,11 +51,12 @@ The check scans the build job's Terraform working directory (`RelativePathToTerr
 jobs:
   - template: jobs/terraform_build.yml
     parameters:
-      RelativePathToTerraformFiles: terraform
-      Checks:
-        - Check: UkhoSnykIacScan
-          ServiceConnection: Snyk
-          Organization: my-team
+      TerraformBuildConfig:
+        RelativePathToTerraformFiles: terraform
+        Checks:
+          - Check: UkhoSnykIacScan
+            ServiceConnection: Snyk
+            Organization: my-team
 ```
 
 **Live example**: [`tests/jobs/terraform_build/checks_ukho_snyk_iac_scan_clean_test.yml`](../../../tests/jobs/terraform_build/checks_ukho_snyk_iac_scan_clean_test.yml), and [`tests/jobs/terraform_build/checks_ukho_snyk_iac_scan_report_attached_test.yml`](../../../tests/jobs/terraform_build/checks_ukho_snyk_iac_scan_report_attached_test.yml) for the attached JSON report

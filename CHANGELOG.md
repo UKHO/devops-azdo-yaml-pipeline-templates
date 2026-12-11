@@ -6,7 +6,8 @@ All notable changes to this repository are documented in this file.
 
 ### Added
 
-- Added an optional `Checks` list to `terraform_build`, so you can switch on extra quality checks that run after `terraform validate` and before the artifact is packaged. Each entry is `- Check: <Name>` plus any settings for that check; every check accepts `Name` (needed when the same check is listed more than once) and `TreatAsWarnings` (report problems as warnings instead of failing the build). Unsupported or misspelt checks are rejected when the pipeline is queued. Defaults to an empty list, so existing builds are unchanged.
+- Added an optional `TerraformBuildConfig` object to `terraform_build` (job), `stages/terraform_build.yml` and `terraform_pipeline`, grouping the build settings `ArtifactName`, `TerraformVersion`, `RelativePathToTerraformFiles`, `AdditionalFilesToPackage`, `InjectionSteps` and `Checks`. Only `Condition`, `DependsOn` and `Pool` stay top-level on the job. In `terraform_pipeline`, `TerraformVersion` stays top-level because it is shared with deployment. Validated in `schemas/terraform_build_config.yml`. See the [upgrade guide](docs/user-docs/upgrades/0.4.x-to-0.5.0-terraform-build-config.md).
+- Added an optional `Checks` list to `TerraformBuildConfig`, so you can switch on extra quality checks that run after `terraform validate` and before the artifact is packaged. Each entry is `- Check: <Name>` plus any settings for that check; every check accepts `Name` (needed when the same check is listed more than once) and `TreatAsWarnings` (report problems as warnings instead of failing the build). Unsupported or misspelt checks are rejected when the pipeline is queued. Defaults to an empty list, so existing builds are unchanged.
 - Added the `TerraformFormat` check, which fails the build when Terraform files are not formatted canonically (`terraform fmt -check`). Set `Recursive: false` to check only the top-level folder.
 - Added the `UkhoSnykIacScan` check, which scans the build's Terraform for security misconfigurations with the UKHO Snyk scan task and fails on issues at or above `SeverityThreshold` (default `low`) or on any scan error. Set `TreatAsWarnings: true` to report these as a warning instead. A JSON report named `snyk-iac` (or `snyk-iac-<Name>`) is attached to the run, and results are only uploaded to Snyk if you pass `--report` in `AdditionalArguments`. `ServiceConnection` and `Organization` are required. Set `Debug: true` to turn on Snyk CLI debug logging (`-d`) in the step log.
 - The `UkhoSnykIacScan` check needs the UKHO Azure Pipeline Scan Task extension, a Snyk Enterprise plan (for the service account), and a Snyk Authentication service connection. Consumers who don't use the check need none of these.
@@ -18,11 +19,16 @@ All notable changes to this repository are documented in this file.
 - Added Build Checks user documentation, with a page per check, including a Prerequisites section for checks that need an extension or service connection.
 - Added pre-commit hooks for contributors that format and lint the repository's Terraform (`terraform fmt` and TFLint with the `azurerm` ruleset) using pinned tool versions, plus a guide to setting up a local development environment.
 - Added a `markdownlint` pre-commit hook for contributors that lints the repository's Markdown against `.markdownlint.json` using a pinned `markdownlint-cli2` version, and brought existing documentation into line with it.
+- Added `UnexpectedYaml` support to the compile-test framework, to assert that text is absent from the compiled pipeline.
 
 ### Changed
 
 - Check names and their settings are now part of the versioned public API: removing or renaming a check or setting, changing a default, or making a check stricter is a breaking change.
 - Opt-in build checks may now depend on a licensed or internal Azure DevOps extension, listed under Prerequisites on the check's page. You only need that extension if you use the check.
+
+### Deprecated
+
+- Deprecated the top-level `ArtifactName`, `TerraformVersion`, `RelativePathToTerraformFiles`, `AdditionalFilesToPackage` and `TerraformBuildInjectionSteps` parameters of `terraform_build`, and the matching build parameters of `terraform_pipeline`. They still work but log a warning on every run, and will be removed in the next major release. Use the matching `TerraformBuildConfig` fields instead (`TerraformBuildInjectionSteps` becomes `InjectionSteps`). Setting both the deprecated parameter and its `TerraformBuildConfig` field is rejected when the pipeline is queued.
 
 ## 0.4.0 - 2026-10-23
 
