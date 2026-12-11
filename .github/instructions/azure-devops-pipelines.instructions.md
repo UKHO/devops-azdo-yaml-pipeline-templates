@@ -17,6 +17,7 @@ Read and apply the linked policies before creating or changing YAML:
 | Script language and path handling | [Scripts & Tooling](../../docs/developers/reference/scripts-and-tooling.md) |
 | Documentation placement and formats | [Documentation update instructions](update-documentation.instructions.md) |
 | Compile fixtures, assertions and green end-to-end pipelines | [Test a Template](../../docs/developers/how-to/test-a-template.md) |
+| Agent pools for `tests/**/*_test.yml` | [Choosing the Agent Pool](../../docs/developers/how-to/test-a-template.md#choosing-the-agent-pool) |
 | Public API and release requirements | [Versioning Policy](../../docs/developers/reference/versioning-policy.md), [Release a Version](../../docs/developers/how-to/release-a-version.md) |
 
 Reject new `.yaml` files under the linked extension rule. For Azure DevOps syntax not covered by repository policy, use the [Azure DevOps YAML schema](https://learn.microsoft.com/en-us/azure/devops/pipelines/yaml-schema).
