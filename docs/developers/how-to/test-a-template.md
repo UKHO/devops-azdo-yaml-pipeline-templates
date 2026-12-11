@@ -33,7 +33,6 @@ Static checks run locally through [pre-commit](https://pre-commit.com/), configu
 | Hook | Checks | Runs | Config |
 | --- | --- | --- | --- |
 | `terraform_fmt` | Terraform formatting; rewrites files in place | `tools/pre-commit/Invoke-TerraformFmt.ps1` | — |
-| `terraform_validate` | Terraform configuration is valid | `tools/pre-commit/Invoke-TerraformValidate.ps1` | — |
 | `terraform_tflint` | Terraform lint rules, including `azurerm` rules | `tools/pre-commit/Invoke-TFLint.ps1` | `.tflint.hcl` (pins plugin versions) |
 | `markdownlint` | Markdown style; reports findings without changing files or checking link targets | `tools/pre-commit/Invoke-MarkdownLint.ps1` | `.markdownlint.json` |
 
@@ -43,7 +42,7 @@ pre-commit run --all-files --show-diff-on-failure   # also print what auto-fixin
 pre-commit run terraform_tflint --all-files         # run a single hook
 ```
 
-`terraform_validate` runs `terraform init -backend=false` in a temporary data directory, so it needs no Azure access and never touches your existing `.terraform/` folders. It does not change committed `.terraform.lock.hcl` files, and removes any lock file it generates. Providers are cached in `~/.terraform.d/plugin-cache` (override with `TF_PLUGIN_CACHE_DIR`).
+There is no `terraform validate` hook, because initialising providers made every commit slow. Run `terraform init -backend=false` and `terraform validate` in a module folder yourself when you need to check it.
 
 `terraform_fmt` rewrites files in place. When it changes files the run fails; review the changes with `git diff`, then stage them.
 
