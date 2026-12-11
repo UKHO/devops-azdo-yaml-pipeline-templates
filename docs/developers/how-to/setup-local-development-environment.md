@@ -15,12 +15,13 @@ Install the tools below, clone the repository, and enable the pre-commit hooks. 
 | [Azure CLI](https://learn.microsoft.com/cli/azure/install-azure-cli) | Compile/test framework (`az login`) | Any current | `az version` |
 | [Node.js](https://nodejs.org/) | Runs markdownlint-cli2 | 22 or later | `node --version` |
 | [markdownlint-cli2](https://github.com/DavidAnson/markdownlint-cli2) | `markdownlint` hook | Exactly `0.24.2` (pinned, including bundled rules) | `markdownlint-cli2 --help` (version is in the first line) |
+| [PSScriptAnalyzer](https://learn.microsoft.com/powershell/utility-modules/psscriptanalyzer/overview) | `powershell_analyzer` hook | Exactly `1.25.0` (pinned) | `pwsh -NoProfile -Command "(Get-Command PSScriptAnalyzer\Invoke-ScriptAnalyzer).Module.Version"` |
 
 If `pre-commit` installs but the command is not found, its scripts folder is not on `PATH`. Add it to `PATH`, or run it as `python -m pre_commit`.
 
 ### Pinned Hook Tool Versions
 
-The CLI versions used by the hooks are pinned in `tools/pre-commit/HookToolVersions.psd1`, so the same files pass or fail the same way for every developer. Each hook checks the installed version before running and fails with a message naming the required version if it does not match.
+The tool versions used by the hooks (CLIs and the PSScriptAnalyzer module) are pinned in `tools/pre-commit/HookToolVersions.psd1`, so the same files pass or fail the same way for every developer. Each hook checks the installed version before running and fails with a message naming the required version if it does not match.
 
 To change a pinned version, update `tools/pre-commit/HookToolVersions.psd1` and the table above, run `pre-commit run --all-files`, and fix any new findings in the same Pull Request.
 
@@ -30,7 +31,6 @@ If you need a different Terraform version for other work, use a version manager 
 
 | Tool | Used for |
 | --- | --- |
-| [PSScriptAnalyzer](https://learn.microsoft.com/powershell/utility-modules/psscriptanalyzer/overview) (`Install-Module PSScriptAnalyzer -Scope CurrentUser`) | Static analysis of PowerShell using the repository's `PSScriptAnalyzerSettings.psd1` |
 | An IDE with YAML support | See [IDE Setup](../reference/scripts-and-tooling.md#ide-setup) |
 
 ## Set Up the Clone

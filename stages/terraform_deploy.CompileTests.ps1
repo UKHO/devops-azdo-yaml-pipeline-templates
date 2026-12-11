@@ -8,6 +8,8 @@ $repoRoot = git rev-parse --show-toplevel
 
 function New-EnvironmentConfig
 {
+  [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseShouldProcessForStateChangingFunctions', '', Justification = 'Returns an in-memory configuration only; does not change system state.')]
+  [CmdletBinding()]
   param(
     [object]$DependsOn = @("Build_Terraform"),
     [string]$Condition = "succeeded('Build_Terraform')"
@@ -97,8 +99,8 @@ $invalidTestCases = @(
 Run-Tests `
   -YamlPath "stages/terraform_deploy.yml" `
   -TransformYamlFunction {
-    param($yaml)
-    return @"
+  param($yaml)
+  return @"
 resources:
   repositories:
     - repository: AzDOPipelineTemplates
@@ -116,6 +118,6 @@ resources:
         steps:
           - script: echo build
 "@
-  } `
+} `
   -ValidTestCases $validTestCases `
   -InvalidTestCases $invalidTestCases

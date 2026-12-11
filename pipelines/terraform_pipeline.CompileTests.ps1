@@ -11,6 +11,8 @@ $repoRoot = git rev-parse --show-toplevel
 
 function New-EnvironmentConfigYaml
 {
+  [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSUseShouldProcessForStateChangingFunctions', '', Justification = 'Returns YAML text only; does not change system state.')]
+  [CmdletBinding()]
   param(
     [string]$Name,
     [string]$DependsOn = "Build_Terraform"
@@ -79,8 +81,8 @@ $invalidTestCases = @(
 Run-Tests `
   -YamlPath "pipelines/terraform_pipeline.yml" `
   -TransformYamlFunction {
-    param($yaml)
-    return @"
+  param($yaml)
+  return @"
 resources:
   repositories:
     - repository: AzDOPipelineTemplates
@@ -90,6 +92,6 @@ resources:
       ref: `${{ variables['Build.SourceBranch'] }}
 
 "@ + $yaml
-  } `
+} `
   -ValidTestCases $validTestCases `
   -InvalidTestCases $invalidTestCases

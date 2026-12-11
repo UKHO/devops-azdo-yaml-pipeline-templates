@@ -35,6 +35,7 @@ Static checks run locally through [pre-commit](https://pre-commit.com/), configu
 | `terraform_fmt` | Terraform formatting; rewrites files in place | `tools/pre-commit/Invoke-TerraformFmt.ps1` | — |
 | `terraform_tflint` | Terraform lint rules, including `azurerm` rules | `tools/pre-commit/Invoke-TFLint.ps1` | `.tflint.hcl` (pins plugin versions) |
 | `markdownlint` | Markdown style; reports findings without changing files or checking link targets | `tools/pre-commit/Invoke-MarkdownLint.ps1` | `.markdownlint.json` |
+| `powershell_analyzer` | PowerShell analysis and formatting diagnostics for `.ps1`, `.psm1` and `.psd1`; errors and warnings fail, without rewriting files | `tools/pre-commit/Invoke-PSScriptAnalyzer.ps1` | `PSScriptAnalyzerSettings.psd1` |
 
 ```powershell
 pre-commit run --all-files                          # check the whole repository
