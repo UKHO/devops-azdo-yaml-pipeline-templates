@@ -42,12 +42,17 @@ Prerequisites:
 | Hook | Tools | Config |
 | --- | --- | --- |
 | `terraform_fmt` | [Terraform CLI](https://developer.hashicorp.com/terraform/install) | — |
+| `terraform_validate` | Terraform CLI, via `tools/Invoke-TerraformValidate.ps1` | — |
 | `terraform_tflint` | [TFLint](https://github.com/terraform-linters/tflint), via `tools/Invoke-TFLint.ps1` | `.tflint.hcl` (pins plugin versions) |
 
 ```powershell
 pre-commit install              # run hooks on every commit
 pre-commit run --all-files      # check the whole repository
 ```
+
+`terraform_validate` runs `terraform init -backend=false` in a temporary data directory, so it needs no Azure access and never touches your existing `.terraform/` folders. The first run downloads providers into `~/.terraform.d/plugin-cache` (override with `TF_PLUGIN_CACHE_DIR`) and takes a few minutes; later runs reuse the cache.
+
+`terraform_fmt` rewrites files in place. When it changes files the run fails; review the changes with `git diff`, then stage them.
 
 Fixtures under `tests/shared_resources/` that are deliberately non-compliant (for example `terraform_format/unformatted*`) are excluded in `.pre-commit-config.yaml`. Add any new deliberately non-compliant fixture to the relevant `exclude` pattern.
 

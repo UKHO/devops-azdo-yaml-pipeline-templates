@@ -19,6 +19,14 @@ repos:
         # Fixtures that are deliberately unformatted to test the TerraformFormat check.
         exclude: ^tests/shared_resources/terraform_format/unformatted
 
+      - id: terraform_validate
+        name: Terraform validate
+        entry: pwsh -NoProfile -File tools/Invoke-TerraformValidate.ps1
+        language: system
+        files: \.tf$
+        # The script groups files by directory; a single batch avoids validating a directory twice.
+        require_serial: true
+
       - id: terraform_tflint
         name: TFLint
         entry: pwsh -NoProfile -File tools/Invoke-TFLint.ps1

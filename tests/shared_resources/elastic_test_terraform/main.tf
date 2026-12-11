@@ -1,4 +1,6 @@
 terraform {
+  required_version = ">= 1.7.0"
+
   required_providers {
     elasticstack = {
       source  = "elastic/elasticstack"
@@ -11,11 +13,11 @@ terraform {
 
 provider "elasticstack" {
   elasticsearch {
-    api_key = var.api_key
+    api_key   = var.api_key
     endpoints = [var.elastic_endpoint]
   }
   kibana {
-    api_key = var.api_key
+    api_key   = var.api_key
     endpoints = [var.kibana_endpoint]
   }
 }
