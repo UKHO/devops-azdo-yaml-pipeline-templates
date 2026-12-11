@@ -17,7 +17,7 @@ function Get-HookToolInstalledVersion
   [OutputType([string])]
   param(
     [Parameter(Mandatory = $true)]
-    [ValidateSet('Terraform', 'TFLint', 'MarkdownLint', 'PSScriptAnalyzer', 'YamlLint', 'Agnix')]
+    [ValidateSet('Terraform', 'TFLint', 'MarkdownLint', 'PSScriptAnalyzer', 'YamlLint')]
     [string] $Name
   )
 
@@ -58,15 +58,6 @@ function Get-HookToolInstalledVersion
       }
       return $null
     }
-    'Agnix'
-    {
-      $output = (& agnix --version) -join "`n"
-      if ($LASTEXITCODE -eq 0 -and $output -match '^agnix (\d+\.\d+\.\d+)\s*$')
-      {
-        return $Matches[1]
-      }
-      return $null
-    }
   }
 }
 
@@ -79,7 +70,7 @@ function Assert-HookToolVersion
   [CmdletBinding()]
   param(
     [Parameter(Mandatory = $true)]
-    [ValidateSet('Terraform', 'TFLint', 'MarkdownLint', 'PSScriptAnalyzer', 'YamlLint', 'Agnix')]
+    [ValidateSet('Terraform', 'TFLint', 'MarkdownLint', 'PSScriptAnalyzer', 'YamlLint')]
     [string] $Name
   )
 
@@ -89,7 +80,6 @@ function Assert-HookToolVersion
     MarkdownLint     = 'markdownlint-cli2'
     PSScriptAnalyzer = 'PSScriptAnalyzer\Invoke-ScriptAnalyzer'
     YamlLint         = 'yamllint'
-    Agnix            = 'agnix'
   }
   $setupDoc = 'docs/developers/how-to/setup-local-development-environment.md'
   $pinned = (Import-PowerShellDataFile -Path (Join-Path $PSScriptRoot 'HookToolVersions.psd1'))[$Name]

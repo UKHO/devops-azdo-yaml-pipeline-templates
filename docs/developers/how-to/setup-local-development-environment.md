@@ -17,13 +17,13 @@ Install the tools below, clone the repository, and enable the pre-commit hooks. 
 | [markdownlint-cli2](https://github.com/DavidAnson/markdownlint-cli2) | `markdownlint` hook | Exactly `0.24.2` (pinned, including bundled rules) | `markdownlint-cli2 --help` (version is in the first line) |
 | [PSScriptAnalyzer](https://learn.microsoft.com/powershell/utility-modules/psscriptanalyzer/overview) | `powershell_analyzer` hook | Exactly `1.25.0` (pinned) | `pwsh -NoProfile -Command "(Get-Command PSScriptAnalyzer\Invoke-ScriptAnalyzer).Module.Version"` |
 | [yamllint](https://github.com/adrienverge/yamllint) | `yaml_lint` hook | Exactly `1.38.0` (pinned); requires Python 3.10 or later | `yamllint --version` |
-| [agnix](https://github.com/agent-sh/agnix) | `agnix` hook (AI alignment files) | Exactly `0.66.0` (pinned); native CLI needs no additional runtime | `agnix --version` |
+| [uv](https://docs.astral.sh/uv/getting-started/installation/) | Runs the `agnix` hook as `uvx agnix@0.66.0`, so agnix itself does not need installing | Any current; the agnix version is pinned and downloaded automatically | `uvx agnix@0.66.0 --version` |
 
 If `pre-commit` installs but the command is not found, its scripts folder is not on `PATH`. Add it to `PATH`, or run it as `python -m pre_commit`.
 
 ### Pinned Hook Tool Versions
 
-The tool versions used by the hooks (CLIs and the PSScriptAnalyzer module) are pinned in `tools/pre-commit/HookToolVersions.psd1`, so the same files pass or fail the same way for every developer. Each hook checks the installed version before running and fails with a message naming the required version if it does not match.
+The tool versions used by the hooks (CLIs and the PSScriptAnalyzer module) are pinned in `tools/pre-commit/HookToolVersions.psd1`, so the same files pass or fail the same way for every developer. Each hook checks the installed version before running and fails with a message naming the required version if it does not match. The `agnix` hook is the exception: it runs the pinned version through `uvx`, so there is nothing to install or check.
 
 To change a pinned version, update `tools/pre-commit/HookToolVersions.psd1` and the table above, run `pre-commit run --all-files`, and fix any new findings in the same Pull Request.
 

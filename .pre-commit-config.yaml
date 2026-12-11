@@ -72,5 +72,6 @@ repos:
         entry: pwsh -NoProfile -File tools/pre-commit/Invoke-Agnix.ps1
         language: system
         files: ^(AGENTS\.md|\.github/copilot-instructions\.md|\.github/instructions/[^/]+\.instructions\.md|\.github/skills/[^/]+/(SKILL\.md|references/.*))$
-        # Check the tool version once per run, not once per parallel batch.
+        # Any change triggers the hook; the script lints every tracked alignment file so skill-level checks are never skipped.
+        pass_filenames: false
         require_serial: true

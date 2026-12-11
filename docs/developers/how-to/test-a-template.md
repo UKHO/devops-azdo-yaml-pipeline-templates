@@ -37,7 +37,7 @@ Static checks run locally through [pre-commit](https://pre-commit.com/), configu
 | `markdownlint` | Markdown style; reports findings without changing files or checking link targets | `tools/pre-commit/Invoke-MarkdownLint.ps1` | `.markdownlint.json` |
 | `powershell_analyzer` | PowerShell analysis and formatting diagnostics for `.ps1`, `.psm1` and `.psd1`; errors and warnings fail, without rewriting files | `tools/pre-commit/Invoke-PSScriptAnalyzer.ps1` | `PSScriptAnalyzerSettings.psd1` |
 | `yaml_lint` | YAML syntax and style in all `.yml` and `.yaml` files; warnings also fail | `tools/pre-commit/Invoke-YamlLint.ps1` | `.yamllint.yml` |
-| `agnix` | AI alignment files: frontmatter, skill body budget, instructions and references; warnings fail the hook | `tools/pre-commit/Invoke-Agnix.ps1` | `.agnix.toml` (pins the Agent Skills spec revision); rule catalog bundled with the pinned CLI |
+| `agnix` | All tracked AI alignment files whenever any of them changes: frontmatter, skill body budget, instructions and references; warnings fail the hook | `tools/pre-commit/Invoke-Agnix.ps1` (runs the pinned version through `uvx`) | `.agnix.toml` (pins the Agent Skills spec revision); rule catalog bundled with the pinned CLI |
 
 ```powershell
 pre-commit run --all-files                          # check the whole repository
