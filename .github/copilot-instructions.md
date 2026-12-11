@@ -1,39 +1,31 @@
-﻿# GitHub Copilot Custom Instructions
+# GitHub Copilot Custom Instructions
 
-This repository (`devops-azdo-yaml-pipeline-templates`) is a centralised source for reusable Azure DevOps YAML pipeline templates. The goal is to maintain high standards, reliability, and reusability for pipelines used across multiple projects.
+This repository provides reusable Azure DevOps YAML pipeline templates. Read and apply the relevant sources below before changing files; do not copy their rules into other alignment files.
 
-This repository follows [Semantic Versioning 2.0.0](https://semver.org/).
+## Required Reading
 
-## Repository Structure
+| Change area | Source of truth |
+| --- | --- |
+| Any file | [Architecture](../ARCHITECTURE.md), [EditorConfig](../.editorconfig), [AI & Documentation](../docs/developers/explanation/ai-and-documentation.md) |
+| Template design and reuse | [Design Philosophy](../docs/developers/explanation/design-philosophy.md), [Double Wrapping](../docs/developers/explanation/double-wrapping.md) |
+| Parameters, variables, security, performance, error handling | [Template Conventions](../docs/developers/reference/template-conventions.md) |
+| Scripting and paths | [Scripts & Tooling](../docs/developers/reference/scripts-and-tooling.md), [Checkout and Path Behaviour](../docs/developers/explanation/checkout-and-path-behaviour.md) |
+| Public templates or check names/settings | [Versioning Policy](../docs/developers/reference/versioning-policy.md), [Release a Version](../docs/developers/how-to/release-a-version.md) |
+| Testing and PR validation | [Test a Template](../docs/developers/how-to/test-a-template.md) |
+| User-visible changes | [Update the Changelog](../docs/developers/how-to/update-the-changelog.md) |
 
-See [ARCHITECTURE.md](../ARCHITECTURE.md) for the full folder layout, documentation-location
-rules, and invariants. In short: this repository follows a "set-menu with salad bar" approach—
-`pipelines/` is the set-menu (ready-to-use), `jobs/` is the salad bar (modular, combinable
-templates). `checks/` holds optional build checks that consumers select by name through a build
-job's `Checks` parameter; the check names and settings are public and versioned, but the files
-are never referenced directly. `tasks/`, `stages/`, and `utils/` are internal building blocks, not for direct
-external consumption.
+## Scoped Instructions
 
-## Key Principles
+| File | Applies to | Owns |
+| --- | --- | --- |
+| [Azure DevOps pipelines](instructions/azure-devops-pipelines.instructions.md) | `**/*.{yml,yaml}` | YAML policy links and build-check implementation contract |
+| [Documentation updates](instructions/update-documentation.instructions.md) | `**/*.{yml,yaml,md}` | Documentation formats and downstream update requirements |
+| [Markdown](instructions/markdown.instructions.md) | `**/*.md` | Markdown style and validation |
 
-- **Formatting:** Follow `.editorconfig` (UTF-8, LF line endings, 2-space indent)
-- **Reusability:** Design templates to be modular and consumable by other repositories
-- **Cross-platform:** Templates must run on both Windows and Linux agents. Use `pwsh` for scripting and avoid OS-specific assumptions (path separators, shell built-ins)
-- **Open-source tasks:** Prefer built-in Azure DevOps tasks or open-source equivalents over paid Marketplace extensions, so consumers need not install licensed extensions. The only exception is an opt-in build check in `checks/`, which may need an extension if its page lists it under Prerequisites
-- **Self-documenting parameters:** Use `displayName`, `type`, and sensible defaults on all parameters
-- **No double-wrapping:** Do not wrap a template inside another template unless absolutely necessary — see `docs/developers/explanation/double-wrapping.md`
-- **Security:** Never hardcode secrets — use Azure Key Vault or variable groups. Declare template-internal variables with `readonly: true` so consumers cannot override them — see [Template Conventions](../docs/developers/reference/template-conventions.md#protecting-template-internal-variables).
-- **Breaking changes:** Increment the major version and update `CHANGELOG.md`
-- **End-to-end tests must finish green:** `tests/**/*_test.yml` pipelines report to PRs as GitHub Status Checks, so no job may fail when templates behave correctly. Express negative scenarios as skipped jobs and rejected input as `InvalidTestCases` in `*.CompileTests.ps1` — see [Test a Template](../docs/developers/how-to/test-a-template.md#end-to-end-test-pipelines-must-finish-green).
+On-demand [skills](skills/) own task workflows, not repository policy.
 
-## Dedicated Instruction Files
+## Agent Boundaries
 
-Detailed guidance is maintained in dedicated instruction files that are automatically applied based on file type:
-
-| File | Applies To | Covers |
-|------|-----------|--------|
-| `azure-devops-pipelines.instructions.md` | `**/*.{yml,yaml}` | YAML formatting, template documentation strategy, parameter best practices, anti-patterns, breaking changes, security, naming conventions |
-| `update-documentation.instructions.md` | `**/*.{yml,yaml,md}` | When and how to update documentation for each template type, CHANGELOG management, downstream documentation effects |
-| `markdown.instructions.md` | `**/*.md` | Markdown formatting, structure, and validation rules |
-
-Refer to these files for detailed rules. This file provides only the high-level context and principles needed to understand the repository.
+- Do not tag releases; maintainers do this after merge to `main`.
+- Do not edit released changelog entries or rename `## [Unreleased]`; maintainers cut releases.
+- Ask before adding a top-level folder, a dependency, or a `.github/` instruction or prompt file.

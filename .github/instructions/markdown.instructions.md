@@ -3,31 +3,16 @@ description: 'Documentation and content creation standards'
 applyTo: '**/*.md'
 ---
 
-## Markdown Content Rules
+# Markdown Style
 
-The following markdown content rules are enforced in the validators:
-
-1. **Headings**: Use appropriate heading levels (H1, H2, H3, etc.) to structure your content.
-2. **Lists**: Use bullet points or numbered lists for lists. Ensure proper indentation and spacing.
-3. **Code Blocks**: Use fenced code blocks for code snippets. Specify the language for syntax highlighting.
-4. **Links**: Use proper markdown syntax for links. Ensure that links are valid and accessible.
-5. **Images**: Use proper markdown syntax for images. Include alt text for accessibility.
-6. **Tables**: Use markdown tables for tabular data. Ensure proper formatting and alignment.
-7. **Line Length**: Do not hard-wrap prose. A 400-character limit applies only as a sanity check (see the Line Length note under Formatting and Structure).
-8. **Whitespace**: Use appropriate whitespace to separate sections and improve readability.
-
-## Formatting and Structure
-
-Follow these guidelines for formatting and structuring your markdown content:
-
-- **Headings**: Use `##` for H2 and `###` for H3. Ensure that headings are used in a hierarchical manner. Recommend restructuring if content includes H4, and more strongly recommend for H5.
-- **Lists**: Use `-` for bullet points and `1.` for numbered lists. Indent nested lists with two spaces.
-- **Code Blocks**: Use triple backticks (```) to create fenced code blocks. Specify the language after the opening backticks for syntax highlighting (e.g., `csharp`).
-- **Links**: Use `[link text](URL)` for links. Ensure that the link text is descriptive and the URL is valid.
-- **Images**: Use `![alt text](image URL)` for images. Include a brief description of the image in the alt text.
-- **Tables**: Use `|` to create tables. Ensure that columns are properly aligned and headers are included.
-- **Line Length**: No hard line-wrapping of prose. GitHub and IDEs reflow paragraphs for display, so wrap manually only inside fenced code blocks where it matters. The 400-character hard limit from the Markdown Content Rules above still applies as a sanity check, not a style target.
-- **Whitespace**: Use blank lines to separate sections and improve readability. Avoid excessive whitespace.
-- **Content Rules**: Ensure that the content follows the markdown content rules specified above.
-- **Formatting**: Ensure that the content is properly formatted and structured according to the guidelines.
-- **Validation**: Run the validation tools to check for compliance with the rules and guidelines.
+- **Headings:** Use hierarchical levels (`#`, `##`, `###`). Recommend restructuring H4 headings, with a stronger recommendation for H5 and below.
+- **Lists:** Use `-` for bullets and `1.` for numbered lists. Indent nested lists with two spaces.
+- **Code blocks:** Use triple-backtick fences with a language identifier (for example, `yaml` or `powershell`).
+- **Links:** Use `[descriptive text](URL)` with valid, accessible targets. Use relative links between documentation files, link user docs to definition docs for complex objects, and recheck targets after moves.
+- **Images:** Use `![brief descriptive alt text](URL)`.
+- **Tables:** Use pipe-delimited Markdown tables for tabular data, with aligned columns.
+- **Line length:** Do not hard-wrap prose. Keep each prose line within 400 characters as a sanity limit, not a style target. Manual wrapping belongs inside fenced code blocks.
+- **Whitespace:** Separate sections with blank lines; avoid excessive whitespace.
+- **Writing:** Use concise, specific language and consistent terminology, matching parameter names exactly. Document limitations, edge cases, and gotchas.
+- **Examples:** Provide working, copyable examples. YAML examples must include required parameters and match current types and defaults; use repository indentation.
+- **Validation:** Run repository-defined validation tools that apply to the changed files; do not assume a validator exists.
