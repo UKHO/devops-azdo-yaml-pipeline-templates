@@ -63,3 +63,14 @@ repos:
         files: \.ya?ml$
         # Check the tool version once per run, not once per parallel batch.
         require_serial: true
+
+  # AI alignment file linting
+  - repo: local
+    hooks:
+      - id: agnix
+        name: agnix AI alignment
+        entry: pwsh -NoProfile -File tools/pre-commit/Invoke-Agnix.ps1
+        language: system
+        files: ^(AGENTS\.md|\.github/copilot-instructions\.md|\.github/instructions/[^/]+\.instructions\.md|\.github/skills/[^/]+/(SKILL\.md|references/.*))$
+        # Check the tool version once per run, not once per parallel batch.
+        require_serial: true

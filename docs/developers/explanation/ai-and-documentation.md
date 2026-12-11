@@ -11,6 +11,7 @@
 - All AI-generated content must be reviewed by a human before merging.
 - Submit AI-generated changes via pull requests for discussion.
 - When repository practices change, update the relevant `.github/` file directly (see below). Do not describe their contents here — that content goes stale the moment the file changes.
+- The [agnix pre-commit hook](../how-to/test-a-template.md#pre-commit-hooks) lints tracked AI alignment files, including skill references. Its configuration lives in `.agnix.toml`.
 
 ## AI Agent Files in This Repository
 
