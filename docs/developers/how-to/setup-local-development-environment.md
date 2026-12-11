@@ -11,7 +11,7 @@ Install the tools below, clone the repository, and enable the pre-commit hooks. 
 | [Python 3](https://www.python.org/downloads/) | Runs pre-commit | Any supported 3.x | `python --version` |
 | [pre-commit](https://pre-commit.com/#install) | Runs the local quality hooks | Any current | `pre-commit --version` |
 | [Terraform CLI](https://developer.hashicorp.com/terraform/install) | `terraform_fmt` hook | Exactly `1.15.8` (pinned) | `terraform version` |
-| [TFLint](https://github.com/terraform-linters/tflint#installation) | `terraform_tflint` hook | Exactly `0.64.0` (pinned); plugin versions are pinned in `.tflint.hcl` and installed automatically | `tflint --version` |
+| [TFLint](https://github.com/terraform-linters/tflint#installation) | `terraform_tflint` hook | Exactly `0.66.0` (pinned); plugin versions are pinned in `.tflint.hcl` and installed automatically | `tflint --version` |
 | [Azure CLI](https://learn.microsoft.com/cli/azure/install-azure-cli) | Compile/test framework (`az login`) | Any current | `az version` |
 | [Node.js](https://nodejs.org/) | Runs markdownlint-cli2 | 22 or later | `node --version` |
 | [markdownlint-cli2](https://github.com/DavidAnson/markdownlint-cli2) | `markdownlint` hook | Exactly `0.24.2` (pinned, including bundled rules) | `markdownlint-cli2 --help` (version is in the first line) |

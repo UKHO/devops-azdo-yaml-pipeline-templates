@@ -5,7 +5,7 @@
   # Documented in docs/developers/how-to/setup-local-development-environment.md.
 
   Terraform        = '1.15.8'
-  TFLint           = '0.64.0'
+  TFLint           = '0.66.0'
   MarkdownLint     = '0.24.2'
   PSScriptAnalyzer = '1.25.0'
   YamlLint         = '1.38.0'
