@@ -1,6 +1,6 @@
 # Build Checks
 
-Checks are optional quality gates that run inside a build job, after the mandatory validation step and before the artifact is packaged. You enable them by adding entries to the `Checks` list of a build job template.
+Checks are optional quality gates that run inside a build job, after the mandatory validation step and before the artifact is packaged. You enable them by adding entries to the `Checks` list inside a build job's configuration object (for the Terraform build, `TerraformBuildConfig.Checks`). `Checks` is not a top-level parameter of the build job, so a build that still uses the deprecated top-level parameters must move to `TerraformBuildConfig` to use checks; see the [upgrade guide](../upgrades/0.4.x-to-0.5.0-terraform-build-config.md#adding-build-checks).
 
 ## Available Checks
 
@@ -13,7 +13,7 @@ Listing a check that the build job does not support, or misspelling a check or s
 
 ## Versioning
 
-The check names and their settings are part of this repository's public API and follow [Semantic Versioning](../../developers/reference/versioning-policy.md). Reference checks only through the `Checks` list of a build job; do not reference files under `checks/` directly.
+The check names and their settings are part of this repository's public API and follow [Semantic Versioning](../../developers/reference/versioning-policy.md). Reference checks only through the `Checks` list in a build job's configuration object; do not reference files under `checks/` directly.
 
 ---
 

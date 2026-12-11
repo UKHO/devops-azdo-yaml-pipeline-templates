@@ -20,9 +20,8 @@ pr:
 jobs:
   - template: jobs/terraform_build.yml@AzDOPipelineTemplates
     parameters:
-      TerraformBuildConfig:
-        TerraformVersion: 1.13.0
-        RelativePathToTerraformFiles: tests/shared_resources/basic_terraform
+      TerraformVersion: 1.13.0
+      RelativePathToTerraformFiles: tests/shared_resources/basic_terraform
 
   - job: ValidateResults
     dependsOn:

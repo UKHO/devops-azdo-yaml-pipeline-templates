@@ -35,8 +35,7 @@ stages:
     jobs:
       - template: jobs/terraform_build.yml@AzDOPipelineTemplates
         parameters:
-          TerraformBuildConfig:
-            RelativePathToTerraformFiles: $(terraform_path)
+          RelativePathToTerraformFiles: $(terraform_path)
 
       - template: jobs/terraform_gated_deployment.yml@AzDOPipelineTemplates
         parameters:

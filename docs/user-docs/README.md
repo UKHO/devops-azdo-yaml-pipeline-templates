@@ -25,7 +25,7 @@ Complete end-to-end pipeline templates for specific use cases.
 
 ### Available Checks
 
-Optional quality checks enabled through a build job's `Checks` list. See **[Build Checks](./checks/README.md)** for how they work.
+Optional quality checks enabled through a build job's configuration object (`TerraformBuildConfig.Checks` for the Terraform build, which needs the new object; see the [0.4.x → 0.5.0 upgrade guide](./upgrades/0.4.x-to-0.5.0-terraform-build-config.md#adding-build-checks)). See **[Build Checks](./checks/README.md)** for how they work.
 
 | Check | Purpose |
 | --- | --- |

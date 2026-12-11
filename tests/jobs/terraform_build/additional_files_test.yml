@@ -20,15 +20,14 @@ pr:
 jobs:
   - template: jobs/terraform_build.yml@AzDOPipelineTemplates
     parameters:
-      TerraformBuildConfig:
-        RelativePathToTerraformFiles: tests/shared_resources/basic_terraform
-        AdditionalFilesToPackage:
-          - SourceDirectory: tests/shared_resources/additional_files/policies
-            FilesPattern: '**/*.json'
-            TargetSubdirectoryName: policies
-          - SourceDirectory: tests/shared_resources/additional_files/configs
-            FilesPattern: '**/*.env'
-            TargetSubdirectoryName: configs
+      RelativePathToTerraformFiles: tests/shared_resources/basic_terraform
+      AdditionalFilesToPackage:
+        - SourceDirectory: tests/shared_resources/additional_files/policies
+          FilesPattern: '**/*.json'
+          TargetSubdirectoryName: policies
+        - SourceDirectory: tests/shared_resources/additional_files/configs
+          FilesPattern: '**/*.env'
+          TargetSubdirectoryName: configs
 
   - job: ValidateResults
     dependsOn:
