@@ -61,8 +61,11 @@ function Assert-HookToolVersion
     [string] $Name
   )
 
-  $commands = @{ Terraform = 'terraform'; TFLint = 'tflint' }
-  $commands['MarkdownLint'] = 'markdownlint-cli2'
+  $commands = @{
+    Terraform    = 'terraform'
+    TFLint       = 'tflint'
+    MarkdownLint = 'markdownlint-cli2'
+  }
   $setupDoc = 'docs/developers/how-to/setup-local-development-environment.md'
   $pinned = (Import-PowerShellDataFile -Path (Join-Path $PSScriptRoot 'HookToolVersions.psd1'))[$Name]
 

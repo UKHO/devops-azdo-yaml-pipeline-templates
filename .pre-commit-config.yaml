@@ -46,5 +46,7 @@ repos:
         entry: pwsh -NoProfile -File tools/pre-commit/Invoke-MarkdownLint.ps1
         language: system
         files: \.md$
+        # Check the tool version once per run, not once per parallel batch.
+        require_serial: true
         # Preserve changelog text, including intentional code-span spacing and immutable release history.
         exclude: ^CHANGELOG\.md$
