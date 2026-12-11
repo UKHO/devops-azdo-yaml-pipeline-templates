@@ -32,11 +32,12 @@ For the full guide, including naming conventions and what is *not* branched, see
 
 ## Workflow
 
+1. **Set up** — Install the required tools and enable the pre-commit hooks. See [Set Up a Local Development Environment](docs/developers/how-to/setup-local-development-environment.md).
 1. **Branch** — Create a feature branch from `main`.
-2. **Develop** — Implement your changes following the [YAML standards](docs/developers/reference/yaml-standards.md) and [template conventions](docs/developers/reference/template-conventions.md) guides.
-3. **Test** — Run the compile/test framework and verify correct compilation and execution. See [Test a Template](docs/developers/how-to/test-a-template.md).
-4. **Pull Request** — Open a PR and request review from the [code owners](CODEOWNERS). Use a draft PR early for initial feedback.
-5. **Merge** — After approval, squash-merge into `main` and delete your branch.
+1. **Develop** — Implement your changes following the [YAML standards](docs/developers/reference/yaml-standards.md) and [template conventions](docs/developers/reference/template-conventions.md) guides.
+1. **Test** — Run the pre-commit hooks and the compile/test framework, and verify correct compilation and execution. See [Test a Template](docs/developers/how-to/test-a-template.md).
+1. **Pull Request** — Open a PR and request review from the [code owners](CODEOWNERS). Use a draft PR early for initial feedback.
+1. **Merge** — After approval, squash-merge into `main` and delete your branch.
 
 ---
 

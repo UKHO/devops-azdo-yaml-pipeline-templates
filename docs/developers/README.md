@@ -14,7 +14,8 @@ Pages are organised by type:
 
 | Guide | Use when you need to... |
 | --- | --- |
-| [Test a Template](how-to/test-a-template.md) | Run the compile/test framework and follow the PR process |
+| [Set Up a Local Development Environment](how-to/setup-local-development-environment.md) | Install the required tools and enable the pre-commit hooks |
+| [Test a Template](how-to/test-a-template.md) | Run the pre-commit hooks and compile/test framework, and follow the PR process |
 | [Release a Version](how-to/release-a-version.md) | Ship a breaking change or tag a release |
 | [Update the Changelog](how-to/update-the-changelog.md) | Write a `CHANGELOG.md` entry |
 
