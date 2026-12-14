@@ -2,6 +2,10 @@
 
 > `KeyVaultConfig` and `ConfigSources` are mutually exclusive in `TerraformDeploymentConfig`. Do not use both in the same configuration.
 
+`terraform_build` accepts `ConfigSources` directly as a job parameter and loads them before `terraform init`. Build-time Key Vault access requires an Azure Resource Manager service connection authorised for the build job and permitted to read the secrets.
+
+Sources run in list order within each execution phase; later sources can override variables from earlier sources. A source with `RunAsPreJob: true` runs before normal job steps, regardless of its position relative to sources without it. Omit `ConfigSources` when no sources are needed.
+
 ## Definition
 
 ```yaml
@@ -101,4 +105,5 @@ TerraformDeploymentConfig:
 
 ## See Also
 
+- [Terraform Build Job](../../user-docs/jobs/terraform_build.md)
 - [Terraform Job Config](../terraform_pipeline/terraform_job_config.md)

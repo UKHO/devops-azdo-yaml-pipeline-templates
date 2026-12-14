@@ -1,0 +1,50 @@
+resources:
+  repositories:
+    - repository: AzDOPipelineTemplates
+      type: github
+      endpoint: UKHO
+      name: UKHO/devops-azdo-yaml-pipeline-templates
+      ref: ${{ variables['Build.SourceBranch'] }}
+
+pool:
+  name: Azure-UKHO-Engineering
+  demands: ImageOverride -equals ubuntu-latest
+
+trigger: none
+
+pr:
+  branches:
+    include:
+      - main
+  drafts: false
+
+jobs:
+  - template: jobs/terraform_build.yml@AzDOPipelineTemplates
+    parameters:
+      RelativePathToTerraformFiles: tests/shared_resources/basic_terraform
+      ConfigSources:
+        - Type: KeyVault
+          Name: devopschapdev09-kv
+          ServiceConnection: DevOps Chapter Dev
+          SecretsFilter: PIPELINE-TENANT-ID
+          RunAsPreJob: true
+        - Type: KeyVault
+          Name: devopschapdev09-kv
+          ServiceConnection: DevOps Chapter Dev
+          SecretsFilter: TERRAFORM-TENANT-ID
+      TerraformBuildInjectionSteps:
+        - pwsh: |
+            if ([string]::IsNullOrWhiteSpace($env:PREJOB_SECRET) -or $env:PREJOB_SECRET -match '^\$\(') {
+              throw 'The pre-job Key Vault secret is unavailable.'
+            }
+          displayName: 'Verify pre-job configuration is available'
+          env:
+            PREJOB_SECRET: $(PIPELINE-TENANT-ID)
+
+  - job: ValidateResults
+    dependsOn:
+      - TerraformBuild_TerraformArtifact
+    steps:
+      - template: tasks/download_pipeline_artifact.yml@AzDOPipelineTemplates
+        parameters:
+          ArtifactName: TerraformArtifact
