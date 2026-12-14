@@ -99,6 +99,9 @@ Gate the check on the field's presence first, by looking for the quoted field na
         - "Invalid Config: if provided, 'VerificationMode' must be one of VerifyOnDestroy, VerifyOnAny, VerifyDisabled. See: docs/definition_docs/path.md": "Error"
 ```
 
+This is a heuristic, not a top-level key lookup: an identical string value or nested key can also match.
+Quoting the field name avoids matching it as part of a longer string, but does not eliminate those false positives.
+
 ### Non-empty list
 
 Reject an empty required list explicitly rather than letting it slip through:
@@ -151,7 +154,7 @@ Apply per-entry checks inside an `each`:
 Fail when two incompatible options are both supplied:
 
 ```yaml
-- ${{ if and(contains(convertToJson(parameters.Config), 'ConfigSources'), parameters.Config.KeyVaultConfig.Name) }}:
+- ${{ if and(contains(convertToJson(parameters.Config), '"ConfigSources"'), parameters.Config.KeyVaultConfig.Name) }}:
     - "Invalid Config: use either KeyVaultConfig (legacy) or ConfigSources (new), not both. See: docs/user-docs/upgrades/...md": "Error"
 ```
 

@@ -14,7 +14,7 @@ steps:
   - ${{ else }}:
       - ${{ each source in parameters.ConfigSources }}:
           # Required/type/value checks for entry discriminator.
-          - ${{ if or(or(not(source.Type), eq(source.Type, '')), or(contains(convertToJson(source.Type), '{'), contains(convertToJson(source.Type), '[')), notIn(source.Type, 'KeyVault')) }}:
+          - ${{ if or(or(not(source.Type), eq(source.Type, '')), or(startsWith(convertToJson(source.Type), '{'), startsWith(convertToJson(source.Type), '[')), notIn(source.Type, 'KeyVault')) }}:
               - "Invalid ConfigSources: entry field 'Type' is required, must be a non-empty string, and must be 'KeyVault'. See docs/definition_docs/shared/config_sources.md": "Error"
 
           # Required field checks shared by all source types.
@@ -22,7 +22,7 @@ steps:
               - "Invalid ConfigSources: entry is missing required field 'ServiceConnection'. See docs/definition_docs/shared/config_sources.md": "Error"
 
           # Type checks shared by all source types.
-          - ${{ if or(contains(convertToJson(source.ServiceConnection), '{'), contains(convertToJson(source.ServiceConnection), '[')) }}:
+          - ${{ if or(startsWith(convertToJson(source.ServiceConnection), '{'), startsWith(convertToJson(source.ServiceConnection), '[')) }}:
               - "Invalid ConfigSources: entry field 'ServiceConnection' must be a string. See docs/definition_docs/shared/config_sources.md": "Error"
 
           - ${{ if eq(source.Type, 'KeyVault') }}:
@@ -31,14 +31,14 @@ steps:
                   - "Invalid ConfigSources: KeyVault entry is missing required field 'Name'. See docs/definition_docs/shared/config_sources.md": "Error"
 
               # KeyVault type checks.
-              - ${{ if or(contains(convertToJson(source.Name), '{'), contains(convertToJson(source.Name), '[')) }}:
+              - ${{ if or(startsWith(convertToJson(source.Name), '{'), startsWith(convertToJson(source.Name), '[')) }}:
                   - "Invalid ConfigSources: KeyVault entry field 'Name' must be a string. See docs/definition_docs/shared/config_sources.md": "Error"
 
               # KeyVault optional field checks (when provided).
               - ${{ if and(contains(convertToJson(source), '"SecretsFilter"'), eq(source.SecretsFilter, '')) }}:
                   - "Invalid ConfigSources: KeyVault entry field 'SecretsFilter' must be a non-empty string when provided. See docs/definition_docs/shared/config_sources.md": "Error"
 
-              - ${{ if and(contains(convertToJson(source), '"SecretsFilter"'), or(contains(convertToJson(source.SecretsFilter), '{'), contains(convertToJson(source.SecretsFilter), '['))) }}:
+              - ${{ if and(contains(convertToJson(source), '"SecretsFilter"'), or(startsWith(convertToJson(source.SecretsFilter), '{'), startsWith(convertToJson(source.SecretsFilter), '['))) }}:
                   - "Invalid ConfigSources: KeyVault entry field 'SecretsFilter' must be a non-empty string when provided. See docs/definition_docs/shared/config_sources.md": "Error"
 
               - ${{ if and(contains(convertToJson(source), '"RunAsPreJob"'), notIn(source.RunAsPreJob, true, false)) }}:
