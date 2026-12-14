@@ -136,7 +136,7 @@ jobs:
 
 ### With Key Vault Configuration
 
-The build job needs an Azure Resource Manager service connection authorised for the job and permitted to read the Key Vault secrets. Sources load before `terraform init`; set `RunAsPreJob: true` to make secrets available to earlier injection steps.
+The build job needs an Azure Resource Manager service connection authorised for the job and permitted to read the Key Vault secrets. Sources load before `terraform init`; set `RunAsPreJob: true` to make secrets available to earlier injection steps. Specify `SecretsFilter` to limit the secrets loaded; its default `'*'` retrieves all secrets.
 
 ```yaml
 jobs:

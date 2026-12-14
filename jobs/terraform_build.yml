@@ -124,7 +124,7 @@ jobs:
         parameters:
           TerraformVersion: ${{ parameters.TerraformVersion }}
 
-      - ${{ if parameters.ConfigSources }}:
+      - ${{ if ne(length(parameters.ConfigSources), 0) }}:
           - template: /utils/config_sources_task_list.yml
             parameters:
               ConfigSources: ${{ parameters.ConfigSources }}

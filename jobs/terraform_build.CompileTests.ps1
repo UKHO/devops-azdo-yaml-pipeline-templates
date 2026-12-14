@@ -53,6 +53,9 @@ $validTestCases = @(
   @{
     Description = "ConfigSources loads ordered Key Vault entries before terraform init"
     Parameters = @{
+      TerraformBuildInjectionSteps = @"
+- script: echo "Build injection marker"
+"@
       ConfigSources = @"
  - Type: KeyVault
    Name: shared-vault
@@ -65,7 +68,7 @@ $validTestCases = @(
 "@
     }
     ExpectedYaml = @(
-      'task: AzureKeyVault@2*azureSubscription: Azure-Shared-SC*KeyVaultName: shared-vault*RunAsPreJob: True*task: AzureKeyVault@2*azureSubscription: Azure-App-SC*KeyVaultName: app-vault*SecretsFilter: app-secret*RunAsPreJob: False*terraform init -backend=false'
+      'echo "Build injection marker"*task: AzureKeyVault@2*azureSubscription: Azure-Shared-SC*KeyVaultName: shared-vault*RunAsPreJob: True*task: AzureKeyVault@2*azureSubscription: Azure-App-SC*KeyVaultName: app-vault*SecretsFilter: app-secret*RunAsPreJob: False*terraform init -backend=false'
     )
   },
   @{
