@@ -44,6 +44,11 @@ parameters:
     default: []
     displayName: 'Ordered configuration sources to load before terraform init'
 
+  - name: JobsVariableMappings
+    type: object
+    default: []
+    displayName: 'Variable groups, templates, and inline variables for the build job'
+
   - name: Checks
     type: object
     default: []
@@ -88,12 +93,24 @@ jobs:
         ${{ else }}:
           value: $(Pipeline.Workspace)/$(CheckoutPath)/scripts
         readonly: true
+      - ${{ if startsWith(convertToJson(parameters.JobsVariableMappings), '[') }}:
+          - ${{ each mapping in parameters.JobsVariableMappings }}:
+              - ${{ if startsWith(convertToJson(mapping), '{') }}:
+                  - ${{ if and(contains(convertToJson(mapping), '"template":'), not(contains(convertToJson(mapping), '"name":')), not(contains(convertToJson(mapping), '"group":'))) }}:
+                      - ${{ if and(startsWith(convertToJson(mapping.template), '"'), ne(mapping.template, '')) }}:
+                          - template: ${{ mapping.template }}@self
+                  - ${{ elseif and(contains(convertToJson(mapping), '"name":'), not(contains(convertToJson(mapping), '"group":'))) }}:
+                      - ${{ if and(startsWith(convertToJson(mapping.name), '"'), ne(mapping.name, '')) }}:
+                          - ${{ mapping }}
+                  - ${{ elseif and(contains(convertToJson(mapping), '"group":'), not(contains(convertToJson(mapping), '"name":'))) }}:
+                      - ${{ if and(startsWith(convertToJson(mapping.group), '"'), ne(mapping.group, '')) }}:
+                          - ${{ mapping }}
 
     steps:
-      - ${{ if ne(length(parameters.Checks), 0) }}:
-          - template: /schemas/terraform_build.yml
-            parameters:
-              Checks: ${{ parameters.Checks }}
+      - template: /schemas/terraform_build.yml
+        parameters:
+          Checks: ${{ parameters.Checks }}
+          JobsVariableMappings: ${{ parameters.JobsVariableMappings }}
 
       - checkout: self
         displayName: 'Checkout self repository'

@@ -32,6 +32,12 @@ jobs:
       #     SecretsFilter: '*'
       #     RunAsPreJob: false
 
+      # JobsVariableMappings:                        # (list) Job variables available to injection steps, Terraform and checks. Defaults to an empty list.
+      #   - group: MyVariableGroup                   # Variable group authorised for the pipeline.
+      #   - template: config/variables.yml           # Variable template in the consuming (self) repository.
+      #   - name: EnvironmentName
+      #     value: development
+
       # Checks:                                      # (list) Quality checks run after terraform validate, before packaging. Defaults to an empty list. Each check has its own settings - see Supported Checks below. Example:
       #   - Check: TerraformFormat
       #   - Check: UkhoSnykIacScan
@@ -152,6 +158,27 @@ jobs:
 ```
 
 **Live example**: [`tests/jobs/terraform_build/config_sources_test.yml`](../../../tests/jobs/terraform_build/config_sources_test.yml)
+
+### With Job Variables
+
+Each mapping specifies one of `group`, `template`, or `name`. Template paths are relative to the root of the consuming repository; variable template parameters are not passed through. Job variables take precedence over pipeline and stage variables. Avoid using the job's internal variable names for mappings.
+
+```yaml
+jobs:
+  - template: jobs/terraform_build.yml
+    parameters:
+      RelativePathToTerraformFiles: terraform
+      JobsVariableMappings:
+        - group: MyVariableGroup
+        - template: config/variables.yml
+        - name: EnvironmentName
+          value: development
+      TerraformBuildInjectionSteps:
+        - pwsh: Write-Host "Building for $env:ENVIRONMENTNAME"
+          displayName: Show environment
+```
+
+**Live example**: [`tests/jobs/terraform_build/variable_mappings_test.yml`](../../../tests/jobs/terraform_build/variable_mappings_test.yml)
 
 ### With Checks
 

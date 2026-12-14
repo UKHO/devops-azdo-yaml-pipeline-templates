@@ -1,7 +1,7 @@
 # ============================================================================
 # TEST: Terraform Build Schema
 # ============================================================================
-# Validation tests for the Checks list accepted by jobs/terraform_build.yml.
+# Validation tests for Checks and JobsVariableMappings accepted by jobs/terraform_build.yml.
 # Only the list shape and each entry's 'Check' and 'Name' are validated here; each check's own
 # settings are tested by its check template (for example checks/terraformformat.CompileTests.ps1).
 
@@ -19,6 +19,18 @@ if (-not (Get-Command -Name 'Run-Tests' -ErrorAction SilentlyContinue))
 $seeDocs = "See: docs/user-docs/checks/README.md"
 
 $validTestCases = @(
+  @{
+    Description = "with variable group, template and inline variable mappings"
+    Parameters = @{
+      Checks = "[]"
+      JobsVariableMappings = @"
+- group: ExampleVG1
+- template: tests/pipelines/terraform_pipeline/variables.yml
+- name: Example
+  value: ExampleValue
+"@
+    }
+  },
   @{
     Description = "with a single TerraformFormat entry"
     Parameters = @{
@@ -84,6 +96,62 @@ $validTestCases = @(
 )
 
 $invalidTestCases = @(
+  @{
+    Description = "with variable mappings as an object instead of a list"
+    Parameters = @{
+      Checks = "[]"
+      JobsVariableMappings = "{ name: Example, value: ExampleValue }"
+    }
+    ErrorMessage = "Invalid JobsVariableMappings: must be a list of variable mappings. See: docs/user-docs/jobs/terraform_build.md"
+  },
+  @{
+    Description = "with a scalar variable mapping"
+    Parameters = @{
+      Checks = "[]"
+      JobsVariableMappings = "- Example"
+    }
+    ErrorMessage = "Invalid JobsVariableMappings: each entry must be an object. See: docs/user-docs/jobs/terraform_build.md"
+  },
+  @{
+    Description = "with an unrecognized variable mapping"
+    Parameters = @{
+      Checks = "[]"
+      JobsVariableMappings = "- value: ExampleValue"
+    }
+    ErrorMessage = "Invalid JobsVariableMappings: each entry must specify 'template', 'name', or 'group'. See: docs/user-docs/jobs/terraform_build.md"
+  },
+  @{
+    Description = "with multiple mapping kinds in one entry"
+    Parameters = @{
+      Checks = "[]"
+      JobsVariableMappings = "- { name: Example, group: ExampleVG1 }"
+    }
+    ErrorMessage = "Invalid JobsVariableMappings: each entry must specify only one of 'template', 'name', or 'group'. See: docs/user-docs/jobs/terraform_build.md"
+  },
+  @{
+    Description = "with an empty variable template path"
+    Parameters = @{
+      Checks = "[]"
+      JobsVariableMappings = "- { template: '' }"
+    }
+    ErrorMessage = "Invalid JobsVariableMappings: 'template' must be a non-empty string. See: docs/user-docs/jobs/terraform_build.md"
+  },
+  @{
+    Description = "with a non-string variable name"
+    Parameters = @{
+      Checks = "[]"
+      JobsVariableMappings = "- { name: [Example] }"
+    }
+    ErrorMessage = "Invalid JobsVariableMappings: 'name' must be a non-empty string. See: docs/user-docs/jobs/terraform_build.md"
+  },
+  @{
+    Description = "with an empty variable group name"
+    Parameters = @{
+      Checks = "[]"
+      JobsVariableMappings = "- { group: '' }"
+    }
+    ErrorMessage = "Invalid JobsVariableMappings: 'group' must be a non-empty string. See: docs/user-docs/jobs/terraform_build.md"
+  },
   @{
     Description = "with a string instead of a list"
     Parameters = @{
