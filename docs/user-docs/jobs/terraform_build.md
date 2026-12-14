@@ -16,10 +16,10 @@ jobs:
       # Condition: succeeded()                       # Condition controlling whether this job runs.
       # CheckoutAlias: 'AzDOPipelineTemplates'       # Repository alias used to check out this template repo for check scripts. Internal usage only.
 
-      # AdditionalFilesToPackage:                    # (list) Extra files/folders to bundle into the artifact alongside the terraform files. Defaults to an empty list. Example item structure:
-      #   - SourceDirectory: 'config/shared'         # Relative path from repo root to source directory.
-      #     FilesPattern: '*.tfvars'                 # Glob pattern for files to copy.
-      #     TargetSubdirectoryName: 'shared-config'  # Subdirectory name inside the artifact.
+      # AdditionalFilesToPackage:                    # (list) Extra files/folders to bundle into the artifact alongside the terraform files. Defaults to an empty list. FilesPattern is required; SourceDirectory defaults to repo root and TargetSubdirectoryName to artifact root.
+      #   - SourceDirectory: 'config/shared'         # (optional) Relative path from repo root; defaults to repo root.
+      #     FilesPattern: '*.tfvars'                 # (required) Glob pattern for files to copy.
+      #     TargetSubdirectoryName: 'shared-config'  # (optional) Subdirectory inside the artifact; defaults to artifact root.
 
       # TerraformBuildInjectionSteps:                # (list) Custom steps run once, before terraform init/validate. Defaults to an empty list. Example item structure:
       #   - pwsh: |

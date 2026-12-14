@@ -6,20 +6,22 @@ A list object that specifies additional files to include in the terraform artifa
 
 ```yaml
 AdditionalFilesToPackage:
-  - SourceDirectory: string         # REQUIRED - relative path from repo root
+  - SourceDirectory: string         # Optional - relative path from repo root; defaults to repository root
     FilesPattern: string            # REQUIRED - glob pattern for files to copy
-    TargetSubdirectoryName: string  # REQUIRED - subdirectory in artifact
+    TargetSubdirectoryName: string  # Optional - subdirectory in artifact; defaults to artifact root
 ```
 
-AdditionalFilesToPackage is a list of objects. Each object in the list represents one file copy operation.
+`AdditionalFilesToPackage` is an optional list of objects, defaulting to `[]`. Each object represents one file copy operation. `FilesPattern` is required; `SourceDirectory` and `TargetSubdirectoryName` are optional.
 
 ---
 
-## Required Properties
+## Properties
 
 ### SourceDirectory
 
 **Type:** `string`
+
+**Status:** Optional. Defaults to the repository root.
 
 **Description:** The relative path from the repository root to the directory containing the files to copy.
 
@@ -31,6 +33,8 @@ AdditionalFilesToPackage is a list of objects. Each object in the list represent
 
 **Type:** `string`
 
+**Status:** Required.
+
 **Description:** A glob pattern specifying which files to copy from the source directory. Supports standard glob patterns including `*`, `**`, and `?` for pattern matching.
 
 **Example:** `'*.tfvars'`, `'**/*.json'`, `'**/*.ps1'`
@@ -41,9 +45,19 @@ AdditionalFilesToPackage is a list of objects. Each object in the list represent
 
 **Type:** `string`
 
+**Status:** Optional. Defaults to the root of the Terraform artifact.
+
 **Description:** The subdirectory name within the terraform artifact where the copied files will be placed. Can include multiple nesting levels.
 
 **Example:** `'shared-config'`, `'scripts'`, `'config/shared'`
+
+Omit this property to copy matched files directly into the root of the Terraform artifact:
+
+```yaml
+AdditionalFilesToPackage:
+  - SourceDirectory: 'config'
+    FilesPattern: '*.tfvars'
+```
 
 ---
 

@@ -111,13 +111,13 @@ This parameter allows you to include additional files (beyond the Terraform file
 
 #### Quick Reference
 
-Each item in `AdditionalFilesToPackage` is an object with three required properties:
+Each item in `AdditionalFilesToPackage` requires `FilesPattern`. `SourceDirectory` and `TargetSubdirectoryName` are optional:
 
-| Property               | Type   | Description                                                |
-|------------------------|--------|------------------------------------------------------------|
-| SourceDirectory        | string | Relative path from repository root to the source directory |
-| FilesPattern           | string | Glob pattern for files to copy (e.g., `**/*.json`)         |
-| TargetSubdirectoryName | string | Subdirectory within the artifact to place the copied files |
+| Property | Type | Required | Default | Description |
+| --- | --- | --- | --- | --- |
+| SourceDirectory | string | | Repository root | Relative path from repository root to the source directory. |
+| FilesPattern | string | Yes | — | Glob pattern for files to copy (e.g., `**/*.json`). |
+| TargetSubdirectoryName | string | | Terraform artifact root | Subdirectory within the artifact to place the copied files. |
 
 #### Basic Example
 
