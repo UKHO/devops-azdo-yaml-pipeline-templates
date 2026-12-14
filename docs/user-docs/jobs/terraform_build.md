@@ -30,6 +30,7 @@ jobs:
       #   - Check: UkhoSnykIacScan
       #     ServiceConnection: Snyk                  # Required: your Snyk Authentication service connection.
       #     Organization: my-team                    # Required: your Snyk organisation slug or ID.
+      #   - Check: TFLint
 ```
 
 ---
@@ -40,6 +41,7 @@ The `Checks` parameter accepts the following checks. See [Build Checks](../check
 
 - [TerraformFormat](../checks/terraformformat.md) – Fails when Terraform files are not formatted canonically (`terraform fmt -check`).
 - [UkhoSnykIacScan](../checks/ukhosnykiacscan.md) – Scans Terraform for security misconfigurations with Snyk (needs the UKHO Snyk extension and a Snyk service connection).
+- [TFLint](../checks/tflint.md) – Lints Terraform files and fails when it finds violations or cannot complete the check.
 
 ---
 

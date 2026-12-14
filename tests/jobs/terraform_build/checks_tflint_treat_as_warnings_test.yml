@@ -1,0 +1,47 @@
+resources:
+  repositories:
+    - repository: AzDOPipelineTemplates
+      type: github
+      endpoint: UKHO
+      name: UKHO/devops-azdo-yaml-pipeline-templates
+      ref: ${{ variables['Build.SourceBranch'] }}
+
+pool:
+  name: 'Mare Nectaris'
+
+trigger: none
+
+pr:
+  branches:
+    include:
+      - main
+  drafts: false
+
+# Valid Terraform with an unused variable: TFLint must warn, not silently pass.
+jobs:
+  - template: jobs/terraform_build.yml@AzDOPipelineTemplates
+    parameters:
+      RelativePathToTerraformFiles: tests/shared_resources/tflint/violation
+      Checks:
+        - Check: TFLint
+          TreatAsWarnings: true
+
+  - job: ValidateResults
+    displayName: 'Assert TFLint warnings allow packaging'
+    dependsOn:
+      - TerraformBuild_TerraformArtifact
+    variables:
+      - name: TerraformBuildResult
+        value: $[ dependencies.TerraformBuild_TerraformArtifact.result ]
+        readonly: true
+    steps:
+      - pwsh: |
+          if ($env:TERRAFORM_BUILD_RESULT -ne 'SucceededWithIssues') {
+            throw "Expected TFLint to produce SucceededWithIssues, got '$env:TERRAFORM_BUILD_RESULT'."
+          }
+        displayName: 'Assert TFLint reported a warning'
+        env:
+          TERRAFORM_BUILD_RESULT: $(TerraformBuildResult)
+      - template: tasks/download_pipeline_artifact.yml@AzDOPipelineTemplates
+        parameters:
+          ArtifactName: TerraformArtifact

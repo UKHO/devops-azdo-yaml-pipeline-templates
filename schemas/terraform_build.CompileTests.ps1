@@ -20,6 +20,38 @@ $seeDocs = "See: docs/user-docs/checks/README.md"
 
 $validTestCases = @(
   @{
+    Description = "with a single TFLint entry using defaults"
+    Parameters = @{
+      Checks = @"
+ - Check: TFLint
+"@
+    }
+  },
+  @{
+    Description = "with TFLint settings and another check"
+    Parameters = @{
+      Checks = @"
+ - Check: TerraformFormat
+ - Check: TFLint
+   Name: Modules
+   ConfigFile: .tflint.hcl
+   Recursive: false
+   TreatAsWarnings: true
+"@
+    }
+  },
+  @{
+    Description = "with TFLint listed twice with unique Names"
+    Parameters = @{
+      Checks = @"
+ - Check: TFLint
+   Name: Root
+ - Check: TFLint
+   Name: Modules
+"@
+    }
+  },
+  @{
     Description = "with a single TerraformFormat entry"
     Parameters = @{
       Checks = @"
@@ -107,7 +139,7 @@ $invalidTestCases = @(
  - Name: Modules
 "@
     }
-    ErrorMessage = "Invalid Checks: entry is missing required field 'Check'. Supported: TerraformFormat, UkhoSnykIacScan. $seeDocs"
+    ErrorMessage = "Invalid Checks: entry is missing required field 'Check'. Supported: TerraformFormat, UkhoSnykIacScan, TFLint. $seeDocs"
   },
   @{
     Description = "with an empty Check field"
@@ -116,7 +148,7 @@ $invalidTestCases = @(
  - Check: ''
 "@
     }
-    ErrorMessage = "Invalid Checks: entry is missing required field 'Check'. Supported: TerraformFormat, UkhoSnykIacScan. $seeDocs"
+    ErrorMessage = "Invalid Checks: entry is missing required field 'Check'. Supported: TerraformFormat, UkhoSnykIacScan, TFLint. $seeDocs"
   },
   @{
     Description = "with a Check field that is a list"
@@ -126,7 +158,7 @@ $invalidTestCases = @(
      - TerraformFormat
 "@
     }
-    ErrorMessage = "Invalid Checks: 'Check' must be a string. Supported: TerraformFormat, UkhoSnykIacScan. $seeDocs"
+    ErrorMessage = "Invalid Checks: 'Check' must be a string. Supported: TerraformFormat, UkhoSnykIacScan, TFLint. $seeDocs"
   },
   @{
     Description = "with a Check field that is an object"
@@ -136,16 +168,16 @@ $invalidTestCases = @(
      Name: TerraformFormat
 "@
     }
-    ErrorMessage = "Invalid Checks: 'Check' must be a string. Supported: TerraformFormat, UkhoSnykIacScan. $seeDocs"
+    ErrorMessage = "Invalid Checks: 'Check' must be a string. Supported: TerraformFormat, UkhoSnykIacScan, TFLint. $seeDocs"
   },
   @{
     Description = "with an unsupported check"
     Parameters = @{
       Checks = @"
- - Check: TFLint
+ - Check: NotValidCheck
 "@
     }
-    ErrorMessage = "Invalid Checks: 'TFLint' is not a supported check for terraform_build. Supported: TerraformFormat, UkhoSnykIacScan. $seeDocs"
+    ErrorMessage = "Invalid Checks: 'NotValidCheck' is not a supported check for terraform_build. Supported: TerraformFormat, UkhoSnykIacScan, TFLint. $seeDocs"
   },
   @{
     Description = "with a path-like Check value"
@@ -154,7 +186,7 @@ $invalidTestCases = @(
  - Check: ../tasks/terraform
 "@
     }
-    ErrorMessage = "Invalid Checks: '../tasks/terraform' is not a supported check for terraform_build. Supported: TerraformFormat, UkhoSnykIacScan. $seeDocs"
+    ErrorMessage = "Invalid Checks: '../tasks/terraform' is not a supported check for terraform_build. Supported: TerraformFormat, UkhoSnykIacScan, TFLint. $seeDocs"
   },
   @{
     Description = "with an empty Name"

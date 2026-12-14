@@ -1,0 +1,57 @@
+resources:
+  repositories:
+    - repository: AzDOPipelineTemplates
+      type: github
+      endpoint: UKHO
+      name: UKHO/devops-azdo-yaml-pipeline-templates
+      ref: ${{ variables['Build.SourceBranch'] }}
+
+pool:
+  name: 'Mare Nectaris'
+
+trigger: none
+
+pr:
+  branches:
+    include:
+      - main
+  drafts: false
+
+# Assert the actual check script fails with code 2, without an intentionally failed e2e job.
+jobs:
+  - job: ValidateViolation
+    displayName: 'Assert TFLint rejects a known lint violation'
+    steps:
+      - checkout: self
+        displayName: 'Checkout Terraform fixture and check script'
+        path: $(Build.Repository.Name)
+      - template: tasks/terraform_installer.yml@AzDOPipelineTemplates
+      - template: tasks/terraform.yml@AzDOPipelineTemplates
+        parameters:
+          Command: init
+          CommandOptions: '-backend=false'
+          WorkingDirectory: $(Pipeline.Workspace)/$(Build.Repository.Name)/tests/shared_resources/tflint/violation
+      - template: tasks/terraform.yml@AzDOPipelineTemplates
+        parameters:
+          Command: validate
+          WorkingDirectory: $(Pipeline.Workspace)/$(Build.Repository.Name)/tests/shared_resources/tflint/violation
+      - pwsh: |
+          $PSNativeCommandUseErrorActionPreference = $false
+          $scriptPath = Join-Path $env:REPOSITORY_DIRECTORY 'scripts/terraform/Invoke-TFLint.ps1'
+          & pwsh -NoLogo -NoProfile -File $scriptPath
+          $lintExitCode = $LASTEXITCODE
+          if ($lintExitCode -ne 2) {
+            throw "Expected TFLint to reject terraform_unused_declarations with exit code 2, got $lintExitCode."
+          }
+          Write-Host 'TFLint correctly rejected the violation with exit code 2.'
+          exit 0
+        displayName: 'Assert lint violations fail rather than pass or error'
+        workingDirectory: $(Pipeline.Workspace)/$(Build.Repository.Name)/tests/shared_resources/tflint/violation
+        env:
+          REPOSITORY_DIRECTORY: $(Pipeline.Workspace)/$(Build.Repository.Name)
+          TFLINT_VERSION: '0.66.0'
+          TFLINT_CONFIG_FILE: ''
+          TFLINT_RECURSIVE: 'true'
+          TFLINT_ADDITIONAL_ARGUMENTS: ''
+          TFLINT_REPOSITORY_DIRECTORY: $(Pipeline.Workspace)/$(Build.Repository.Name)
+          GITHUB_TOKEN: $(System.AccessToken)

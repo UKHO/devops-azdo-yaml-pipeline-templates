@@ -1,0 +1,105 @@
+# Check: TFLint
+#
+# Purpose:
+#   Runs TFLint against the Terraform files in WorkingDirectory, installing the pinned CLI from its
+#   official GitHub release and verifying the downloaded archive against the release checksum.
+#
+# Public interface (SemVer):
+#   The check name 'TFLint' and its consumer-facing parameters are public and versioned. AdditionalArguments
+#   is passed directly to TFLint and is not covered by the versioned behaviour.
+#
+# Consumer usage (through a build job's Checks parameter):
+#   Checks:
+#     - Check: TFLint
+#       Name: Modules
+#       Version: '0.66.0'
+#       ConfigFile: 'config/.tflint.hcl'
+#       Recursive: true
+#       AdditionalArguments: '--minimum-failure-severity=warning'
+#       TreatAsWarnings: false
+#
+# Parameters:
+#   Supplied by the calling job (consumers never set this):
+#   - WorkingDirectory (string, required): Folder containing the Terraform files.
+#   Common check contract:
+#   - Name (string, optional): Label for this entry. Required (and unique) when the check is listed more
+#     than once. Letters, digits and underscores only, because it becomes part of the step name. Default: ''
+#   - TreatAsWarnings (boolean, optional): Report violations and execution errors as a warning
+#     (SucceededWithIssues) instead of failing the job. Default: false
+#   TFLint settings:
+#   - Version (string, optional): Pinned TFLint release version. Default: '0.66.0'
+#   - ConfigFile (string, optional): TFLint config file. When empty, use WorkingDirectory/.tflint.hcl,
+#     then the repository-root .tflint.hcl, then TFLint's bundled recommended Terraform ruleset. Default: ''
+#   - Recursive (boolean, optional): Also lint Terraform files in subfolders. Default: true
+#   - AdditionalArguments (string, optional): Extra TFLint CLI arguments, passed to lint only. Default: ''
+#   - GitHubToken (string, optional): Token supplied to TFLint as GITHUB_TOKEN for plugin initialization.
+#     An empty value falls back to $(System.AccessToken). Default: $(System.AccessToken)
+#
+# Notes:
+#   - Requires a PowerShell Core (pwsh) capable agent and outbound access to GitHub.
+#   - TFLint's official release archive is verified using the SHA-256 checksum in checksums.txt before use.
+#   - The TFLint process exit code is preserved: 0 is clean, 2 reports violations, and 1/3 indicate errors.
+#   - TreatAsWarnings maps to the PowerShell task's native continueOnError behavior.
+
+parameters:
+  # Supplied by the calling job
+  - name: WorkingDirectory
+    type: string
+    # NO default - the calling job must provide this
+    displayName: 'Folder containing the Terraform files (supplied by the job)'
+
+  # Common check contract
+  - name: Name
+    type: string
+    default: ''
+    displayName: 'Label for this check entry (letters, digits and underscores)'
+
+  - name: TreatAsWarnings
+    type: boolean
+    default: false
+    displayName: 'Report violations and execution errors as a warning instead of failing the job'
+
+  # TFLint settings
+  - name: Version
+    type: string
+    default: '0.66.0'
+    displayName: 'Pinned TFLint release version'
+
+  - name: ConfigFile
+    type: string
+    default: ''
+    displayName: 'TFLint config file (empty uses native config discovery and default ruleset)'
+
+  - name: Recursive
+    type: boolean
+    default: true
+    displayName: 'Also lint Terraform files in subfolders'
+
+  - name: AdditionalArguments
+    type: string
+    default: ''
+    displayName: 'Extra TFLint CLI arguments, passed to lint only'
+
+  - name: GitHubToken
+    type: string
+    default: $(System.AccessToken)
+    displayName: 'Token supplied to TFLint as GITHUB_TOKEN for plugin initialization'
+
+steps:
+  # The runtime script owns installation, checksum verification, initialization and lint exit handling.
+  - template: /tasks/powershell.yml
+    parameters:
+      TaskName: TFLint${{ iif(ne(parameters.Name, ''), format('_{0}', parameters.Name), '') }}
+      TaskDisplayName: TFLint${{ iif(ne(parameters.Name, ''), format(' ({0})', parameters.Name), '') }}
+      TargetType: filePath
+      ScriptFilePath: $(ScriptDirectory)/terraform/Invoke-TFLint.ps1
+      WorkingDirectory: ${{ parameters.WorkingDirectory }}
+      UsePowerShellCoreOnWindows: true
+      TaskEnvironmentVariables:
+        TFLINT_VERSION: ${{ parameters.Version }}
+        TFLINT_CONFIG_FILE: ${{ parameters.ConfigFile }}
+        TFLINT_RECURSIVE: ${{ parameters.Recursive }}
+        TFLINT_ADDITIONAL_ARGUMENTS: ${{ parameters.AdditionalArguments }}
+        TFLINT_REPOSITORY_DIRECTORY: $(RepositoryDirectory)
+        GITHUB_TOKEN: ${{ coalesce(parameters.GitHubToken, '$(System.AccessToken)') }}
+      ContinueOnError: ${{ parameters.TreatAsWarnings }}

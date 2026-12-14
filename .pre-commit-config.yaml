@@ -28,7 +28,7 @@ repos:
         # The script groups files by directory; a single batch avoids linting a directory twice.
         require_serial: true
         # Fixtures that are deliberately non-compliant to test build checks.
-        exclude: ^tests/shared_resources/(terraform_format/unformatted|snyk_iac/insecure)
+        exclude: ^tests/shared_resources/(terraform_format/unformatted|snyk_iac/insecure|tflint/violation)
 
   # Markdown formatting and linting (#121)
   - repo: local

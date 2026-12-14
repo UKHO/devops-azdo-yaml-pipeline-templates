@@ -9,7 +9,7 @@
 # - Repository checkout paths and working directories
 # - Build injection steps (custom pre-build steps)
 # - Additional files packaging (copying extra resources into artifact)
-# - Checks (TerraformFormat): order, settings pass-through, duplicates and rejected input
+# - Checks: order, settings pass-through, duplicates and rejected input
 # - Combined scenarios with multiple parameters
 #
 # NOTE: Job templates that reference other templates (tasks, jobs, steps) may experience
@@ -201,6 +201,45 @@ $validTestCases = @(
     )
   },
   @{
+    Description = "Checks with TFLint runs its script after validate before packaging"
+    Parameters = @{
+      CheckoutAlias = 'self'
+      Checks = @"
+ - Check: TFLint
+"@
+    }
+    ExpectedYaml = @(
+      'name: ScriptDirectory*value: $(RepositoryDirectory)/scripts',
+      'name: TerraformTask_validate*name: TFLint*name: RemoveTerraformDirectory',
+      'filePath: $(ScriptDirectory)/terraform/Invoke-TFLint.ps1',
+      'workingDirectory: $(TerraformWorkingDirectory)',
+      'TFLINT_RECURSIVE:*true',
+      'GITHUB_TOKEN: $(System.AccessToken)'
+    )
+  },
+  @{
+    Description = "Checks with named TFLint entries pass settings through in order"
+    Parameters = @{
+      CheckoutAlias = 'self'
+      Checks = @"
+ - Check: TFLint
+   Name: Root
+   Recursive: false
+   ConfigFile: config/.tflint.hcl
+ - Check: TFLint
+   Name: All
+   TreatAsWarnings: true
+"@
+    }
+    ExpectedYaml = @(
+      'name: ScriptDirectory*value: $(RepositoryDirectory)/scripts',
+      'name: TFLint_Root*name: TFLint_All*name: RemoveTerraformDirectory',
+      'TFLINT_CONFIG_FILE: config/.tflint.hcl',
+      'TFLINT_RECURSIVE:*false',
+      'continueOnError: true'
+    )
+  },
+  @{
     Description = "Checks with UkhoSnykIacScan scans the Terraform working directory after validate"
     Parameters = @{
       Checks = @"
@@ -269,7 +308,7 @@ $invalidTestCases = @(
  - Check: NotValidCheck
 "@
     }
-    ErrorMessage = "Invalid Checks: 'NotValidCheck' is not a supported check for terraform_build. Supported: TerraformFormat, UkhoSnykIacScan."
+    ErrorMessage = "Invalid Checks: 'NotValidCheck' is not a supported check for terraform_build. Supported: TerraformFormat, UkhoSnykIacScan, TFLint."
   },
   @{
     # Without a guard in the job, this builds the path /checks/../tasks/terraform.yml; the schema error must still fail the compile.
