@@ -1,0 +1,46 @@
+resources:
+  repositories:
+    - repository: AzDOPipelineTemplates
+      type: github
+      endpoint: UKHO
+      name: UKHO/devops-azdo-yaml-pipeline-templates
+      ref: ${{ variables['Build.SourceBranch'] }}
+
+pool:
+  name: 'Mare Nectaris'
+
+trigger: none
+
+pr:
+  branches:
+    include:
+      - main
+  drafts: false
+
+jobs:
+  - template: jobs/terraform_build.yml@AzDOPipelineTemplates
+    parameters:
+      CheckoutAlias: self
+      RelativePathToTerraformFiles: tests/shared_resources/tflint/clean
+      Checks:
+        - Check: TFLint
+
+  - job: ValidateResults
+    displayName: 'Assert clean Terraform passes TFLint'
+    dependsOn:
+      - TerraformBuild_TerraformArtifact
+    variables:
+      - name: TerraformBuildResult
+        value: $[ dependencies.TerraformBuild_TerraformArtifact.result ]
+        readonly: true
+    steps:
+      - pwsh: |
+          if ($env:TERRAFORM_BUILD_RESULT -ne 'Succeeded') {
+            throw "Expected clean Terraform to pass TFLint, got '$env:TERRAFORM_BUILD_RESULT'."
+          }
+        displayName: 'Assert TFLint passed without warnings'
+        env:
+          TERRAFORM_BUILD_RESULT: $(TerraformBuildResult)
+      - template: tasks/download_pipeline_artifact.yml@AzDOPipelineTemplates
+        parameters:
+          ArtifactName: TerraformArtifact
