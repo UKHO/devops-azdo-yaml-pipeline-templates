@@ -332,6 +332,7 @@ function script:Invoke-ParameterisedTest
       Success = $false
       Error = $_.Exception.Message
       Type = "ParameterisedTest"
+      Kind = $Kind
     }
   }
 }
