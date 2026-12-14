@@ -51,6 +51,33 @@ $validTestCases = @(
     )
   },
   @{
+    Description = "ConfigSources loads ordered Key Vault entries before terraform init"
+    Parameters = @{
+      ConfigSources = @"
+ - Type: KeyVault
+   Name: shared-vault
+   ServiceConnection: Azure-Shared-SC
+   RunAsPreJob: true
+ - Type: KeyVault
+   Name: app-vault
+   ServiceConnection: Azure-App-SC
+   SecretsFilter: app-secret
+"@
+    }
+    ExpectedYaml = @(
+      'task: AzureKeyVault@2*azureSubscription: Azure-Shared-SC*KeyVaultName: shared-vault*RunAsPreJob: True*task: AzureKeyVault@2*azureSubscription: Azure-App-SC*KeyVaultName: app-vault*SecretsFilter: app-secret*RunAsPreJob: False*terraform init -backend=false'
+    )
+  },
+  @{
+    Description = "empty ConfigSources keeps the default build"
+    Parameters = @{
+      ConfigSources = @"
+[]
+"@
+    }
+    ExpectedYaml = @('terraform init -backend=false', 'terraform validate')
+  },
+  @{
     Description = "with custom artifact name"
     Parameters = @{
       ArtifactName = 'CustomTerraformArtifact'
@@ -234,6 +261,49 @@ $validTestCases = @(
 )
 
 $invalidTestCases = @(
+  @{
+    Description = "ConfigSources rejects an unsupported type"
+    Parameters = @{
+      ConfigSources = @"
+ - Type: Unsupported
+   Name: vault
+   ServiceConnection: Azure-SC
+"@
+    }
+    ErrorMessage = "Invalid ConfigSources: entry field 'Type' is required, must be a non-empty string, and must be 'KeyVault'."
+  },
+  @{
+    Description = "ConfigSources rejects an entry missing a service connection"
+    Parameters = @{
+      ConfigSources = @"
+ - Type: KeyVault
+   Name: vault
+"@
+    }
+    ErrorMessage = "Invalid ConfigSources: entry is missing required field 'ServiceConnection'."
+  },
+  @{
+    Description = "ConfigSources rejects an entry missing a vault name"
+    Parameters = @{
+      ConfigSources = @"
+ - Type: KeyVault
+   ServiceConnection: Azure-SC
+"@
+    }
+    ErrorMessage = "Invalid ConfigSources: KeyVault entry is missing required field 'Name'."
+  },
+  @{
+    Description = "ConfigSources rejects an invalid RunAsPreJob"
+    Parameters = @{
+      ConfigSources = @"
+ - Type: KeyVault
+   Name: vault
+   ServiceConnection: Azure-SC
+   RunAsPreJob: invalid
+"@
+    }
+    ErrorMessage = "Invalid ConfigSources: KeyVault entry field 'RunAsPreJob' must be a boolean when provided."
+  },
   @{
     Description = "with invalid terraform version format"
     Parameters = @{
