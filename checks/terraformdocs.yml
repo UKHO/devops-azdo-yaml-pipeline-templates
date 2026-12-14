@@ -1,0 +1,93 @@
+# Check: TerraformDocs
+# Checks generated Terraform documentation without modifying files.
+# Settings: Name (string, default ''), TreatAsWarnings (boolean, default false),
+# ConfigFile (string, default '', automatically use .terraform-docs.yml if present),
+# OutputFile (string, default 'README.md'), Recursive (boolean, default false).
+# WorkingDirectory is supplied by the build job.
+
+parameters:
+  - name: WorkingDirectory
+    type: string
+  - name: Name
+    type: string
+    default: ''
+  - name: TreatAsWarnings
+    type: boolean
+    default: false
+  - name: ConfigFile
+    type: string
+    default: ''
+  - name: OutputFile
+    type: string
+    default: 'README.md'
+  - name: Recursive
+    type: boolean
+    default: false
+
+steps:
+  - template: /tasks/powershell.yml
+    parameters:
+      TaskName: TerraformDocs${{ iif(ne(parameters.Name, ''), format('_{0}', parameters.Name), '') }}
+      TaskDisplayName: Terraform docs check${{ iif(ne(parameters.Name, ''), format(' ({0})', parameters.Name), '') }}
+      TargetType: inline
+      UsePowerShellCoreOnWindows: true
+      WorkingDirectory: ${{ parameters.WorkingDirectory }}
+      ContinueOnError: ${{ parameters.TreatAsWarnings }}
+      TaskEnvironmentVariables:
+        TF_DOCS_CONFIG: ${{ parameters.ConfigFile }}
+        TF_DOCS_OUTPUT: ${{ parameters.OutputFile }}
+        TF_DOCS_RECURSIVE: ${{ parameters.Recursive }}
+      InlineScript: |
+        $ErrorActionPreference = 'Stop'
+        $version = '0.20.0'
+        $architecture = [System.Runtime.InteropServices.RuntimeInformation]::OSArchitecture.ToString()
+        $platform = if ($IsWindows) { 'windows' } elseif ($IsLinux) { 'linux' } elseif ($IsMacOS) { 'darwin' } else { throw 'Unsupported operating system.' }
+        $arch = switch ($architecture) {
+          'X64' { 'amd64' }
+          'Arm64' { 'arm64' }
+          default { throw "Unsupported architecture: $architecture" }
+        }
+        $hashes = @{
+          'linux-amd64' = '34ae01772412bb11474e6718ea62113e38ff5964ee570a98c69fafe3a6dff286'
+          'linux-arm64' = '371b4ed983781d1efdd8f7de06264baac41b1d80927f7fd718c405a303d863a0'
+          'darwin-amd64' = '8c7ea42429d7f5e3dae3de32f3873fde0419332932549147f40916d3f613b8f7'
+          'darwin-arm64' = '8723013cfe0369c389f4e6cb6e3cfca1aebaefd67871e349e7547f2201564dad'
+          'windows-amd64' = 'fb372a26f934dc0e163ca914a5aa99fe13d094b1f64f937efe9dc79bdddf05a0'
+          'windows-arm64' = '1e505ef48aab1ce00f0f13eff247afecaec57f79a0d7353af101de114de2aae3'
+        }
+        $extension = if ($IsWindows) { 'zip' } else { 'tar.gz' }
+        $archiveName = "terraform-docs-v$version-$platform-$arch.$extension"
+        $tempDirectory = Join-Path ([System.IO.Path]::GetTempPath()) ([guid]::NewGuid().ToString())
+        New-Item -ItemType Directory -Path $tempDirectory | Out-Null
+        try {
+          $archive = Join-Path $tempDirectory $archiveName
+          Invoke-WebRequest -Uri "https://github.com/terraform-docs/terraform-docs/releases/download/v$version/$archiveName" -OutFile $archive
+          if ((Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash -ne $hashes["$platform-$arch"]) {
+            throw "Checksum verification failed for $archiveName."
+          }
+          $executableName = if ($IsWindows) { 'terraform-docs.exe' } else { 'terraform-docs' }
+          if ($IsWindows) {
+            Expand-Archive -LiteralPath $archive -DestinationPath $tempDirectory
+          } else {
+            & tar -xzf $archive -C $tempDirectory $executableName
+            if ($LASTEXITCODE -ne 0) { throw 'Could not extract terraform-docs.' }
+          }
+          $executable = Join-Path $tempDirectory $executableName
+          $arguments = @()
+          if ($env:TF_DOCS_CONFIG) {
+            $arguments += @('--config', $env:TF_DOCS_CONFIG)
+          } elseif (Test-Path -LiteralPath '.terraform-docs.yml' -PathType Leaf) {
+            $arguments += @('--config', '.terraform-docs.yml')
+          } else {
+            $arguments += @('markdown', 'table')
+          }
+          $arguments += @('--output-file', $env:TF_DOCS_OUTPUT, "--recursive=$($env:TF_DOCS_RECURSIVE.ToLowerInvariant())", '.')
+          Write-Host "To update documentation locally with terraform-docs v$version, run from this directory:"
+          Write-Host ("terraform-docs " + (($arguments | ForEach-Object { "'$($_.Replace("'", "''"))'" }) -join ' '))
+          & $executable @arguments --output-check
+          if ($LASTEXITCODE -ne 0) {
+            throw "terraform-docs failed or '$env:TF_DOCS_OUTPUT' is out of date (see output above for affected modules)."
+          }
+        } finally {
+          Remove-Item -LiteralPath $tempDirectory -Recurse -Force -ErrorAction SilentlyContinue
+        }
