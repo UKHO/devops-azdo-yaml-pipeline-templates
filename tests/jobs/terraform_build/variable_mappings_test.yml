@@ -22,7 +22,7 @@ jobs:
     parameters:
       RelativePathToTerraformFiles: tests/shared_resources/basic_terraform
       JobsVariableMappings:
-        - template: tests/pipelines/terraform_pipeline/variables.yml
+        - template: /tests/pipelines/terraform_pipeline/variables.yml
         - name: BuildExample
           value: BuildValue
       TerraformBuildInjectionSteps:
