@@ -8,6 +8,7 @@
 #   - SourceFolder (string, optional): Source folder containing files to copy. Default: ''
 #   - FilesPattern (string, required): File matching patterns (newline-delimited) for files to copy.
 #   - TargetFolder (string, required): Destination folder to copy files into.
+#   - DisplayName (string, optional): Step display name. Default: '' (uses the target folder)
 #   - CleanTargetFolder (boolean, optional): Delete all existing files in target folder before
 #     copying. Default: false
 #   - OverWrite (boolean, optional): Replace existing files in the target folder. Default: false
@@ -29,6 +30,7 @@
 #         **/*.json
 #         **/*.xml
 #       TargetFolder: '$(Build.ArtifactStagingDirectory)/config'
+#       DisplayName: 'Copy configuration files'
 #       OverWrite: true
 #
 # Notes:
@@ -53,6 +55,11 @@ parameters:
     # NO default - Consumer must provide this
     displayName: 'Destination folder to copy files into (required)'
 
+  - name: DisplayName
+    type: string
+    default: ''
+    displayName: 'Custom step display name'
+
   - name: CleanTargetFolder
     type: boolean
     default: false
@@ -75,7 +82,10 @@ parameters:
 
 steps:
   - task: CopyFiles@2
-    displayName: 'Copy files to: ${{ parameters.TargetFolder }}'
+    ${{ if eq(parameters.DisplayName, '') }}:
+      displayName: 'Copy files to: ${{ parameters.TargetFolder }}'
+    ${{ else }}:
+      displayName: ${{ parameters.DisplayName }}
     inputs: # Wildly, this task inputs are a mix of Sentence case / lower case
       ${{ if ne(parameters.SourceFolder, '') }}:
         SourceFolder: ${{ parameters.SourceFolder }}

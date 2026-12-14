@@ -131,6 +131,7 @@ jobs:
               SourceFolder: $(RepositoryDirectory)/${{ additionalFileToPackage.SourceDirectory }}
               FilesPattern: ${{ additionalFileToPackage.FilesPattern }}
               TargetFolder: $(TerraformWorkingDirectory)/${{ additionalFileToPackage.TargetSubdirectoryName }}
+              DisplayName: 'Copy files to: ${{ parameters.ArtifactName }}/${{ additionalFileToPackage.TargetSubdirectoryName }}'
 
       - template: /tasks/terraform_installer.yml
         parameters:
