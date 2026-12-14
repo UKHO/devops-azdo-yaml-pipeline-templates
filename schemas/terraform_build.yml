@@ -2,7 +2,7 @@
 # Validates `Checks` and `JobsVariableMappings` for jobs/terraform_build.yml.
 # See: docs/user-docs/jobs/terraform_build.md
 #
-# Validates the list and each entry's 'Check' and 'Name' fields only. Each check's own settings are
+# For Checks, validates the list and each entry's 'Check' and 'Name' fields only. Each check's own settings are
 # validated by the check template itself (checks/<name>.yml) through its typed parameters.
 #
 # Counting entries: template expressions have no counter or loop index, so this schema counts how often a

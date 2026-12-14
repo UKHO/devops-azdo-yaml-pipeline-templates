@@ -327,6 +327,13 @@ $invalidTestCases = @(
     ErrorMessage = "Invalid ConfigSources: KeyVault entry field 'RunAsPreJob' must be a boolean when provided."
   },
   @{
+    Description = "with a template and name in one job variable mapping"
+    Parameters = @{
+      JobsVariableMappings = "- { template: missing.yml, name: Example }"
+    }
+    ErrorMessage = "Invalid JobsVariableMappings: each entry must specify only one of 'template', 'name', or 'group'. See: docs/user-docs/jobs/terraform_build.md"
+  },
+  @{
     Description = "with invalid job variable mapping"
     Parameters = @{
       JobsVariableMappings = "- { value: missing-name }"

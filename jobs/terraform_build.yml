@@ -99,10 +99,10 @@ jobs:
                   - ${{ if and(contains(convertToJson(mapping), '"template":'), not(contains(convertToJson(mapping), '"name":')), not(contains(convertToJson(mapping), '"group":'))) }}:
                       - ${{ if and(startsWith(convertToJson(mapping.template), '"'), ne(mapping.template, '')) }}:
                           - template: ${{ mapping.template }}@self
-                  - ${{ elseif and(contains(convertToJson(mapping), '"name":'), not(contains(convertToJson(mapping), '"group":'))) }}:
+                  - ${{ elseif and(contains(convertToJson(mapping), '"name":'), not(contains(convertToJson(mapping), '"group":')), not(contains(convertToJson(mapping), '"template":'))) }}:
                       - ${{ if and(startsWith(convertToJson(mapping.name), '"'), ne(mapping.name, '')) }}:
                           - ${{ mapping }}
-                  - ${{ elseif and(contains(convertToJson(mapping), '"group":'), not(contains(convertToJson(mapping), '"name":'))) }}:
+                  - ${{ elseif and(contains(convertToJson(mapping), '"group":'), not(contains(convertToJson(mapping), '"name":')), not(contains(convertToJson(mapping), '"template":'))) }}:
                       - ${{ if and(startsWith(convertToJson(mapping.group), '"'), ne(mapping.group, '')) }}:
                           - ${{ mapping }}
 

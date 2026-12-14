@@ -129,6 +129,22 @@ $invalidTestCases = @(
     ErrorMessage = "Invalid JobsVariableMappings: each entry must specify only one of 'template', 'name', or 'group'. See: docs/user-docs/jobs/terraform_build.md"
   },
   @{
+    Description = "with a template and name in one mapping"
+    Parameters = @{
+      Checks = "[]"
+      JobsVariableMappings = "- { template: variables.yml, name: Example }"
+    }
+    ErrorMessage = "Invalid JobsVariableMappings: each entry must specify only one of 'template', 'name', or 'group'. See: docs/user-docs/jobs/terraform_build.md"
+  },
+  @{
+    Description = "with a template and group in one mapping"
+    Parameters = @{
+      Checks = "[]"
+      JobsVariableMappings = "- { template: variables.yml, group: ExampleVG1 }"
+    }
+    ErrorMessage = "Invalid JobsVariableMappings: each entry must specify only one of 'template', 'name', or 'group'. See: docs/user-docs/jobs/terraform_build.md"
+  },
+  @{
     Description = "with an empty variable template path"
     Parameters = @{
       Checks = "[]"
