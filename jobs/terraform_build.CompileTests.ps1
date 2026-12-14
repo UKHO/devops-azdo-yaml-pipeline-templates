@@ -33,8 +33,10 @@ $validTestCases = @(
   @{
     Description = "with inline and template job variables available to injection steps"
     Parameters = @{
+      # Leading '/' resolves from the repository root. A relative path resolves from the
+      # compile pipeline's own file (cicd/pipelines/compile_tests.yml) and is not found.
       JobsVariableMappings = @"
-- template: tests/pipelines/terraform_pipeline/variables.yml
+- template: /tests/pipelines/terraform_pipeline/variables.yml
 - name: BuildExample
   value: BuildValue
 "@

@@ -25,7 +25,7 @@ $validTestCases = @(
       Checks = "[]"
       JobsVariableMappings = @"
 - group: ExampleVG1
-- template: tests/pipelines/terraform_pipeline/variables.yml
+- template: /tests/pipelines/terraform_pipeline/variables.yml
 - name: Example
   value: ExampleValue
 "@
