@@ -68,14 +68,24 @@ function Invoke-ParameterisedTests
 
     script:Run-ParameterisedTest -TestCases $validTestCases -Results $validResults -PassCriteriaFunction $validPassCriteria `
       -TestCasesTitle "`nValid Test Cases:" -ErrorMessageFunction $validErrorMessage `
-      -TestFilePath $testDirectoryPath -TemplateName $testName
+      -TestFilePath $testDirectoryPath -TemplateName $testName -Kind 'Valid'
 
     script:Run-ParameterisedTest -TestCases $invalidTestCases -Results $invalidResults -PassCriteriaFunction $invalidPassCriteria `
       -TestCasesTitle "`nInvalid Test Cases (should fail):" -ErrorMessageFunction $invalidErrorMessage `
-      -TestFilePath $testDirectoryPath -TemplateName $testName
+      -TestFilePath $testDirectoryPath -TemplateName $testName -Kind 'Invalid'
     Write-Host "`n"
 
     script:Format-ParameterisedTestOutput
+
+    # Return one result object per test case (see Core.TestReport.ps1), before throwing on
+    # failure, so a caller such as Run-AllCompileTests.ps1 can collect and render them.
+    $callerFile = Get-CompileTestCallerFile
+    foreach ($entry in $script:ParameterisedTestState.Results)
+    {
+      New-CompileTestResult -File $callerFile -Template $YamlPath -Kind $entry.Kind `
+        -TestCase $entry.Name -Passed $entry.Success -Message $entry.Error
+    }
+
     script:Throw-OnParameterisedTestFailure
   }
   catch
@@ -232,7 +242,9 @@ function script:Run-ParameterisedTest
     [scriptblock]$ErrorMessageFunction,
     [string]$TestCasesTitle,
     [string]$TestFilePath,
-    [string]$TemplateName
+    [string]$TemplateName,
+    [ValidateSet('Valid', 'Invalid')]
+    [string]$Kind
   )
   if ($TestCases.Count -gt 0)
   {
@@ -259,7 +271,7 @@ function script:Run-ParameterisedTest
           Passed = $passed
           FailureMessage = $failureMessage
         }
-      } -TestFile $PSCommandPath
+      } -TestFile $PSCommandPath -Kind $Kind
     }
   }
 }
@@ -269,7 +281,8 @@ function script:Invoke-ParameterisedTest
   param(
     [string]$TestName,
     [scriptblock]$TestScript,
-    [string]$TestFile = ""
+    [string]$TestFile = "",
+    [string]$Kind = "Valid"
   )
   $script:ParameterisedTestState.TestsRun++
   try
@@ -288,6 +301,7 @@ function script:Invoke-ParameterisedTest
         Success = $false
         Error = $result.FailureMessage
         Type = "ParameterisedTest"
+        Kind = $Kind
       }
     }
     else
@@ -301,6 +315,7 @@ function script:Invoke-ParameterisedTest
         Success = $true
         Error = $null
         Type = "ParameterisedTest"
+        Kind = $Kind
       }
     }
   }

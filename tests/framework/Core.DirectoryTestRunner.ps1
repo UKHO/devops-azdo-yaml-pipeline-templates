@@ -50,6 +50,17 @@ function Invoke-DirectoryCompileTests
 
     Write-Host "`n"
     script:Format-DirectoryTestOutput
+
+    # Return one result object per test YAML (see Core.TestReport.ps1), before throwing on
+    # failure, so a caller such as Run-AllCompileTests.ps1 can collect and render them.
+    $callerFile = Get-CompileTestCallerFile
+    foreach ($entry in $script:DirectoryTestState.Results)
+    {
+      $template = if ($entry.Group) { "$( $entry.Group )/$( $entry.Name ).yml" -replace '\\', '/' } else { $DirectoryPath }
+      New-CompileTestResult -File $callerFile -Template $template -Kind 'Directory' `
+        -TestCase $entry.Name -Passed $entry.Success -Message $entry.Error
+    }
+
     script:Throw-OnDirectoryTestFailure
   }
   catch

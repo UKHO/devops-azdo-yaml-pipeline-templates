@@ -1,9 +1,16 @@
 # ============================================================================
 # Run All Compile Tests in Repository
 # ============================================================================
-# This script discovers all *.CompileTests.ps1 files and runs them sequentially
+# Discovers all *.CompileTests.ps1 files and runs them sequentially.
+#
+# Each test file returns one result object per test case (see
+# tests/framework/Core.TestReport.ps1). They are collected here and rendered as a single
+# report at the end of the run, so every failure is shown at the bottom of the log.
+#
+# In Azure Pipelines (TF_BUILD=True) the output of each test file is folded into a
+# collapsible group, and each failure is raised as a pipeline error so it is also listed
+# on the run summary page.
 
-# Get the repository root
 $repoRoot = git rev-parse --show-toplevel 2> $null
 if (-not $repoRoot)
 {
@@ -11,31 +18,42 @@ if (-not $repoRoot)
   exit 1
 }
 
+. (Join-Path $repoRoot "tests" "framework" "Core.TestReport.ps1")
+# Seed the path helper's cache so it doesn't call git for every path.
+$script:CompileTestRepositoryRoot = [System.IO.Path]::GetFullPath($repoRoot).TrimEnd('\', '/')
+
+$isAzurePipelines = $env:TF_BUILD -eq 'True'
+
 Write-Host "Repository Root: $repoRoot" -ForegroundColor Cyan
 
-# Discover all *.CompileTests.ps1 files
 $testFiles = @(Get-ChildItem -Path $repoRoot -Filter "*.CompileTests.ps1" -Recurse)
-
 if ($testFiles.Count -eq 0)
 {
   Write-Warning "No *.CompileTests.ps1 files found in repository."
   exit 0
 }
 
-Write-Host "Found $($testFiles.Count) compile test file(s):" -ForegroundColor Cyan
-$testFiles | ForEach-Object { Write-Host "  - $($_.FullName)" -ForegroundColor Gray }
+Write-Host "Found $( $testFiles.Count ) compile test file(s):" -ForegroundColor Cyan
+$testFiles | ForEach-Object { Write-Host "  - $( ConvertTo-RepositoryRelativePath -Path $_.FullName )" -ForegroundColor Gray }
 Write-Host ""
 
-# Run each test file sequentially
-$passedCount = 0
-$failedCount = 0
-$failedTests = @()
+$allResults = [System.Collections.Generic.List[object]]::new()
 
 foreach ($testFile in $testFiles)
 {
-  $testName = Join-Path $testFile.Directory.Name $testFile.Name
-  Write-Host "Running: $testName" -ForegroundColor Yellow
-  Write-Host ($('-' * 80)) -ForegroundColor Gray
+  $relativePath = ConvertTo-RepositoryRelativePath -Path $testFile.FullName
+  $fileResults = [System.Collections.Generic.List[object]]::new()
+  $fileError = $null
+
+  if ($isAzurePipelines)
+  {
+    Write-Host "##[group]$relativePath"
+  }
+  else
+  {
+    Write-Host "Running: $relativePath" -ForegroundColor Yellow
+    Write-Host ('-' * 80) -ForegroundColor Gray
+  }
 
   try
   {
@@ -43,49 +61,85 @@ foreach ($testFile in $testFiles)
     # (git, az, ...) cannot mark this file as failed.
     $global:LASTEXITCODE = 0
 
-    # Run the test script. Test failures are reported by throwing (see
-    # TestExecution.ThrowExceptionOnTestFailure), which is handled by the catch below.
-    & $testFile.FullName
+    # Results are written to the output stream before a runner throws on failure, so
+    # streaming them through ForEach-Object keeps them even when the file throws.
+    # Anything else a test file writes to the output stream is shown, not collected.
+    & $testFile.FullName | ForEach-Object {
+      if (Test-IsCompileTestResult -InputObject $_)
+      {
+        $fileResults.Add($_)
+      }
+      else
+      {
+        Write-Host ($_ | Out-String).TrimEnd()
+      }
+    }
 
     # A test script may also signal failure explicitly with 'exit <non-zero>'
     if ($LASTEXITCODE -ne 0)
     {
-      Write-Host "[FAIL] FAILED (Exit Code: $LASTEXITCODE)" -ForegroundColor Red
-      $failedCount++
-      $failedTests += $testName
-    }
-    else
-    {
-      Write-Host "[OK] PASSED" -ForegroundColor Green
-      $passedCount++
+      $fileError = "The test file exited with code $LASTEXITCODE."
     }
   }
   catch
   {
-    Write-Host "[FAIL] ERROR: $_" -ForegroundColor Red
-    $failedCount++
-    $failedTests += $testName
+    # Test failures are reported by throwing (see TestExecution.ThrowExceptionOnTestFailure).
+    # If the failed cases were already collected, the throw adds nothing. Otherwise the file
+    # itself failed to run (pre-flight, authentication, bad test case definitions, ...).
+    if (@($fileResults | Where-Object { -not $_.Passed }).Count -eq 0)
+    {
+      $fileError = "$_"
+    }
   }
 
-  Write-Host ""
+  if ($null -ne $fileError)
+  {
+    $fileResults.Add((New-CompileTestResult -File $relativePath -Kind 'File' `
+          -TestCase '(test file error)' -Passed $false -Message $fileError))
+  }
+  elseif ($fileResults.Count -eq 0)
+  {
+    $fileResults.Add((New-CompileTestResult -File $relativePath -Kind 'File' `
+          -TestCase '(no results)' -Passed $false `
+          -Message 'The test file returned no test results. Make sure it calls Run-Tests or Run-DirectoryCompileTests.'))
+  }
+
+  foreach ($result in $fileResults)
+  {
+    if ([string]::IsNullOrEmpty($result.File))
+    {
+      $result.File = $relativePath
+    }
+    $allResults.Add($result)
+  }
+
+  $failedInFile = @($fileResults | Where-Object { -not $_.Passed }).Count
+  $status = if ($failedInFile -gt 0) { "[FAIL] $failedInFile of $( $fileResults.Count ) failed" } else { "[OK] $( $fileResults.Count ) passed" }
+
+  if ($isAzurePipelines)
+  {
+    Write-Host "##[endgroup]"
+    if ($failedInFile -gt 0)
+    {
+      Write-Host "##[error]$relativePath - $status"
+    }
+    else
+    {
+      Write-Host "$relativePath - $status"
+    }
+  }
+  else
+  {
+    Write-Host $status -ForegroundColor $( if ($failedInFile -gt 0) { "Red" } else { "Green" } )
+    Write-Host ""
+  }
 }
 
-# Summary
-Write-Host ("=" * 80) -ForegroundColor Gray
-Write-Host "Test Summary" -ForegroundColor Cyan
-Write-Host "  Passed: $passedCount" -ForegroundColor Green
-Write-Host "  Failed: $failedCount" -ForegroundColor $(if ($failedCount -gt 0) { "Red" } else { "Green" })
 Write-Host ""
+Write-CompileTestReport -Results $allResults.ToArray() -IsAzurePipelines:$isAzurePipelines
 
-if ($failedCount -gt 0)
+if (@($allResults | Where-Object { -not $_.Passed }).Count -gt 0)
 {
-  Write-Host "Failed Tests:" -ForegroundColor Red
-  $failedTests | ForEach-Object { Write-Host "  - $_" -ForegroundColor Red }
-  Write-Host ""
   exit 1
 }
-else
-{
-  Write-Host "All tests passed! [OK]" -ForegroundColor Green
-  exit 0
-}
+exit 0

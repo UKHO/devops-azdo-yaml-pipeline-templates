@@ -22,6 +22,8 @@ Run-DirectoryCompileTests -DirectoryPath "tests/jobs"
 Run-DirectoryCompileTests -DirectoryPath "tests/pipelines"
 ```
 
+To run every `*.CompileTests.ps1` file, as the `compile_tests` pipeline does, run `./Run-AllCompileTests.ps1` from the repository root. `Run-Tests` and `Run-DirectoryCompileTests` return one result object per test case (file, template, kind, test case, passed, message; see `tests/framework/Core.TestReport.ps1`) before throwing on failure. `Run-AllCompileTests.ps1` collects them and prints a single report at the end that lists every failure with its message. In Azure Pipelines, each test file's output is folded into a collapsible group, and each failure is also raised as a pipeline error, so it is listed on the run summary page.
+
 - For Terraform templates, use mock providers where available.
 - Document any testing limitations or manual verification steps in the Pull Request description.
 - Beyond the compile/test framework above and the [pre-commit hooks](#pre-commit-hooks), validation is done by running pipelines in Azure DevOps.
