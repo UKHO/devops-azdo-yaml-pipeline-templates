@@ -84,6 +84,8 @@ Checks:
 
 `AdditionalArguments` are passed to TFLint unchanged. Their validity and behavior follow the selected TFLint version and are not covered by this check's SemVer guarantees.
 
+Use double quotes to group values containing spaces; single quotes are passed literally. Shell expansion is not performed.
+
 ### Report Failures as Warnings
 
 ```yaml
