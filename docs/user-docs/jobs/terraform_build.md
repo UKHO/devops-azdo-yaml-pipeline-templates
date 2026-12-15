@@ -25,6 +25,13 @@ jobs:
       #   - pwsh: |
       #       Write-Host "Custom preprocessing..."
 
+      # ConfigSources:                               # (list) Configuration sources loaded before terraform init. Defaults to an empty list. Example:
+      #   - Type: KeyVault
+      #     Name: 'my-vault'
+      #     ServiceConnection: 'Azure-Dev'
+      #     SecretsFilter: '*'
+      #     RunAsPreJob: false
+
       # Checks:                                      # (list) Quality checks run after terraform validate, before packaging. Defaults to an empty list. Each check has its own settings - see Supported Checks below. Example:
       #   - Check: TerraformFormat
       #   - Check: UkhoSnykIacScan
@@ -127,6 +134,25 @@ jobs:
 
 **Live example**: [`tests/jobs/terraform_build/injection_steps_test.yml`](../../../tests/jobs/terraform_build/injection_steps_test.yml)
 
+### With Key Vault Configuration
+
+The build job needs an Azure Resource Manager service connection authorised for the job and permitted to read the Key Vault secrets. Sources load before `terraform init`; set `RunAsPreJob: true` to make secrets available to earlier injection steps. Specify `SecretsFilter` to limit the secrets loaded; its default `'*'` retrieves all secrets.
+
+```yaml
+jobs:
+  - template: jobs/terraform_build.yml
+    parameters:
+      RelativePathToTerraformFiles: terraform
+      ConfigSources:
+        - Type: KeyVault
+          Name: my-vault
+          ServiceConnection: Azure-Dev
+          SecretsFilter: 'my-secret'
+          RunAsPreJob: true
+```
+
+**Live example**: [`tests/jobs/terraform_build/config_sources_test.yml`](../../../tests/jobs/terraform_build/config_sources_test.yml)
+
 ### With Checks
 
 ```yaml
@@ -145,6 +171,7 @@ jobs:
 ## See Also
 
 - [Build Checks](../checks/README.md) – Optional quality checks for this job
+- [ConfigSources definition](../../definition_docs/shared/config_sources.md) – Configuration source settings and ordering
 - [Terraform Deploy Job](./terraform_deploy.md) – Uses artifact from this job
 - [Terraform Gated Deployment Job](./terraform_gated_deployment.md) – Orchestrates build with deploy
 - [Terraform Pipeline](../pipelines/terraform_pipeline.md) – Complete pipeline using this job

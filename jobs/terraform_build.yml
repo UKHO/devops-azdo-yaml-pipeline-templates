@@ -39,6 +39,11 @@ parameters:
     default: []
     displayName: 'Steps to be carried out before the terraform is init, validated, and packaged'
 
+  - name: ConfigSources
+    type: object
+    default: []
+    displayName: 'Ordered configuration sources to load before terraform init'
+
   - name: Checks
     type: object
     default: []
@@ -118,6 +123,11 @@ jobs:
       - template: /tasks/terraform_installer.yml
         parameters:
           TerraformVersion: ${{ parameters.TerraformVersion }}
+
+      - ${{ if ne(length(parameters.ConfigSources), 0) }}:
+          - template: /utils/config_sources_task_list.yml
+            parameters:
+              ConfigSources: ${{ parameters.ConfigSources }}
 
       - template: /tasks/terraform.yml
         parameters:
