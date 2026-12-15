@@ -1,0 +1,62 @@
+resources:
+  repositories:
+    - repository: AzDOPipelineTemplates
+      type: github
+      endpoint: UKHO
+      name: UKHO/devops-azdo-yaml-pipeline-templates
+      ref: ${{ variables['Build.SourceBranch'] }}
+
+pool:
+  name: 'Mare Nectaris'
+
+trigger: none
+
+pr:
+  branches:
+    include:
+      - main
+  drafts: false
+
+# Two builds in one pipeline each get their own JobsVariableMappings; values must not leak between them.
+# Expected result: both build jobs succeed.
+jobs:
+  - template: jobs/terraform_build.yml@AzDOPipelineTemplates
+    parameters:
+      RelativePathToTerraformFiles: tests/shared_resources/basic_terraform
+      ArtifactName: terraform_build_one
+      JobsVariableMappings:
+        - name: BuildName
+          value: One
+      TerraformBuildInjectionSteps:
+        - pwsh: |
+            if ($env:BUILD_NAME -ne 'One') { throw "Expected BuildName 'One' but got '$env:BUILD_NAME'." }
+          displayName: 'Verify build one variables'
+          env:
+            BUILD_NAME: $(BuildName)
+
+  - template: jobs/terraform_build.yml@AzDOPipelineTemplates
+    parameters:
+      RelativePathToTerraformFiles: tests/shared_resources/basic_terraform
+      ArtifactName: terraform_build_two
+      JobsVariableMappings:
+        - name: BuildName
+          value: Two
+      TerraformBuildInjectionSteps:
+        - pwsh: |
+            if ($env:BUILD_NAME -ne 'Two') { throw "Expected BuildName 'Two' but got '$env:BUILD_NAME'." }
+          displayName: 'Verify build two variables'
+          env:
+            BUILD_NAME: $(BuildName)
+
+  - job: ValidateResults
+    dependsOn:
+      - TerraformBuild_terraform_build_one
+      - TerraformBuild_terraform_build_two
+    steps:
+      - template: tasks/download_pipeline_artifact.yml@AzDOPipelineTemplates
+        parameters:
+          ArtifactName: terraform_build_one
+
+      - template: tasks/download_pipeline_artifact.yml@AzDOPipelineTemplates
+        parameters:
+          ArtifactName: terraform_build_two

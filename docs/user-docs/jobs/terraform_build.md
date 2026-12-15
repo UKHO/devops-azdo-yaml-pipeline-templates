@@ -180,6 +180,15 @@ jobs:
 
 **Live example**: [`tests/jobs/terraform_build/variable_mappings_test.yml`](../../../tests/jobs/terraform_build/variable_mappings_test.yml)
 
+Further live examples:
+
+- [Variable groups only](../../../tests/jobs/terraform_build/variable_mappings_groups_test.yml)
+- [Multiple inline variables](../../../tests/jobs/terraform_build/variable_mappings_inline_test.yml)
+- [Explicit empty list](../../../tests/jobs/terraform_build/variable_mappings_empty_test.yml)
+- [With additional files and checks](../../../tests/jobs/terraform_build/variable_mappings_with_additional_files_test.yml)
+- [Two builds with separate mappings](../../../tests/jobs/terraform_build/variable_mappings_double_build_test.yml)
+- [Build and gated deployment both using mappings](../../../tests/jobs/terraform_gated_deployment/plan_only_with_build_variable_mappings_test.yml)
+
 ### With Checks
 
 ```yaml
