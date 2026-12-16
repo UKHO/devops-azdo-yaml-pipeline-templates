@@ -26,11 +26,11 @@ jobs:
       - ${{ if notIn(parameters.TerraformDeploymentConfig.VerificationMode, 'VerifyOnDestroy', 'VerifyOnAny', 'VerifyDisabled') }}:
           - "'${{ parameters.EnvironmentName }}' environment error: If provided, VerificationMode must be a valid option (VerifyOnDestroy, VerifyOnAny, VerifyDisabled).": "Error"
 
-  - ${{ if contains(convertToJson(parameters.TerraformDeploymentConfig), 'AzureServiceConnection') }}:
+  - ${{ if contains(convertToJson(parameters.TerraformDeploymentConfig), '"AzureServiceConnection"') }}:
       - ${{ if eq(length(parameters.TerraformDeploymentConfig.AzureServiceConnection), 0) }}:
           - "'${{ parameters.EnvironmentName }}' environment error: AzureServiceConnection is not properly defined.": "Error"
 
-  - ${{ if and(contains(convertToJson(parameters.TerraformDeploymentConfig), 'ConfigSources'), or(parameters.TerraformDeploymentConfig.KeyVaultConfig.ServiceConnection, parameters.TerraformDeploymentConfig.KeyVaultConfig.Name, parameters.TerraformDeploymentConfig.KeyVaultConfig.SecretsFilter)) }}:
+  - ${{ if and(contains(convertToJson(parameters.TerraformDeploymentConfig), '"ConfigSources"'), or(parameters.TerraformDeploymentConfig.KeyVaultConfig.ServiceConnection, parameters.TerraformDeploymentConfig.KeyVaultConfig.Name, parameters.TerraformDeploymentConfig.KeyVaultConfig.SecretsFilter)) }}:
       - "'${{ parameters.EnvironmentName }}' environment error: use either KeyVaultConfig (legacy) or ConfigSources (new), not both. Both parameters cannot coexist in the same configuration. See upgrade guide: docs/user-docs/upgrades/0.1.0-to-0.2.0-keyvaultconfig-to-configsources.md": "Error"
 
   - ${{ if or(parameters.TerraformDeploymentConfig.KeyVaultConfig.ServiceConnection, parameters.TerraformDeploymentConfig.KeyVaultConfig.Name, parameters.TerraformDeploymentConfig.KeyVaultConfig.SecretsFilter) }}:
@@ -43,7 +43,7 @@ jobs:
           - "'${{ parameters.EnvironmentName }}' environment error: KeyVaultConfig.SecretsFilter is required when any Key Vault configuration is provided.": "Error"
 
   - ${{ if parameters.TerraformDeploymentConfig.BackendConfig }}:
-      - ${{ if not(contains(convertToJson(parameters.TerraformDeploymentConfig.BackendConfig), '{')) }}:
+      - ${{ if not(startsWith(convertToJson(parameters.TerraformDeploymentConfig.BackendConfig), '{')) }}:
           - "'${{ parameters.EnvironmentName }}' environment error: BackendConfig is not correct. Must be an object of key/value pairs.": "Error"
       - ${{ else }}:
           - ${{ each mapping in parameters.TerraformDeploymentConfig.BackendConfig }}:
@@ -51,7 +51,7 @@ jobs:
                   - "'${{ parameters.EnvironmentName }}' environment error: BackendConfig is not correct. Must be an object of key/value pairs.": "Error"
 
   - ${{ if parameters.TerraformDeploymentConfig.EnvironmentVariableMappings }}:
-      - ${{ if not(contains(convertToJson(parameters.TerraformDeploymentConfig.EnvironmentVariableMappings), '{')) }}:
+      - ${{ if not(startsWith(convertToJson(parameters.TerraformDeploymentConfig.EnvironmentVariableMappings), '{')) }}:
           - "'${{ parameters.EnvironmentName }}' environment error: EnvironmentVariableMappings is not correct. Must be an object of key/value pairs.": "Error"
       - ${{ else }}:
           - ${{ each mapping in parameters.TerraformDeploymentConfig.EnvironmentVariableMappings }}:
@@ -59,17 +59,17 @@ jobs:
                   - "'${{ parameters.EnvironmentName }}' environment error: EnvironmentVariableMappings is not correct. Key: '${{ mapping.Key }}'. Value: '${{ mapping.Value }}'. Must be an object of key/value pairs.": "Error"
 
   - ${{ if parameters.TerraformDeploymentConfig.VariableFiles }}: # Only run validation if the optional parameter is present
-      - ${{ if not(contains(convertToJson(parameters.TerraformDeploymentConfig.VariableFiles), '[')) }}: # Make sure it is a list
+      - ${{ if not(startsWith(convertToJson(parameters.TerraformDeploymentConfig.VariableFiles), '[')) }}: # Make sure it is a list
           - "'${{ parameters.EnvironmentName }}' environment error: VariableFiles is not correct. Must be a list of string values.": "Error"
       - ${{ else }}:
           - ${{ each variable in parameters.TerraformDeploymentConfig.VariableFiles }}: # Make sure each item in the list is just a string
-              - ${{ if or(contains(convertToJson(variable), '['), contains(convertToJson(variable), '{')) }}: # if either is present, it is an object not a string
+              - ${{ if or(startsWith(convertToJson(variable), '['), startsWith(convertToJson(variable), '{')) }}: # if either starts the JSON, it is an object or list
                   - "'${{ parameters.EnvironmentName }}' environment error: VariableFiles item '${{ replace(convertToJson(variable), '\n', ' ') }}' is not a string. This parameter must be a list of string values.": "Error"
 
   - ${{ if parameters.TerraformDeploymentConfig.OutputVariables }}: # Only run validation if the optional parameter is present
-      - ${{ if not(contains(convertToJson(parameters.TerraformDeploymentConfig.OutputVariables), '[')) }}: # Make sure it is a list
+      - ${{ if not(startsWith(convertToJson(parameters.TerraformDeploymentConfig.OutputVariables), '[')) }}: # Make sure it is a list
           - "'${{ parameters.EnvironmentName }}' environment error: OutputVariables is not correct. Must be a list of string values.": "Error"
       - ${{ else }}:
           - ${{ each variable in parameters.TerraformDeploymentConfig.OutputVariables }}: # Make sure each item in the list is just a string
-              - ${{ if or(contains(convertToJson(variable), '['), contains(convertToJson(variable), '{')) }}: # if either is present, it is an object not a string
+              - ${{ if or(startsWith(convertToJson(variable), '['), startsWith(convertToJson(variable), '{')) }}: # if either starts the JSON, it is an object or list
                   - "'${{ parameters.EnvironmentName }}' environment error: OutputVariables item '${{ replace(convertToJson(variable), '\n', ' ') }}' is not a string. This parameter must be a list of string values.": "Error"

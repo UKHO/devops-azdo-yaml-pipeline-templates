@@ -61,10 +61,32 @@ $validTestCases = @(
    RunAsPreJob: false
 "@
     }
+  },
+  @{
+    Description = "with brackets and braces in string fields"
+    Parameters = @{
+      ConfigSources = @"
+ - Type: KeyVault
+   Name: "vault[0]"
+   ServiceConnection: "connection{dev}"
+   SecretsFilter: "secret[0]{dev}"
+"@
+    }
   }
 )
 
 $invalidTestCases = @(
+  @{
+    Description = "ConfigSources entry Type is a list"
+    Parameters = @{
+      ConfigSources = @"
+ - Type: [KeyVault]
+   Name: "dev-vault"
+   ServiceConnection: "Azure-Dev-SC"
+"@
+    }
+    ErrorMessage = "Invalid ConfigSources: entry field 'Type' is required, must be a non-empty string, and must be 'KeyVault'. See docs/definition_docs/shared/config_sources.md"
+  },
   @{
     Description = "missing ConfigSources parameter"
     Parameters = @{ }

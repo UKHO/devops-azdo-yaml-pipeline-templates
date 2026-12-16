@@ -24,6 +24,31 @@ if (-not (Get-Command -Name 'Run-Tests' -ErrorAction SilentlyContinue))
 # Valid test cases with different parameter combinations
 $validTestCases = @(
   @{
+    Description = "with brackets and braces in string list items"
+    Parameters = @{
+      EnvironmentName = "dev"
+      TerraformDeploymentConfig = @{
+        AzDOEnvironmentName = "dev-environment"
+        VariableFiles = @("vars[0].tfvars", "vars{dev}.tfvars")
+        OutputVariables = @("output[0]", "output{dev}")
+      }
+    }
+  },
+  @{
+    Description = "with optional field names as substrings in unrelated values"
+    Parameters = @{
+      EnvironmentName = "dev"
+      TerraformDeploymentConfig = @{
+        AzDOEnvironmentName = "dev-AzureServiceConnection"
+        KeyVaultConfig = @{
+          ServiceConnection = "vault-service-connection"
+          Name = "my-ConfigSources-vault"
+          SecretsFilter = "*"
+        }
+      }
+    }
+  },
+  @{
     Description = "with required parameters only"
     Parameters = @{
       EnvironmentName = "dev"
@@ -205,6 +230,72 @@ $validTestCases = @(
 
 # Invalid test cases
 $invalidTestCases = @(
+  @{
+    Description = "BackendConfig is a string containing a brace"
+    Parameters = @{
+      EnvironmentName = "dev"
+      TerraformDeploymentConfig = @{
+        AzDOEnvironmentName = "dev-environment"
+        BackendConfig = "x{y}"
+      }
+    }
+    ErrorMessage = "'dev' environment error: BackendConfig is not correct. Must be an object of key/value pairs."
+  },
+  @{
+    Description = "EnvironmentVariableMappings is a string containing a brace"
+    Parameters = @{
+      EnvironmentName = "dev"
+      TerraformDeploymentConfig = @{
+        AzDOEnvironmentName = "dev-environment"
+        EnvironmentVariableMappings = "x{y}"
+      }
+    }
+    ErrorMessage = "'dev' environment error: EnvironmentVariableMappings is not correct. Must be an object of key/value pairs."
+  },
+  @{
+    Description = "VariableFiles is a string containing a bracket"
+    Parameters = @{
+      EnvironmentName = "dev"
+      TerraformDeploymentConfig = @{
+        AzDOEnvironmentName = "dev-environment"
+        VariableFiles = "vars[0].tfvars"
+      }
+    }
+    ErrorMessage = "'dev' environment error: VariableFiles is not correct. Must be a list of string values."
+  },
+  @{
+    Description = "VariableFiles is an object containing a bracket"
+    Parameters = @{
+      EnvironmentName = "dev"
+      TerraformDeploymentConfig = @{
+        AzDOEnvironmentName = "dev-environment"
+        VariableFiles = @{ file = "vars[0].tfvars" }
+      }
+    }
+    ErrorMessage = "'dev' environment error: VariableFiles is not correct. Must be a list of string values."
+  },
+  @{
+    Description = "OutputVariables is a string containing a bracket"
+    Parameters = @{
+      EnvironmentName = "dev"
+      TerraformDeploymentConfig = @{
+        AzDOEnvironmentName = "dev-environment"
+        OutputVariables = "output[0]"
+      }
+    }
+    ErrorMessage = "'dev' environment error: OutputVariables is not correct. Must be a list of string values."
+  },
+  @{
+    Description = "OutputVariables is an object containing a bracket"
+    Parameters = @{
+      EnvironmentName = "dev"
+      TerraformDeploymentConfig = @{
+        AzDOEnvironmentName = "dev-environment"
+        OutputVariables = @{ output = "output[0]" }
+      }
+    }
+    ErrorMessage = "'dev' environment error: OutputVariables is not correct. Must be a list of string values."
+  },
   @{
     Description = "missing EnvironmentName parameter"
     Parameters = @{

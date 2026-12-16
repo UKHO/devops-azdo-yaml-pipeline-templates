@@ -11,6 +11,25 @@ if (-not (Get-Command -Name 'Run-Tests' -ErrorAction SilentlyContinue))
 
 $validTestCases = @(
   @{
+    Description = "with brackets and braces in variable file names"
+    Parameters = @{
+      EnvironmentName = "dev"
+      TerraformDestroyConfig = @{
+        AzDOEnvironmentName = "dev-environment"
+        VariableFiles = @("vars[0].tfvars", "vars{dev}.tfvars")
+      }
+    }
+  },
+  @{
+    Description = "with AzureServiceConnection substring in an unrelated value"
+    Parameters = @{
+      EnvironmentName = "dev"
+      TerraformDestroyConfig = @{
+        AzDOEnvironmentName = "dev-AzureServiceConnection"
+      }
+    }
+  },
+  @{
     Description = "required parameters only"
     Parameters = @{
       EnvironmentName = "dev"
@@ -69,6 +88,50 @@ $validTestCases = @(
 )
 
 $invalidTestCases = @(
+  @{
+    Description = "BackendConfig is a string containing a brace"
+    Parameters = @{
+      EnvironmentName = "dev"
+      TerraformDestroyConfig = @{
+        AzDOEnvironmentName = "dev-environment"
+        BackendConfig = "x{y}"
+      }
+    }
+    ErrorMessage = "'dev' environment error: BackendConfig is not correct. Must be an object of key/value pairs."
+  },
+  @{
+    Description = "EnvironmentVariableMappings is a string containing a brace"
+    Parameters = @{
+      EnvironmentName = "dev"
+      TerraformDestroyConfig = @{
+        AzDOEnvironmentName = "dev-environment"
+        EnvironmentVariableMappings = "x{y}"
+      }
+    }
+    ErrorMessage = "'dev' environment error: EnvironmentVariableMappings is not correct. Must be an object of key/value pairs."
+  },
+  @{
+    Description = "VariableFiles is a string containing a bracket"
+    Parameters = @{
+      EnvironmentName = "dev"
+      TerraformDestroyConfig = @{
+        AzDOEnvironmentName = "dev-environment"
+        VariableFiles = "vars[0].tfvars"
+      }
+    }
+    ErrorMessage = "'dev' environment error: VariableFiles is not correct. Must be a list of string values."
+  },
+  @{
+    Description = "VariableFiles is an object containing a bracket"
+    Parameters = @{
+      EnvironmentName = "dev"
+      TerraformDestroyConfig = @{
+        AzDOEnvironmentName = "dev-environment"
+        VariableFiles = @{ file = "vars[0].tfvars" }
+      }
+    }
+    ErrorMessage = "'dev' environment error: VariableFiles is not correct. Must be a list of string values."
+  },
   @{
     Description = "missing EnvironmentName parameter"
     Parameters = @{
