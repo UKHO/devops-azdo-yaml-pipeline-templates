@@ -3,6 +3,7 @@ $repoRoot = git rev-parse --show-toplevel
 
 # Branch coverage (tasks/copy_files.yml):
 #   if SourceFolder != ''  -> "with SourceFolder" (entered), "with required parameters only" (not entered)
+#   if DisplayName == ''   -> "with required parameters only" (entered), "with custom display name" (else)
 
 $validTestCases = @(
   @{
@@ -20,6 +21,19 @@ $validTestCases = @(
       "OverWrite: false"
       "flattenFolders: false"
       "preserveTimestamp: false"
+    )
+  },
+  @{
+    Description = "with custom display name"
+    Parameters = @{
+      FilesPattern = "**/*.json"
+      TargetFolder = "drop"
+      DisplayName = "Copy configuration files"
+    }
+    ExpectedYaml = @(
+      "displayName: Copy configuration files"
+      "Contents: '**/*.json'"
+      "TargetFolder: drop"
     )
   },
   @{
