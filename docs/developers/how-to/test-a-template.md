@@ -26,7 +26,19 @@ To run every `*.CompileTests.ps1` file, as the `compile_tests` pipeline does, ru
 
 - For Terraform templates, use mock providers where available.
 - Document any testing limitations or manual verification steps in the Pull Request description.
-- Beyond the compile/test framework above and the [pre-commit hooks](#pre-commit-hooks), validation is done by running pipelines in Azure DevOps.
+- Beyond the compile/test framework above, the [script unit tests](#script-unit-tests-pester) and the [pre-commit hooks](#pre-commit-hooks), validation is done by running pipelines in Azure DevOps.
+
+## Script Unit Tests (Pester)
+
+PowerShell scripts under `scripts/` are unit tested with [Pester](https://pester.dev/) 5 or later. These tests run locally, without Azure DevOps or `az login`. Install Pester with `Install-Module Pester -MinimumVersion 5.0.0 -Scope CurrentUser` if `Get-Module -ListAvailable Pester` shows only version 3 or 4.
+
+```powershell
+# From the repository root, in PowerShell
+./Run-AllPesterTests.ps1                                                 # run every *.Tests.ps1 under tests/
+./Run-AllPesterTests.ps1 -Path tests/scripts/terraform_changes_check.Tests.ps1   # run one file
+```
+
+Put tests in `tests/scripts/<script-name>.Tests.ps1`. Run the script as a pipeline would, with a fixture file written to `$TestDrive`, and assert on the `##vso[...]` logging commands it writes. See `tests/scripts/terraform_changes_check.Tests.ps1` for an example. Add or update tests whenever you change a script's behaviour.
 
 ## Pre-commit Hooks
 
