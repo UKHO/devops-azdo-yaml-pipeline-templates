@@ -34,7 +34,7 @@ jobs:
 
       # JobsVariableMappings:                        # (list) Job variables available to injection steps, Terraform and checks. Defaults to an empty list.
       #   - group: MyVariableGroup                   # Variable group authorised for the pipeline.
-      #   - template: config/variables.yml           # Variable template in the consuming (self) repository.
+      #   - template: /config/variables.yml          # Variable template in the consuming (self) repository; '/' = repository root.
       #   - name: EnvironmentName
       #     value: development
 
@@ -161,7 +161,7 @@ jobs:
 
 ### With Job Variables
 
-Each mapping specifies one of `group`, `template`, or `name`. Template paths are relative to the root of the consuming repository; variable template parameters are not passed through. Job variables take precedence over pipeline and stage variables. Avoid using the job's internal variable names for mappings.
+Each mapping specifies one of `group`, `template`, or `name`. Start template paths with `/` so they resolve from the root of the consuming repository. Variable template parameters are not passed through. Job variables take precedence over pipeline and stage variables. Avoid using the job's internal variable names for mappings. See [JobsVariableMappings](../../definition_docs/shared/jobs_variable_mappings.md) for the full definition and validation rules.
 
 ```yaml
 jobs:

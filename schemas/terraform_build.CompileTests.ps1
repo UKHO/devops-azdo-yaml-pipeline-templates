@@ -102,7 +102,7 @@ $invalidTestCases = @(
       Checks = "[]"
       JobsVariableMappings = "{ name: Example, value: ExampleValue }"
     }
-    ErrorMessage = "Invalid JobsVariableMappings: must be a list of variable mappings. See: docs/user-docs/jobs/terraform_build.md"
+    ErrorMessage = "Invalid JobsVariableMappings: must be a list of variable mappings. See: docs/definition_docs/shared/jobs_variable_mappings.md"
   },
   @{
     Description = "with a scalar variable mapping"
@@ -110,7 +110,7 @@ $invalidTestCases = @(
       Checks = "[]"
       JobsVariableMappings = "- Example"
     }
-    ErrorMessage = "Invalid JobsVariableMappings: each entry must be an object. See: docs/user-docs/jobs/terraform_build.md"
+    ErrorMessage = "Invalid JobsVariableMappings: each entry must be an object. See: docs/definition_docs/shared/jobs_variable_mappings.md"
   },
   @{
     Description = "with an unrecognized variable mapping"
@@ -118,7 +118,7 @@ $invalidTestCases = @(
       Checks = "[]"
       JobsVariableMappings = "- value: ExampleValue"
     }
-    ErrorMessage = "Invalid JobsVariableMappings: each entry must specify 'template', 'name', or 'group'. See: docs/user-docs/jobs/terraform_build.md"
+    ErrorMessage = "Invalid JobsVariableMappings: each entry must specify 'template', 'name', or 'group'. See: docs/definition_docs/shared/jobs_variable_mappings.md"
   },
   @{
     Description = "with multiple mapping kinds in one entry"
@@ -126,7 +126,7 @@ $invalidTestCases = @(
       Checks = "[]"
       JobsVariableMappings = "- { name: Example, group: ExampleVG1 }"
     }
-    ErrorMessage = "Invalid JobsVariableMappings: each entry must specify only one of 'template', 'name', or 'group'. See: docs/user-docs/jobs/terraform_build.md"
+    ErrorMessage = "Invalid JobsVariableMappings: each entry must specify only one of 'template', 'name', or 'group'. See: docs/definition_docs/shared/jobs_variable_mappings.md"
   },
   @{
     Description = "with a template and name in one mapping"
@@ -134,7 +134,7 @@ $invalidTestCases = @(
       Checks = "[]"
       JobsVariableMappings = "- { template: variables.yml, name: Example }"
     }
-    ErrorMessage = "Invalid JobsVariableMappings: each entry must specify only one of 'template', 'name', or 'group'. See: docs/user-docs/jobs/terraform_build.md"
+    ErrorMessage = "Invalid JobsVariableMappings: each entry must specify only one of 'template', 'name', or 'group'. See: docs/definition_docs/shared/jobs_variable_mappings.md"
   },
   @{
     Description = "with a template and group in one mapping"
@@ -142,7 +142,7 @@ $invalidTestCases = @(
       Checks = "[]"
       JobsVariableMappings = "- { template: variables.yml, group: ExampleVG1 }"
     }
-    ErrorMessage = "Invalid JobsVariableMappings: each entry must specify only one of 'template', 'name', or 'group'. See: docs/user-docs/jobs/terraform_build.md"
+    ErrorMessage = "Invalid JobsVariableMappings: each entry must specify only one of 'template', 'name', or 'group'. See: docs/definition_docs/shared/jobs_variable_mappings.md"
   },
   @{
     Description = "with an empty variable template path"
@@ -150,7 +150,7 @@ $invalidTestCases = @(
       Checks = "[]"
       JobsVariableMappings = "- { template: '' }"
     }
-    ErrorMessage = "Invalid JobsVariableMappings: 'template' must be a non-empty string. See: docs/user-docs/jobs/terraform_build.md"
+    ErrorMessage = "Invalid JobsVariableMappings: 'template' must be a non-empty string. See: docs/definition_docs/shared/jobs_variable_mappings.md"
   },
   @{
     Description = "with a non-string variable name"
@@ -158,7 +158,7 @@ $invalidTestCases = @(
       Checks = "[]"
       JobsVariableMappings = "- { name: [Example] }"
     }
-    ErrorMessage = "Invalid JobsVariableMappings: 'name' must be a non-empty string. See: docs/user-docs/jobs/terraform_build.md"
+    ErrorMessage = "Invalid JobsVariableMappings: 'name' must be a non-empty string. See: docs/definition_docs/shared/jobs_variable_mappings.md"
   },
   @{
     Description = "with an empty variable group name"
@@ -166,7 +166,7 @@ $invalidTestCases = @(
       Checks = "[]"
       JobsVariableMappings = "- { group: '' }"
     }
-    ErrorMessage = "Invalid JobsVariableMappings: 'group' must be a non-empty string. See: docs/user-docs/jobs/terraform_build.md"
+    ErrorMessage = "Invalid JobsVariableMappings: 'group' must be a non-empty string. See: docs/definition_docs/shared/jobs_variable_mappings.md"
   },
   @{
     Description = "with a string instead of a list"

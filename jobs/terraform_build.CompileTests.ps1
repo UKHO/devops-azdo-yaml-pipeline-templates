@@ -334,21 +334,21 @@ $invalidTestCases = @(
     Parameters = @{
       JobsVariableMappings = "- { template: missing.yml, name: Example }"
     }
-    ErrorMessage = "Invalid JobsVariableMappings: each entry must specify only one of 'template', 'name', or 'group'. See: docs/user-docs/jobs/terraform_build.md"
+    ErrorMessage = "Invalid JobsVariableMappings: each entry must specify only one of 'template', 'name', or 'group'. See: docs/definition_docs/shared/jobs_variable_mappings.md"
   },
   @{
     Description = "with invalid job variable mapping"
     Parameters = @{
       JobsVariableMappings = "- { value: missing-name }"
     }
-    ErrorMessage = "Invalid JobsVariableMappings: each entry must specify 'template', 'name', or 'group'. See: docs/user-docs/jobs/terraform_build.md"
+    ErrorMessage = "Invalid JobsVariableMappings: each entry must specify 'template', 'name', or 'group'. See: docs/definition_docs/shared/jobs_variable_mappings.md"
   },
   @{
     Description = "with job variable mappings that are not a list"
     Parameters = @{
       JobsVariableMappings = "{ name: Example, value: ExampleValue }"
     }
-    ErrorMessage = "Invalid JobsVariableMappings: must be a list of variable mappings. See: docs/user-docs/jobs/terraform_build.md"
+    ErrorMessage = "Invalid JobsVariableMappings: must be a list of variable mappings. See: docs/definition_docs/shared/jobs_variable_mappings.md"
   },
   @{
     Description = "with invalid terraform version format"
