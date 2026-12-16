@@ -235,6 +235,126 @@ $validTestCases = @(
     )
   },
   @{
+    # The job template adds '@self' to template mappings, so don't add a repository here.
+    # The leading '/' resolves from the repository root.
+    # Inline mappings use [ordered] so 'name' is serialised before 'value'; Azure DevOps
+    # reads a variable entry by its first key and rejects a 'value'-first mapping.
+    Description = "Apply with mixed variable groups, template and inline variables (in order)"
+    Parameters = @{
+      TerraformDeployMode = "Apply"
+      EnvironmentName = "dev"
+      TerraformDeploymentConfig = @{
+        AzDOEnvironmentName = "compile-tests-only"
+        JobsVariableMappings = @(
+          @{ group = "CommonVariables" }
+          @{ template = "/tests/pipelines/terraform_pipeline/variables.yml" }
+          [ordered]@{ name = "DeployExample"; value = "DeployValue" }
+          @{ group = "EnvironmentVariables" }
+        )
+      }
+    }
+    ExpectedYAML = @(
+      "group: CommonVariables*name: TemplateTest*value: ThisIsATemplateVariable*name: DeployExample*value: DeployValue*group: EnvironmentVariables"
+      "TerraformDeployApply_TerraformArtifact"
+    )
+  },
+  @{
+    Description = "Plan with mixed variable groups, template and inline variables"
+    Parameters = @{
+      EnvironmentName = "dev"
+      TerraformDeploymentConfig = @{
+        AzDOEnvironmentName = "compile-tests-only"
+        JobsVariableMappings = @(
+          @{ template = "/tests/pipelines/terraform_pipeline/variables.yml" }
+          @{ group = "CommonVariables" }
+          [ordered]@{ name = "DeployExample"; value = "DeployValue" }
+        )
+      }
+    }
+    ExpectedYAML = @(
+      "name: TemplateTest*value: ThisIsATemplateVariable*group: CommonVariables*name: DeployExample*value: DeployValue"
+      "TerraformDeployPlan_TerraformArtifact"
+    )
+  },
+  @{
+    Description = "Apply with variable template only"
+    Parameters = @{
+      TerraformDeployMode = "Apply"
+      EnvironmentName = "dev"
+      TerraformDeploymentConfig = @{
+        AzDOEnvironmentName = "compile-tests-only"
+        JobsVariableMappings = @(
+          @{ template = "/tests/pipelines/terraform_pipeline/variables.yml" }
+        )
+      }
+    }
+    ExpectedYAML = @(
+      "name: TemplateTest*value: ThisIsATemplateVariable"
+    )
+  },
+  @{
+    Description = "Apply with inline variables only"
+    Parameters = @{
+      TerraformDeployMode = "Apply"
+      EnvironmentName = "dev"
+      TerraformDeploymentConfig = @{
+        AzDOEnvironmentName = "compile-tests-only"
+        JobsVariableMappings = @(
+          [ordered]@{ name = "FirstInline"; value = "One" }
+          [ordered]@{ name = "SecondInline"; value = "Two" }
+        )
+      }
+    }
+    ExpectedYAML = @(
+      "name: FirstInline*value: One*name: SecondInline*value: Two"
+    )
+  },
+  @{
+    Description = "Apply with empty JobsVariableMappings keeps the default variables"
+    Parameters = @{
+      TerraformDeployMode = "Apply"
+      EnvironmentName = "dev"
+      TerraformDeploymentConfig = @{
+        AzDOEnvironmentName = "compile-tests-only"
+        JobsVariableMappings = @()
+      }
+    }
+    ExpectedYAML = @(
+      "name: TerraformWorkingDirectory"
+      "TerraformDeployApply_TerraformArtifact"
+    )
+  },
+  @{
+    Description = "Apply with mixed mappings, ConfigSources and environment variables together"
+    Parameters = @{
+      TerraformDeployMode = "Apply"
+      EnvironmentName = "dev"
+      TerraformDeploymentConfig = @{
+        AzDOEnvironmentName = "compile-tests-only"
+        JobsVariableMappings = @(
+          @{ group = "CommonVariables" }
+          @{ template = "/tests/pipelines/terraform_pipeline/variables.yml" }
+          [ordered]@{ name = "DeployExample"; value = "DeployValue" }
+        )
+        ConfigSources = @(
+          @{
+            Type = "KeyVault"
+            Name = "dev-vault-1"
+            ServiceConnection = "Azure-Dev-SC"
+          }
+        )
+        EnvironmentVariableMappings = @{
+          TF_VAR_example = "`$(DeployExample)"
+        }
+      }
+    }
+    ExpectedYAML = @(
+      "group: CommonVariables*name: TemplateTest*name: DeployExample"
+      "Download secrets: dev-vault-1"
+      "TF_VAR_example: `$(DeployExample)"
+    )
+  },
+  @{
     Description = "Apply with Azure Service Connection"
     Parameters = @{
       TerraformDeployMode = "Apply"
