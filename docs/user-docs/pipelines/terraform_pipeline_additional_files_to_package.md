@@ -12,9 +12,11 @@ Each item in `AdditionalFilesToPackage` is processed as a separate copy operatio
 
 ### Path Resolution
 
-- `SourceDirectory` is appended to `$(Pipeline.Workspace)/$(Build.Repository.Name)/`
+- `SourceDirectory` is appended to `$(Pipeline.Workspace)/$(Build.Repository.Name)/`; if omitted, the repository root is used
 - `FilesPattern` is matched relative to the resolved source directory
-- Matched files are copied to `{TerraformWorkingDirectory}/{TargetSubdirectoryName}`
+- Matched files are copied to `{TerraformWorkingDirectory}/{TargetSubdirectoryName}`; if `TargetSubdirectoryName` is omitted, files are copied to the Terraform artifact root
+
+`FilesPattern` is required for each item. `SourceDirectory` and `TargetSubdirectoryName` are optional.
 
 ### Example Artifact Structure
 
