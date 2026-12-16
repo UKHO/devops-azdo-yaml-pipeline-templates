@@ -182,21 +182,34 @@ $validTestCases = @(
   TargetSubdirectoryName: keyvault
 "@
     }
-    ExpectedYaml = @('CopyFiles@2', 'resources/keyvault', 'keyvault')
+    ExpectedYaml = @(
+      'CopyFiles@2',
+      "displayName: 'Copy files to: TerraformArtifact/keyvault'",
+      'SourceFolder: $(RepositoryDirectory)/resources/keyvault',
+      'TargetFolder: $(TerraformWorkingDirectory)/keyvault'
+    )
   },
   @{
     Description = "with multiple AdditionalFilesToPackage"
     Parameters = @{
+      ArtifactName = 'CustomTerraformArtifact'
       AdditionalFilesToPackage = @"
 - FilesPattern: '**'
   SourceDirectory: resources/keyvault
-  TargetSubdirectoryName: newresourcedirectoryone
+  TargetSubdirectoryName: nested/newresourcedirectoryone
 - FilesPattern: '**'
   SourceDirectory: resources/storageaccount
   TargetSubdirectoryName: newresourcedirectorytwo
 "@
     }
-    ExpectedYaml = @('CopyFiles@2', 'resources/keyvault', 'resources/storageaccount', 'newresourcedirectoryone', 'newresourcedirectorytwo')
+    ExpectedYaml = @(
+      "displayName: 'Copy files to: CustomTerraformArtifact/nested/newresourcedirectoryone'",
+      "displayName: 'Copy files to: CustomTerraformArtifact/newresourcedirectorytwo'",
+      'SourceFolder: $(RepositoryDirectory)/resources/keyvault',
+      'TargetFolder: $(TerraformWorkingDirectory)/nested/newresourcedirectoryone',
+      'SourceFolder: $(RepositoryDirectory)/resources/storageaccount',
+      'TargetFolder: $(TerraformWorkingDirectory)/newresourcedirectorytwo'
+    )
   },
   @{
     Description = "with both TerraformBuildInjectionSteps and AdditionalFilesToPackage"
