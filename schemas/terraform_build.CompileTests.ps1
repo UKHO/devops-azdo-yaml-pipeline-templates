@@ -336,5 +336,10 @@ $invalidTestCases = @(
 
 Run-Tests `
   -YamlPath "schemas/terraform_build.yml" `
+  -TransformYamlFunction { param($yaml) return $yaml + @"
+  - job:
+    steps:
+    - script: echo `"Hello World`"
+"@ } `
   -ValidTestCases $validTestCases `
   -InvalidTestCases $invalidTestCases

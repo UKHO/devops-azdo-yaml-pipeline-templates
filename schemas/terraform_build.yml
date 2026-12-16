@@ -11,6 +11,8 @@
 # 2 pieces means the value appears more than once. Both sides are lower-cased, because Azure DevOps
 # compares check names and step names without regard to case. The space after the colon is passed in as
 # format() argument {0}, because YAML does not allow a colon followed by a space inside an unquoted key.
+#
+# Used at the jobs level, before the build job, so it renders nothing when the parameters are valid.
 
 parameters:
   - name: Checks
@@ -23,7 +25,7 @@ parameters:
     default: []
     displayName: 'List of job variable mappings'
 
-steps:
+jobs:
   - ${{ if not(startsWith(convertToJson(parameters.JobsVariableMappings), '[')) }}:
       - "Invalid JobsVariableMappings: must be a list of variable mappings. See: docs/user-docs/jobs/terraform_build.md": "Error"
   - ${{ else }}:
