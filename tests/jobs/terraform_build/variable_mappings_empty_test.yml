@@ -1,0 +1,34 @@
+resources:
+  repositories:
+    - repository: AzDOPipelineTemplates
+      type: github
+      endpoint: UKHO
+      name: UKHO/devops-azdo-yaml-pipeline-templates
+      ref: ${{ variables['Build.SourceBranch'] }}
+
+pool:
+  name: 'Mare Nectaris'
+
+trigger: none
+
+pr:
+  branches:
+    include:
+      - main
+  drafts: false
+
+# An explicit empty JobsVariableMappings list behaves like omitting it.
+# Expected result: the build job succeeds.
+jobs:
+  - template: jobs/terraform_build.yml@AzDOPipelineTemplates
+    parameters:
+      RelativePathToTerraformFiles: tests/shared_resources/basic_terraform
+      JobsVariableMappings: []
+
+  - job: ValidateResults
+    dependsOn:
+      - TerraformBuild_TerraformArtifact
+    steps:
+      - template: tasks/download_pipeline_artifact.yml@AzDOPipelineTemplates
+        parameters:
+          ArtifactName: TerraformArtifact

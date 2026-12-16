@@ -1,0 +1,38 @@
+resources:
+  repositories:
+    - repository: AzDOPipelineTemplates
+      type: github
+      endpoint: UKHO
+      name: UKHO/devops-azdo-yaml-pipeline-templates
+      ref: ${{ variables['Build.SourceBranch'] }}
+
+pool:
+  name: 'Mare Nectaris'
+
+trigger: none
+
+pr:
+  branches:
+    include:
+      - main
+  drafts: false
+
+jobs:
+  - template: jobs/terraform_build.yml@AzDOPipelineTemplates
+    parameters:
+      RelativePathToTerraformFiles: tests/shared_resources/basic_terraform
+      JobsVariableMappings:
+        - template: /tests/pipelines/terraform_pipeline/variables.yml
+        - name: BuildExample
+          value: BuildValue
+      TerraformBuildInjectionSteps:
+        - pwsh: |
+            if ($env:BUILD_EXAMPLE -ne 'BuildValue' -or $env:TEMPLATE_EXAMPLE -ne 'ThisIsATemplateVariable') {
+              throw 'Build job variable mappings were not available to the injection step.'
+            }
+          displayName: 'Verify build job variables'
+          env:
+            BUILD_EXAMPLE: $(BuildExample)
+            TEMPLATE_EXAMPLE: $(TemplateTest)
+      Checks:
+        - Check: TerraformFormat

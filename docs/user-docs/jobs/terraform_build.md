@@ -32,6 +32,12 @@ jobs:
       #     SecretsFilter: '*'
       #     RunAsPreJob: false
 
+      # JobsVariableMappings:                        # (list) Job variables available to injection steps, Terraform and checks. Defaults to an empty list.
+      #   - group: MyVariableGroup                   # Variable group authorised for the pipeline.
+      #   - template: /config/variables.yml          # Variable template in the consuming (self) repository; '/' = repository root.
+      #   - name: EnvironmentName
+      #     value: development
+
       # Checks:                                      # (list) Quality checks run after terraform validate, before packaging. Defaults to an empty list. Each check has its own settings - see Supported Checks below. Example:
       #   - Check: TerraformFormat
       #   - Check: UkhoSnykIacScan
@@ -152,6 +158,36 @@ jobs:
 ```
 
 **Live example**: [`tests/jobs/terraform_build/config_sources_test.yml`](../../../tests/jobs/terraform_build/config_sources_test.yml)
+
+### With Job Variables
+
+Each mapping specifies one of `group`, `template`, or `name`. Start template paths with `/` so they resolve from the root of the consuming repository. Variable template parameters are not passed through. Job variables take precedence over pipeline and stage variables. Avoid using the job's internal variable names for mappings. See [JobsVariableMappings](../../definition_docs/shared/jobs_variable_mappings.md) for the full definition and validation rules.
+
+```yaml
+jobs:
+  - template: jobs/terraform_build.yml
+    parameters:
+      RelativePathToTerraformFiles: terraform
+      JobsVariableMappings:
+        - group: MyVariableGroup
+        - template: config/variables.yml
+        - name: EnvironmentName
+          value: development
+      TerraformBuildInjectionSteps:
+        - pwsh: Write-Host "Building for $env:ENVIRONMENTNAME"
+          displayName: Show environment
+```
+
+**Live example**: [`tests/jobs/terraform_build/variable_mappings_test.yml`](../../../tests/jobs/terraform_build/variable_mappings_test.yml)
+
+Further live examples:
+
+- [Variable groups only](../../../tests/jobs/terraform_build/variable_mappings_groups_test.yml)
+- [Multiple inline variables](../../../tests/jobs/terraform_build/variable_mappings_inline_test.yml)
+- [Explicit empty list](../../../tests/jobs/terraform_build/variable_mappings_empty_test.yml)
+- [With additional files and checks](../../../tests/jobs/terraform_build/variable_mappings_with_additional_files_test.yml)
+- [Two builds with separate mappings](../../../tests/jobs/terraform_build/variable_mappings_double_build_test.yml)
+- [Build and gated deployment both using mappings](../../../tests/jobs/terraform_gated_deployment/plan_only_with_build_variable_mappings_test.yml)
 
 ### With Checks
 

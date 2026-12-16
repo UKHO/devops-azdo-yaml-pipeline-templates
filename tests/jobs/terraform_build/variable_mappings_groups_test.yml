@@ -1,0 +1,36 @@
+resources:
+  repositories:
+    - repository: AzDOPipelineTemplates
+      type: github
+      endpoint: UKHO
+      name: UKHO/devops-azdo-yaml-pipeline-templates
+      ref: ${{ variables['Build.SourceBranch'] }}
+
+pool:
+  name: 'Mare Nectaris'
+
+trigger: none
+
+pr:
+  branches:
+    include:
+      - main
+  drafts: false
+
+# Variable groups supplied through JobsVariableMappings are linked to the build job.
+# Expected result: the build job succeeds and the artifact is published.
+jobs:
+  - template: jobs/terraform_build.yml@AzDOPipelineTemplates
+    parameters:
+      RelativePathToTerraformFiles: tests/shared_resources/basic_terraform
+      JobsVariableMappings:
+        - group: ExampleVG1
+        - group: ExampleVG2
+
+  - job: ValidateResults
+    dependsOn:
+      - TerraformBuild_TerraformArtifact
+    steps:
+      - template: tasks/download_pipeline_artifact.yml@AzDOPipelineTemplates
+        parameters:
+          ArtifactName: TerraformArtifact

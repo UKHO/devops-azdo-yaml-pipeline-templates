@@ -1,9 +1,9 @@
 # Schema Template: Terraform Build
-# Validates the `Checks` entries for jobs/terraform_build.yml.
-# Interim schema: a later TerraformBuildConfig refactor will bring this job in line with the other config schemas.
-# See: docs/user-docs/checks/README.md
+# Validates `Checks` and `JobsVariableMappings` for jobs/terraform_build.yml.
+# See: docs/user-docs/jobs/terraform_build.md
+# JobsVariableMappings definition: docs/definition_docs/shared/jobs_variable_mappings.md
 #
-# Validates the list and each entry's 'Check' and 'Name' fields only. Each check's own settings are
+# For Checks, validates the list and each entry's 'Check' and 'Name' fields only. Each check's own settings are
 # validated by the check template itself (checks/<name>.yml) through its typed parameters.
 #
 # Counting entries: template expressions have no counter or loop index, so this schema counts how often a
@@ -12,6 +12,8 @@
 # 2 pieces means the value appears more than once. Both sides are lower-cased, because Azure DevOps
 # compares check names and step names without regard to case. The space after the colon is passed in as
 # format() argument {0}, because YAML does not allow a colon followed by a space inside an unquoted key.
+#
+# Used at the jobs level, before the build job, so it renders nothing when the parameters are valid.
 
 parameters:
   - name: Checks
@@ -19,7 +21,32 @@ parameters:
     # NO default - Consumer must provide this
     displayName: 'List of build check objects (required)'
 
-steps:
+  - name: JobsVariableMappings
+    type: object
+    default: []
+    displayName: 'List of job variable mappings'
+
+jobs:
+  - ${{ if not(startsWith(convertToJson(parameters.JobsVariableMappings), '[')) }}:
+      - "Invalid JobsVariableMappings: must be a list of variable mappings. See: docs/definition_docs/shared/jobs_variable_mappings.md": "Error"
+  - ${{ else }}:
+      - ${{ each mapping in parameters.JobsVariableMappings }}:
+          - ${{ if not(startsWith(convertToJson(mapping), '{')) }}:
+              - "Invalid JobsVariableMappings: each entry must be an object. See: docs/definition_docs/shared/jobs_variable_mappings.md": "Error"
+          - ${{ elseif or(and(contains(convertToJson(mapping), '"template":'), or(contains(convertToJson(mapping), '"name":'), contains(convertToJson(mapping), '"group":'))), and(contains(convertToJson(mapping), '"name":'), contains(convertToJson(mapping), '"group":'))) }}:
+              - "Invalid JobsVariableMappings: each entry must specify only one of 'template', 'name', or 'group'. See: docs/definition_docs/shared/jobs_variable_mappings.md": "Error"
+          - ${{ elseif contains(convertToJson(mapping), '"template":') }}:
+              - ${{ if or(not(startsWith(convertToJson(mapping.template), '"')), eq(mapping.template, '')) }}:
+                  - "Invalid JobsVariableMappings: 'template' must be a non-empty string. See: docs/definition_docs/shared/jobs_variable_mappings.md": "Error"
+          - ${{ elseif contains(convertToJson(mapping), '"name":') }}:
+              - ${{ if or(not(startsWith(convertToJson(mapping.name), '"')), eq(mapping.name, '')) }}:
+                  - "Invalid JobsVariableMappings: 'name' must be a non-empty string. See: docs/definition_docs/shared/jobs_variable_mappings.md": "Error"
+          - ${{ elseif contains(convertToJson(mapping), '"group":') }}:
+              - ${{ if or(not(startsWith(convertToJson(mapping.group), '"')), eq(mapping.group, '')) }}:
+                  - "Invalid JobsVariableMappings: 'group' must be a non-empty string. See: docs/definition_docs/shared/jobs_variable_mappings.md": "Error"
+          - ${{ else }}:
+              - "Invalid JobsVariableMappings: each entry must specify 'template', 'name', or 'group'. See: docs/definition_docs/shared/jobs_variable_mappings.md": "Error"
+
   # The list itself
   - ${{ if not(startsWith(convertToJson(parameters.Checks), '[')) }}:
       - "Invalid Checks: must be a list of check objects, for example '- Check: TerraformFormat'. See: docs/user-docs/checks/README.md": "Error"

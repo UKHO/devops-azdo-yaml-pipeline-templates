@@ -44,6 +44,11 @@ parameters:
     default: []
     displayName: 'Ordered configuration sources to load before terraform init'
 
+  - name: JobsVariableMappings
+    type: object
+    default: []
+    displayName: 'Variable groups, templates, and inline variables for the build job'
+
   - name: Checks
     type: object
     default: []
@@ -58,6 +63,11 @@ parameters:
     displayName: 'The checkout alias for the template repository, used by checks that run scripts (testing purposes)'
 
 jobs:
+  - template: /schemas/terraform_build.yml
+    parameters:
+      Checks: ${{ parameters.Checks }}
+      JobsVariableMappings: ${{ parameters.JobsVariableMappings }}
+
   - job: TerraformBuild_${{ parameters.ArtifactName }}
     displayName: "Build '${{ parameters.ArtifactName }}' Terraform Artifact"
 
@@ -88,13 +98,15 @@ jobs:
         ${{ else }}:
           value: $(Pipeline.Workspace)/$(CheckoutPath)/scripts
         readonly: true
+      # Entries are validated by /schemas/terraform_build.yml (rendered before this job)
+      - ${{ if parameters.JobsVariableMappings }}:
+          - ${{ each mapping in parameters.JobsVariableMappings }}:
+              - ${{ if mapping.template }}:
+                  - template: ${{ mapping.template }}@self
+              - ${{ if or(mapping.name, mapping.group) }}:
+                  - ${{ mapping }}
 
     steps:
-      - ${{ if ne(length(parameters.Checks), 0) }}:
-          - template: /schemas/terraform_build.yml
-            parameters:
-              Checks: ${{ parameters.Checks }}
-
       - checkout: self
         displayName: 'Checkout self repository'
         clean: true

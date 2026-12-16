@@ -31,6 +31,28 @@ if (-not (Get-Command -Name 'Run-Tests' -ErrorAction SilentlyContinue))
 
 $validTestCases = @(
   @{
+    Description = "with inline and template job variables available to injection steps"
+    Parameters = @{
+      # The job template adds '@self' to template mappings, so don't add a repository here.
+      # The leading '/' resolves from the repository root; a relative path resolves from
+      # the root pipeline file's folder (cicd/pipelines/ in CI) and is not found.
+      JobsVariableMappings = @"
+- template: /tests/pipelines/terraform_pipeline/variables.yml
+- name: BuildExample
+  value: BuildValue
+"@
+      TerraformBuildInjectionSteps = @"
+- script: echo "`$(BuildExample) `$(TemplateTest)"
+"@
+    }
+    ExpectedYaml = @(
+      'name: TemplateTest*value: ThisIsATemplateVariable',
+      'name: BuildExample*value: BuildValue',
+      'echo "$(BuildExample) $(TemplateTest)"',
+      'terraform init -backend=false*terraform validate'
+    )
+  },
+  @{
     Description = "with default parameters (no injection steps, no additional files)"
     Parameters = @{
     }
@@ -306,6 +328,27 @@ $invalidTestCases = @(
 "@
     }
     ErrorMessage = "Invalid ConfigSources: KeyVault entry field 'RunAsPreJob' must be a boolean when provided."
+  },
+  @{
+    Description = "with a template and name in one job variable mapping"
+    Parameters = @{
+      JobsVariableMappings = "- { template: missing.yml, name: Example }"
+    }
+    ErrorMessage = "Invalid JobsVariableMappings: each entry must specify only one of 'template', 'name', or 'group'. See: docs/definition_docs/shared/jobs_variable_mappings.md"
+  },
+  @{
+    Description = "with invalid job variable mapping"
+    Parameters = @{
+      JobsVariableMappings = "- { value: missing-name }"
+    }
+    ErrorMessage = "Invalid JobsVariableMappings: each entry must specify 'template', 'name', or 'group'. See: docs/definition_docs/shared/jobs_variable_mappings.md"
+  },
+  @{
+    Description = "with job variable mappings that are not a list"
+    Parameters = @{
+      JobsVariableMappings = "{ name: Example, value: ExampleValue }"
+    }
+    ErrorMessage = "Invalid JobsVariableMappings: must be a list of variable mappings. See: docs/definition_docs/shared/jobs_variable_mappings.md"
   },
   @{
     Description = "with invalid terraform version format"
