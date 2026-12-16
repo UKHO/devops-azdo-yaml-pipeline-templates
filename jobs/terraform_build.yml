@@ -63,6 +63,11 @@ parameters:
     displayName: 'The checkout alias for the template repository, used by checks that run scripts (testing purposes)'
 
 jobs:
+  - template: /schemas/terraform_build.yml
+    parameters:
+      Checks: ${{ parameters.Checks }}
+      JobsVariableMappings: ${{ parameters.JobsVariableMappings }}
+
   - job: TerraformBuild_${{ parameters.ArtifactName }}
     displayName: "Build '${{ parameters.ArtifactName }}' Terraform Artifact"
 
@@ -93,25 +98,15 @@ jobs:
         ${{ else }}:
           value: $(Pipeline.Workspace)/$(CheckoutPath)/scripts
         readonly: true
-      - ${{ if startsWith(convertToJson(parameters.JobsVariableMappings), '[') }}:
+      # Entries are validated by /schemas/terraform_build.yml (rendered before this job)
+      - ${{ if parameters.JobsVariableMappings }}:
           - ${{ each mapping in parameters.JobsVariableMappings }}:
-              - ${{ if startsWith(convertToJson(mapping), '{') }}:
-                  - ${{ if and(contains(convertToJson(mapping), '"template":'), not(contains(convertToJson(mapping), '"name":')), not(contains(convertToJson(mapping), '"group":'))) }}:
-                      - ${{ if and(startsWith(convertToJson(mapping.template), '"'), ne(mapping.template, '')) }}:
-                          - template: ${{ mapping.template }}@self
-                  - ${{ elseif and(contains(convertToJson(mapping), '"name":'), not(contains(convertToJson(mapping), '"group":')), not(contains(convertToJson(mapping), '"template":'))) }}:
-                      - ${{ if and(startsWith(convertToJson(mapping.name), '"'), ne(mapping.name, '')) }}:
-                          - ${{ mapping }}
-                  - ${{ elseif and(contains(convertToJson(mapping), '"group":'), not(contains(convertToJson(mapping), '"name":')), not(contains(convertToJson(mapping), '"template":'))) }}:
-                      - ${{ if and(startsWith(convertToJson(mapping.group), '"'), ne(mapping.group, '')) }}:
-                          - ${{ mapping }}
+              - ${{ if mapping.template }}:
+                  - template: ${{ mapping.template }}@self
+              - ${{ if or(mapping.name, mapping.group) }}:
+                  - ${{ mapping }}
 
     steps:
-      - template: /schemas/terraform_build.yml
-        parameters:
-          Checks: ${{ parameters.Checks }}
-          JobsVariableMappings: ${{ parameters.JobsVariableMappings }}
-
       - checkout: self
         displayName: 'Checkout self repository'
         clean: true
