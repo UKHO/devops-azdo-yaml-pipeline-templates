@@ -28,7 +28,6 @@ All notable changes to this repository are documented in this file.
 - Terraform build additional-file copy steps now display the artifact name and target subdirectory instead of the full workspace path.
 - Check names and their settings are now part of the versioned public API: removing or renaming a check or setting, changing a default, or making a check stricter is a breaking change.
 - Opt-in build checks may now depend on a licensed or internal Azure DevOps extension, listed under Prerequisites on the check's page. You only need that extension if you use the check.
-- For contributors: development tool versions are now pinned in `.toolversions.psd1` at the repository root (moved from `tools/pre-commit/HookToolVersions.psd1`), so tooling outside the pre-commit hooks can share the same pins. Pinned versions and template behaviour are unchanged.
 
 ### Fixed
 

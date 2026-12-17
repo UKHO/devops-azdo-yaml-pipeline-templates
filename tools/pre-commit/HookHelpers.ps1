@@ -26,7 +26,7 @@ function Get-PinnedToolVersion
   )
 
   $path = Join-Path $PSScriptRoot '..' '..' '.toolversions.psd1'
-  $pinned = (Import-PowerShellDataFile -Path $path)[$Name]
+  $pinned = (Import-PowerShellDataFile -LiteralPath $path)[$Name]
   if (-not $pinned)
   {
     throw "No version is pinned for '$Name' in .toolversions.psd1."
