@@ -21,7 +21,7 @@ param(
 $ErrorActionPreference = 'Stop'
 
 . (Join-Path $PSScriptRoot 'HookHelpers.ps1')
-Assert-HookToolVersion -Name 'YamlLint'
+Assert-ToolVersion -Name 'YamlLint'
 
 if ($Path.Count -eq 0)
 {

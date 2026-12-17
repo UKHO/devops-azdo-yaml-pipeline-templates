@@ -1,4 +1,4 @@
-# yamllint's built-in rules are pinned with its CLI in tools/pre-commit/HookToolVersions.psd1.
+# yamllint's built-in rules are pinned with its CLI in .toolversions.psd1.
 extends: default
 
 rules:

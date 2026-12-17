@@ -22,7 +22,7 @@ param(
 $ErrorActionPreference = 'Stop'
 
 . (Join-Path $PSScriptRoot 'HookHelpers.ps1')
-Assert-HookToolVersion -Name 'PSScriptAnalyzer'
+Assert-ToolVersion -Name 'PSScriptAnalyzer'
 
 $repoRoot = Split-Path -Path (Split-Path -Path $PSScriptRoot -Parent) -Parent
 $settingsPath = Join-Path $repoRoot 'PSScriptAnalyzerSettings.psd1'

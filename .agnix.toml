@@ -1,4 +1,4 @@
-# Rule catalog is bundled with the agnix version in tools/pre-commit/HookToolVersions.psd1.
+# Rule catalog is bundled with the agnix version in .toolversions.psd1.
 severity = "Warning"
 tools = ["github-copilot"]
 
