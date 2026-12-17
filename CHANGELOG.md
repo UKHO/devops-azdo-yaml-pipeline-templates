@@ -21,7 +21,6 @@ All notable changes to this repository are documented in this file.
 - Added Build Checks user documentation, with a page per check, including a Prerequisites section for checks that need an extension or service connection.
 - Added pre-commit hooks for contributors that format and lint the repository's Terraform (`terraform fmt` and TFLint with the `azurerm` ruleset) using pinned tool versions, plus a guide to setting up a local development environment.
 - Added a `markdownlint` pre-commit hook for contributors that lints the repository's Markdown against `.markdownlint.json` using a pinned `markdownlint-cli2` version, and brought existing documentation into line with it.
-- Added the `powershell-pester-testing` and `powershell-maintainer` AI agent skills for contributors, vendored under MIT from [dfinke/powershell-ai-skills](https://github.com/dfinke/powershell-ai-skills). Template behaviour is unchanged.
 
 ### Changed
 

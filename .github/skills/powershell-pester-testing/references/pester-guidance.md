@@ -1,6 +1,6 @@
 # Pester Guidance for This Repository
 
-Repository-specific rules for Pester tests of the `pwsh` scripts in `scripts/`. Policy, including the pinned Pester version and how to install it, is in [Test a Template](../../../../docs/developers/how-to/test-a-template.md). This file covers how to write and run the tests.
+Repository-specific rules for Pester tests of the `pwsh` scripts in `scripts/`. This file covers how to write and run the tests. The Pester version is pinned by the `Pester` entry in `.toolversions.psd1` (see [Tool Version Pinning](../../../../docs/developers/reference/scripts-and-tooling.md#tool-version-pinning)). Running and installing are covered in [Test a Template](../../../../docs/developers/how-to/test-a-template.md). If the pin or `Run-AllPesterTests.ps1` is missing, Pester support has not landed on this branch; stop and tell the user.
 
 The rules below apply to Pester 6. Main sources:
 
@@ -41,7 +41,7 @@ Agents often write Pester 3/4/5 syntax. Pester 6 removed most of it, and often w
 | `Invoke-Pester -Script`, `-OutputFile`, `-EnableExit`, `-CodeCoverage` | `New-PesterConfiguration`, or the repository runner |
 | Empty or `$null` `-ForEach` data | Fix the data. Pester 6 throws at discovery. |
 | `$`, arithmetic or live objects in `<...>` name templates | Plain strings only. Templates are evaluated as expressions. |
-| `Install-Module Pester -Force`, a bare `Import-Module Pester` | The pinned version, installed and imported by exact version (Windows ships Pester 3.4.0) |
+| `Install-Module Pester -Force`, a bare `Import-Module Pester` | The version pinned in `.toolversions.psd1`, installed and imported by exact version (Windows ships Pester 3.4.0) |
 | Pass or fail judged from `FailedCount`, the NUnit file or `$LASTEXITCODE` | `./Run-AllPesterTests.ps1`. See [Pass or Fail](#pass-or-fail). |
 
 ## Testing a Script File
@@ -128,6 +128,6 @@ function ConvertFrom-AzDoLoggingCommand
 
 ## Pass or Fail
 
-- Run `./Run-AllPesterTests.ps1`, or `./Run-AllPesterTests.ps1 -Path <file>`. Do not call `Invoke-Pester` with your own configuration.
+- Run `./Run-AllPesterTests.ps1`, or `./Run-AllPesterTests.ps1 -Path <file>`. Do not call `Invoke-Pester` with your own configuration. If the runner is missing, Pester support has not landed on this branch; stop and tell the user.
 - Judge the run by the runner's exit code, which is based on the run's overall `Result`. A discovery failure or a throwing `AfterAll` does not appear as a failed test, or in the NUnit file.
 - Do not end a CI step with `exit $LASTEXITCODE` after other native commands. A leaked exit code can turn an all-green run red.
