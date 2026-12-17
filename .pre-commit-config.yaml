@@ -4,7 +4,7 @@
 # See docs/developers/how-to/test-a-template.md#pre-commit-hooks
 #
 # Hooks use `language: system` so they run the same on Windows and Linux without Bash.
-# CLI versions are pinned in tools/pre-commit/HookToolVersions.psd1 and enforced by each hook script.
+# Tool versions are pinned in .toolversions.psd1 (repository root) and enforced by each hook script.
 # Plugin versions are pinned in the tool's own config (e.g. .tflint.hcl).
 
 repos:

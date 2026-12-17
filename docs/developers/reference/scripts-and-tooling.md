@@ -37,4 +37,29 @@ When checking out repositories, specify the repository name as the path.
 
 ## Repository Tools
 
-Check the `tools/` and `scripts/` directories for available utilities (e.g., `Set-TerraformVersionAcrossRepository.ps1`). Scripts run by pre-commit hooks live in `tools/pre-commit/`: hook wrappers are named `Invoke-<Tool>.ps1`, shared helpers are in `HookHelpers.ps1`, and pinned tool versions are in `HookToolVersions.psd1`. See [Test a Template](../how-to/test-a-template.md#pre-commit-hooks). See [Architecture](../../../ARCHITECTURE.md) for the distinction between the two folders.
+Check the `tools/` and `scripts/` directories for available utilities (e.g., `Set-TerraformVersionAcrossRepository.ps1`). Scripts run by pre-commit hooks live in `tools/pre-commit/`: hook wrappers are named `Invoke-<Tool>.ps1`, and shared helpers (including `Assert-ToolVersion` and `Get-PinnedToolVersion`) are in `HookHelpers.ps1`. See [Test a Template](../how-to/test-a-template.md#pre-commit-hooks). See [Architecture](../../../ARCHITECTURE.md) for the distinction between the two folders.
+
+## Root Configuration Files
+
+The repository root holds the configuration that tools pick up automatically. Edit these rather than passing options on the command line or adding per-folder copies.
+
+| File | Configures | Read by |
+| --- | --- | --- |
+| `.toolversions.psd1` | Pinned versions of development tools (Terraform CLI, TFLint, markdownlint-cli2, PSScriptAnalyzer, yamllint, agnix). Not the Terraform version consumers get. See [Pinned Tool Versions](../how-to/setup-local-development-environment.md#pinned-tool-versions). | Hook scripts in `tools/pre-commit/`, through `HookHelpers.ps1` |
+| `.pre-commit-config.yaml` | Which hooks run, and on which files | pre-commit |
+| `.editorconfig` | Indentation, line endings and charset for every file type | Editors and IDEs |
+| `.gitattributes` | Line-ending normalisation in Git | Git |
+| `.markdownlint.json` | Markdown style rules | `markdownlint` hook |
+| `.yamllint.yml` | YAML lint rules | `yaml_lint` hook |
+| `.yamlfmt.yml` | YAML formatting, for editors that run yamlfmt | yamlfmt |
+| `.tflint.hcl` | TFLint rules and pinned plugin versions | `terraform_tflint` hook |
+| `PSScriptAnalyzerSettings.psd1` | PowerShell analysis and formatting rules | `powershell_analyzer` hook, editors |
+| `.agnix.toml` | AI alignment lint settings and the pinned Agent Skills spec revision | `agnix` hook |
+| `.gitignore` | Untracked files | Git |
+
+### Tool Version Pinning
+
+- `.toolversions.psd1` is the only source for the versions of the tools listed in it. Scripts and pipelines that use one of those tools read the version from the file (in PowerShell, with `Get-PinnedToolVersion` from `tools/pre-commit/HookHelpers.ps1`) instead of hard-coding it.
+- To change a version or pin another development tool, follow [Pinned Tool Versions](../how-to/setup-local-development-environment.md#pinned-tool-versions).
+- Versions pinned in a tool's own configuration stay there, for example the TFLint plugin versions in `.tflint.hcl` and the Agent Skills spec revision in `.agnix.toml`.
+- Consumer template defaults, such as the `TerraformVersion` parameter, are not development tool pins. They are managed by `tools/Set-TerraformVersionAcrossRepository.ps1`.
