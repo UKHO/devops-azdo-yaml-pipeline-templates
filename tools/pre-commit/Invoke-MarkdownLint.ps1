@@ -21,7 +21,7 @@ param(
 $ErrorActionPreference = 'Stop'
 
 . (Join-Path $PSScriptRoot 'HookHelpers.ps1')
-Assert-HookToolVersion -Name 'MarkdownLint'
+Assert-ToolVersion -Name 'MarkdownLint'
 
 if ($Path.Count -eq 0)
 {

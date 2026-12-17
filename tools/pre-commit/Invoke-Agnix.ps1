@@ -3,7 +3,7 @@
   Lints every tracked AI alignment file using the pinned agnix version, run through uv.
 
 .DESCRIPTION
-  Runs 'uvx agnix@<version>', where the version is pinned in HookToolVersions.psd1, so agnix
+  Runs 'uvx agnix@<version>', where the version is pinned in .toolversions.psd1 at the repository root, so agnix
   does not need to be installed separately and always matches the pin.
 
   pre-commit triggers this hook when any AI alignment file changes, but does not pass file names.
@@ -22,9 +22,11 @@ param()
 
 $ErrorActionPreference = 'Stop'
 
+. (Join-Path $PSScriptRoot 'HookHelpers.ps1')
+
 $repoRoot = (Resolve-Path (Join-Path $PSScriptRoot '..' '..')).ProviderPath
 $setupDoc = 'docs/developers/how-to/setup-local-development-environment.md'
-$version = (Import-PowerShellDataFile -Path (Join-Path $PSScriptRoot 'HookToolVersions.psd1'))['Agnix']
+$version = Get-PinnedToolVersion -Name 'Agnix'
 
 if (-not (Get-Command -Name 'uvx' -ErrorAction SilentlyContinue))
 {

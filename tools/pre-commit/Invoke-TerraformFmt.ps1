@@ -5,7 +5,7 @@
 .DESCRIPTION
   Used by the terraform_fmt pre-commit hook. Files are rewritten in place; pre-commit fails the
   run when files change so they can be reviewed and staged. Fails if the installed Terraform
-  version differs from the version pinned in tools/pre-commit/HookToolVersions.psd1.
+  version differs from the version pinned in .toolversions.psd1 at the repository root.
 
 .PARAMETER Path
   Terraform files to format. Supplied by pre-commit.
@@ -22,7 +22,7 @@ param(
 $ErrorActionPreference = 'Stop'
 
 . (Join-Path $PSScriptRoot 'HookHelpers.ps1')
-Assert-HookToolVersion -Name 'Terraform'
+Assert-ToolVersion -Name 'Terraform'
 
 if ($Path.Count -eq 0)
 {

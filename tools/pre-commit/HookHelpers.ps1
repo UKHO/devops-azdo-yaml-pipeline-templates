@@ -3,13 +3,36 @@
   Shared helpers for the pre-commit hook scripts in tools/.
 
 .DESCRIPTION
-  Dot-source this file from a tools/pre-commit/Invoke-<Tool>.ps1 hook script, then call Assert-HookToolVersion
-  before running the tool. Pinned versions live in tools/pre-commit/HookToolVersions.psd1.
+  Dot-source this file from a tools/pre-commit/Invoke-<Tool>.ps1 hook script, then call Assert-ToolVersion
+  before running the tool. Pinned versions live in .toolversions.psd1 at the repository root.
 
 .EXAMPLE
   . (Join-Path $PSScriptRoot 'HookHelpers.ps1')
-  Assert-HookToolVersion -Name 'Terraform'
+  Assert-ToolVersion -Name 'Terraform'
 #>
+
+function Get-PinnedToolVersion
+{
+  <#
+  .SYNOPSIS
+    Returns the version of a tool pinned in .toolversions.psd1 at the repository root.
+  #>
+  [CmdletBinding()]
+  [OutputType([string])]
+  param(
+    [Parameter(Mandatory = $true)]
+    [ValidateNotNullOrEmpty()]
+    [string] $Name
+  )
+
+  $path = Join-Path $PSScriptRoot '..' '..' '.toolversions.psd1'
+  $pinned = (Import-PowerShellDataFile -Path $path)[$Name]
+  if (-not $pinned)
+  {
+    throw "No version is pinned for '$Name' in .toolversions.psd1."
+  }
+  return $pinned
+}
 
 function Get-HookToolInstalledVersion
 {
@@ -61,7 +84,7 @@ function Get-HookToolInstalledVersion
   }
 }
 
-function Assert-HookToolVersion
+function Assert-ToolVersion
 {
   <#
   .SYNOPSIS
@@ -82,7 +105,7 @@ function Assert-HookToolVersion
     YamlLint         = 'yamllint'
   }
   $setupDoc = 'docs/developers/how-to/setup-local-development-environment.md'
-  $pinned = (Import-PowerShellDataFile -Path (Join-Path $PSScriptRoot 'HookToolVersions.psd1'))[$Name]
+  $pinned = Get-PinnedToolVersion -Name $Name
 
   if (-not (Get-Command -Name $commands[$Name] -ErrorAction SilentlyContinue))
   {
@@ -93,7 +116,7 @@ function Assert-HookToolVersion
   $installed = Get-HookToolInstalledVersion -Name $Name
   if ($installed -ne $pinned)
   {
-    Write-Host "$Name $pinned is required (pinned in tools/pre-commit/HookToolVersions.psd1) but $installed is installed. See $setupDoc."
+    Write-Host "$Name $pinned is required (pinned in .toolversions.psd1) but $installed is installed. See $setupDoc."
     exit 1
   }
 }

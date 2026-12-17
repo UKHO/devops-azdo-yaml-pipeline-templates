@@ -22,7 +22,7 @@ param(
 $ErrorActionPreference = 'Stop'
 
 . (Join-Path $PSScriptRoot 'HookHelpers.ps1')
-Assert-HookToolVersion -Name 'TFLint'
+Assert-ToolVersion -Name 'TFLint'
 
 $repoRoot = (git rev-parse --show-toplevel).Trim()
 $configPath = Join-Path $repoRoot '.tflint.hcl'
