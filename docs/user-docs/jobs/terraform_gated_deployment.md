@@ -58,6 +58,8 @@ For `PlanVerifyApply`, the manual verification job only runs if the plan detects
 - **`VerifyOnAny`** – approval triggered if any infrastructure changes are detected
 - **`VerifyDisabled`** – no approval gate, apply runs automatically
 
+When approval is required, the approval instructions include a summary of the planned resource changes. See [Approval Summary](../pipelines/terraform_pipeline_manual_verification.md#approval-summary).
+
 If the plan detects **no changes**, Manual Verification and Apply are both skipped by default. Set `ApplyEvenIfNoChanges: true` to run Apply anyway (see [Always Applying](#always-applying-applyevenifnochanges)).
 
 ```text

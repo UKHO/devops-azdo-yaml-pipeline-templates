@@ -23,6 +23,14 @@ parameters:
     default: ''
     displayName: 'The pool that this job will run on'
 
+  - name: CheckoutAlias
+    type: string
+    default: AzDOPipelineTemplates
+    values:
+      - AzDOPipelineTemplates
+      - self
+    displayName: 'The checkout alias for the template repository, used by the plan summary script (testing purposes)'
+
   - name: TerraformVersion
     type: string
     default: '1.14.0'
@@ -62,6 +70,21 @@ jobs:
     environment: ${{ parameters.TerraformDestroyConfig.AzDOEnvironmentName }}
 
     variables:
+      # Terraform Plan Variables
+      - ${{ if eq(parameters.TerraformDestroyMode, 'Plan') }}:
+          - name: TerraformPlanFilePath
+            value: $(TerraformWorkingDirectory)/tfplan
+            readonly: true
+          - name: TerraformPlannedChangesFilePath
+            value: $(TerraformWorkingDirectory)/terraform-planned-changes.json
+            readonly: true
+          - name: CheckoutPath
+            value: devops-azdo-yaml-pipeline-templates
+            readonly: true
+          - name: ScriptDirectory
+            value: $(Pipeline.Workspace)/$(CheckoutPath)/scripts
+            readonly: true
+
       # Shared variables
       - template: /utils/concat_wrap_list.yml
         parameters:
@@ -93,6 +116,12 @@ jobs:
       runOnce:
         deploy:
           steps:
+            # The plan summary script lives in this template repository
+            - ${{ if eq(parameters.TerraformDestroyMode, 'Plan') }}:
+                - checkout: ${{ parameters.CheckoutAlias }}
+                  displayName: 'Checkout template repository (for plan summary script)'
+                  path: $(CheckoutPath)
+
             - download: none
 
             - template: /tasks/download_pipeline_artifact.yml
@@ -122,11 +151,36 @@ jobs:
                 - template: /tasks/terraform.yml
                   parameters:
                     Command: plan
-                    CommandOptions: -destroy $(VariableFilesCommandOption) -input=false
+                    CommandOptions: -destroy -out=$(TerraformPlanFilePath) $(VariableFilesCommandOption) -input=false
                     WorkingDirectory: $(TerraformWorkingDirectory)
                     TaskEnvironmentVariables: ${{ parameters.TerraformDestroyConfig.EnvironmentVariableMappings }}
                     ${{ if parameters.TerraformDestroyConfig.AzureServiceConnection }}:
                       ServiceConnection: ${{ parameters.TerraformDestroyConfig.AzureServiceConnection }}
+
+                - template: /tasks/terraform.yml
+                  parameters:
+                    Command: custom
+                    CustomCommand: show
+                    CommandOptions: -json $(TerraformPlanFilePath)
+                    SaveCommandConsoleOutputToFile: true
+                    CommandConsoleOutputFileName: $(TerraformPlannedChangesFilePath)
+                    WorkingDirectory: $(TerraformWorkingDirectory)
+                    TaskEnvironmentVariables: ${{ parameters.TerraformDestroyConfig.EnvironmentVariableMappings }}
+                    ${{ if parameters.TerraformDestroyConfig.AzureServiceConnection }}:
+                      ServiceConnection: ${{ parameters.TerraformDestroyConfig.AzureServiceConnection }}
+
+                # Destroy has no VerificationMode: a gated destroy always asks for approval, so VerifyOnAny
+                # matches that behaviour. The step is used here for the TerraformPlanSummary output.
+                - template: /tasks/powershell.yml
+                  parameters:
+                    TaskName: TerraformChangesCheck
+                    TargetType: filePath
+                    ScriptFilePath: $(ScriptDirectory)/terraform/terraform_changes_check.ps1
+                    ScriptFileArguments: >
+                      -VerificationMode VerifyOnAny
+                      -TerraformPlannedChangesFilePath $(TerraformPlannedChangesFilePath)
+                    FailOnStandardError: true
+                    UsePowerShellCoreOnWindows: true
 
             - ${{ if eq(parameters.TerraformDestroyMode, 'Destroy') }}:
                 - template: /tasks/terraform.yml

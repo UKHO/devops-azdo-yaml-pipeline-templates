@@ -22,7 +22,25 @@ $validTestCases = @(
     ExpectedYAML = @(
       "displayName: Plan 'TerraformArtifact'"
       "TerraformDestroyPlan_TerraformArtifact"
-      "terraform plan -destroy"
+      'terraform plan -destroy -out=$(TerraformPlanFilePath)'
+      'terraform show -json $(TerraformPlanFilePath)'
+      "name: TerraformChangesCheck"
+      "terraform_changes_check.ps1"
+      "-VerificationMode VerifyOnAny"
+    )
+  },
+  @{
+    Description = "Plan mode checks out the template repository with CheckoutAlias"
+    Parameters = @{
+      EnvironmentName = "dev"
+      CheckoutAlias = "self"
+      TerraformDestroyConfig = @{
+        AzDOEnvironmentName = "compile-tests-only"
+      }
+    }
+    ExpectedYAML = @(
+      "repository: self"
+      'path: $(CheckoutPath)'
     )
   },
   @{
