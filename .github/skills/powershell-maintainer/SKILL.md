@@ -14,8 +14,9 @@ Use this skill for general PowerShell coding and maintenance. Prefer the target 
 
 - Repository conventions take precedence. Read [Scripts & Tooling](../../../docs/developers/reference/scripts-and-tooling.md) and the `powershell-core` skill's [PowerShell guidance](../powershell-core/references/powershell-guidance.md) first.
 - Target `pwsh` (PowerShell 7+) only; Windows PowerShell 5.1 guidance below does not apply here.
+- In `scripts/`, use `Write-Host` for Azure DevOps logging commands (`##vso[...]`, `##[error]`, `##[group]`). They only work from the host stream, so do not replace them with `Write-Output` or `Write-Information`.
 - When changing a script in `scripts/`, add or update its tests using the `powershell-pester-testing` skill.
-- Vendored from the source above (MIT, see `LICENSE`). Examples were reformatted to this repository's PSScriptAnalyzer style; otherwise keep local edits in this section so the skill can be refreshed from upstream.
+- Vendored from the source above (MIT, see `LICENSE`). Local changes: this section, and examples reformatted to this repository's PSScriptAnalyzer style. Keep the rest identical to upstream so it can be refreshed.
 
 ## Workflow
 

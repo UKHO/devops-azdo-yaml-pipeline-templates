@@ -1,6 +1,14 @@
 ---
 name: powershell-pester-testing
-description: Help with Pester test work in PowerShell repositories, including detecting Pester v4/v5/v6 usage, matching an existing test style, writing focused tests for functions, scripts, and modules, handling Discovery vs Run phase issues, using Mock and Should -Invoke carefully, isolating file system or registry tests with TestDrive/TestRegistry, running Invoke-Pester locally or in CI, producing coverage or test reports, and iterating from failures without broad unrelated rewrites.
+description: >
+  Use when writing, fixing, reviewing or running Pester tests for the pwsh scripts
+  under scripts/ in this repository: tests/scripts/**/*.Tests.ps1, Run-AllPesterTests.ps1,
+  fixtures in $TestDrive, assertions on ##vso[...] or ##[...] logging commands written
+  with Write-Host, scripts that exit 1 or throw, mocking native commands, and Pester
+  installation, configuration or test results in CI. Use it even when the user only
+  says "add tests for this script" or "why is this test failing". NOT when the work is
+  on *.CompileTests.ps1 files or the compile-test framework in tests/framework/, on
+  Azure DevOps YAML templates, or on general PowerShell style with no test impact.
 license: MIT
 metadata:
   source: https://github.com/dfinke/powershell-ai-skills/tree/a05ccd51e412a57026df362c6b68dea60204a580/skills/powershell-pester-testing
@@ -12,9 +20,10 @@ Use this skill for PowerShell test work with Pester. Prefer the target repositor
 
 ## This Repository
 
-- Pester tests cover the PowerShell scripts in `scripts/` only. Template tests (`*.CompileTests.ps1`) use the compile framework in `tests/framework/`, not Pester. See [Test a Template](../../../docs/developers/how-to/test-a-template.md).
+- Pester tests cover the PowerShell scripts in `scripts/` only. Template tests (`*.CompileTests.ps1`) use the compile framework in `tests/framework/`, not Pester. See [Test a Template](../../../docs/developers/how-to/test-a-template.md) for the pinned Pester version, installation and the runner.
+- **Before writing or reviewing a test, read [Pester guidance](references/pester-guidance.md).** It covers placement, the Pester 3/4/5 syntax that Pester 6 rejects, testing script files, logging-command assertions and the pass/fail rules. It overrides the generic advice and examples below.
 - Follow [Scripts & Tooling](../../../docs/developers/reference/scripts-and-tooling.md) for script conventions. Test files must pass the repository's PSScriptAnalyzer settings (`pre-commit run`).
-- Vendored from the source above (MIT, see `LICENSE`). Examples were reformatted to this repository's PSScriptAnalyzer style; otherwise keep local edits in this section so the skill can be refreshed from upstream.
+- Vendored from the source above (MIT, see `LICENSE`). Local changes: the `description`, this section, `references/`, and examples reformatted to this repository's PSScriptAnalyzer style. Keep the rest identical to upstream so it can be refreshed.
 
 ## Workflow
 
