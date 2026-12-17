@@ -1,42 +1,66 @@
-# ============================================================================
-# Run All Pester Tests in Repository
-# ============================================================================
-# Discovers all *.Tests.ps1 files under tests/ and runs them with Pester 5 or later.
-# These are unit tests for the PowerShell scripts in scripts/; they run locally and do
-# not call Azure DevOps. Template compile tests are run by Run-AllCompileTests.ps1.
-#
-# Usage (from the repository root, in PowerShell):
-#   ./Run-AllPesterTests.ps1
-#   ./Run-AllPesterTests.ps1 -Path tests/scripts/terraform_changes_check.Tests.ps1
+<#
+.SYNOPSIS
+  Runs the Pester unit tests for the PowerShell scripts in scripts/.
 
+.DESCRIPTION
+  Discovers every *.Tests.ps1 file under tests/ and runs it with the Pester version pinned in
+  .toolversions.psd1. These tests run locally and do not call Azure DevOps. Template compile
+  tests (*.CompileTests.ps1) are run by Run-AllCompileTests.ps1 instead.
+
+  Exits 0 only when the overall Pester result is Passed. Discovery failures and failing
+  BeforeAll/AfterAll blocks fail the run even though they are not counted as failed tests.
+  When TF_BUILD is 'True' (Azure Pipelines), output is detailed and NUnit results are written
+  to testResults.xml at the repository root.
+
+.PARAMETER Path
+  Test file or folder to run, relative to the repository root. Defaults to tests.
+
+.EXAMPLE
+  ./Run-AllPesterTests.ps1
+
+.EXAMPLE
+  ./Run-AllPesterTests.ps1 -Path tests/scripts/terraform/terraform_changes_check.Tests.ps1
+#>
+[CmdletBinding()]
 param (
-  [Parameter(HelpMessage = "Test file or folder to run, relative to the repository root. Defaults to tests/.")]
+  [Parameter(HelpMessage = 'Test file or folder to run, relative to the repository root.')]
+  [ValidateNotNullOrEmpty()]
   [string] $Path = 'tests'
 )
 
 $ErrorActionPreference = 'Stop'
 
-$repoRoot = git rev-parse --show-toplevel 2> $null
-if (-not $repoRoot)
-{
-  Write-Error "Could not determine repository root. Make sure you're in a Git repository."
-  exit 1
-}
+$repoRoot = $PSScriptRoot
+$setupDoc = 'docs/developers/how-to/test-a-template.md#script-unit-tests-pester'
 
-$pester = Get-Module -ListAvailable -Name Pester | Where-Object { $_.Version.Major -ge 5 } |
-  Sort-Object Version -Descending | Select-Object -First 1
+. (Join-Path $repoRoot 'tools' 'pre-commit' 'HookHelpers.ps1')
+$pinned = Get-PinnedToolVersion -Name 'Pester'
+
+# Windows ships Pester 3.4.0, so import the pinned version explicitly rather than whatever loads first
+$pester = Get-Module -ListAvailable -FullyQualifiedName @{ ModuleName = 'Pester'; RequiredVersion = $pinned }
 if (-not $pester)
 {
-  Write-Error "Pester 5 or later is required. Install it with: Install-Module Pester -MinimumVersion 5.0.0 -Scope CurrentUser"
+  Write-Host "Pester $pinned is required (pinned in .toolversions.psd1) but is not installed. See $setupDoc."
   exit 1
 }
-Import-Module $pester -Force
+Remove-Module -Name 'Pester' -Force -ErrorAction SilentlyContinue
+Import-Module -Name 'Pester' -RequiredVersion $pinned -Force
 
 $configuration = New-PesterConfiguration
 $configuration.Run.Path = Join-Path $repoRoot $Path
-$configuration.Run.Exit = $true
-$configuration.Output.Verbosity = 'Detailed'
-$configuration.TestResult.Enabled = $env:TF_BUILD -eq 'True'
-$configuration.TestResult.OutputPath = Join-Path $repoRoot 'testResults.xml'
+$configuration.Run.PassThru = $true
+if ($env:TF_BUILD -eq 'True')
+{
+  $configuration.Output.Verbosity = 'Detailed'
+  $configuration.TestResult.Enabled = $true
+  $configuration.TestResult.OutputFormat = 'NUnitXml'
+  $configuration.TestResult.OutputPath = Join-Path $repoRoot 'testResults.xml'
+}
 
-Invoke-Pester -Configuration $configuration
+$result = Invoke-Pester -Configuration $configuration
+if ($result.Result -ne 'Passed')
+{
+  Write-Host "Pester result: $($result.Result)."
+  exit 1
+}
+exit 0

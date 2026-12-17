@@ -1,10 +1,10 @@
 # ============================================================================
 # TEST: scripts/terraform/terraform_changes_check.ps1
 # ============================================================================
-# Run with ./Run-AllPesterTests.ps1 from the repository root (requires Pester 5 or later).
+# Run with ./Run-AllPesterTests.ps1 from the repository root (uses the Pester version pinned in .toolversions.psd1).
 
 BeforeAll {
-  $script:scriptPath = Join-Path $PSScriptRoot '..' '..' 'scripts' 'terraform' 'terraform_changes_check.ps1'
+  $script:scriptPath = Join-Path $PSScriptRoot '..' '..' '..' 'scripts' 'terraform' 'terraform_changes_check.ps1'
 
   # Writes a plan JSON file with the given resource changes and runs the script against it,
   # returning everything the script writes to the host as strings.
@@ -16,7 +16,7 @@ BeforeAll {
     )
 
     $planPath = Join-Path $TestDrive 'plan.json'
-    @{ resource_changes = $Changes } | ConvertTo-Json -Depth 10 | Set-Content -Path $planPath
+    @{ resource_changes = $Changes } | ConvertTo-Json -Depth 10 | Set-Content -LiteralPath $planPath
     & $script:scriptPath -VerificationMode $Mode -TerraformPlannedChangesFilePath $planPath 6>&1 | ForEach-Object { "$_" }
   }
 

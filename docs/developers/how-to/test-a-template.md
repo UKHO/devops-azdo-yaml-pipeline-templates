@@ -30,15 +30,35 @@ To run every `*.CompileTests.ps1` file, as the `compile_tests` pipeline does, ru
 
 ## Script Unit Tests (Pester)
 
-PowerShell scripts under `scripts/` are unit tested with [Pester](https://pester.dev/) 5 or later. These tests run locally, without Azure DevOps or `az login`. Install Pester with `Install-Module Pester -MinimumVersion 5.0.0 -Scope CurrentUser` if `Get-Module -ListAvailable Pester` shows only version 3 or 4.
+PowerShell scripts under `scripts/` are unit tested with [Pester](https://pester.dev/). These tests run locally, without Azure DevOps or `az login`.
+
+### Install Pester
+
+Install exactly the version pinned in `.toolversions.psd1` (currently `6.2.0`). Pester 6 needs PowerShell 7.4 or later.
+
+```powershell
+Install-PSResource -Name Pester -Version 6.2.0 -Repository PSGallery -Scope CurrentUser -TrustRepository
+```
+
+Windows ships Pester 3.4.0, which `Install-PSResource` installs alongside without conflict. Do not use `Update-Module` or install an unpinned version. The runner imports the pinned version explicitly, so other installed versions do no harm. Where only PowerShellGet v2 is available, use `Install-Module -Name Pester -RequiredVersion 6.2.0 -Scope CurrentUser -Force -SkipPublisherCheck`.
+
+### Run the Tests
 
 ```powershell
 # From the repository root, in PowerShell
-./Run-AllPesterTests.ps1                                                 # run every *.Tests.ps1 under tests/
-./Run-AllPesterTests.ps1 -Path tests/scripts/terraform_changes_check.Tests.ps1   # run one file
+./Run-AllPesterTests.ps1                                                             # every *.Tests.ps1 under tests/
+./Run-AllPesterTests.ps1 -Path tests/scripts/terraform/terraform_changes_check.Tests.ps1   # one file
 ```
 
-Put tests in `tests/scripts/<script-name>.Tests.ps1`. Run the script as a pipeline would, with a fixture file written to `$TestDrive`, and assert on the `##vso[...]` logging commands it writes. See `tests/scripts/terraform_changes_check.Tests.ps1` for an example. Add or update tests whenever you change a script's behaviour.
+The runner fails if the pinned Pester version is not installed. It exits non-zero unless the overall Pester result is `Passed`, so a discovery failure or a failing `BeforeAll` fails the run even when no test is reported as failed. When `TF_BUILD` is `True` (Azure Pipelines), it also writes NUnit results to `testResults.xml`.
+
+### Write Tests
+
+- Put tests at `tests/scripts/<path under scripts/>/<script>.Tests.ps1`, mirroring `scripts/`. For example, `scripts/terraform/terraform_changes_check.ps1` is tested by `tests/scripts/terraform/terraform_changes_check.Tests.ps1`.
+- Run the script as a pipeline would, with a fixture file written to `$TestDrive`, and assert on the `##vso[...]` logging commands it writes.
+- Add or update tests whenever you change a script's behaviour.
+
+AI agents follow the `powershell-pester-testing` skill, which covers Pester 6 syntax and patterns in more detail.
 
 ## Pre-commit Hooks
 
