@@ -16,4 +16,5 @@
   PSScriptAnalyzer = '1.25.0'
   YamlLint         = '1.38.0'
   Agnix            = '0.66.0'
+  Pester           = '6.2.0'
 }

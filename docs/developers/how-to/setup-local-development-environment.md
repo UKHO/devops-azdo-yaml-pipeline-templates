@@ -7,7 +7,7 @@ Install the tools below, clone the repository, and enable the pre-commit hooks. 
 | Tool | Used for | Version | Check with |
 | --- | --- | --- | --- |
 | [Git](https://git-scm.com/downloads) | Source control | Any current | `git --version` |
-| [PowerShell 7+](https://learn.microsoft.com/powershell/scripting/install/installing-powershell) | Compile/test framework, `tools/` scripts, pre-commit hooks | 7.0 or later (`pwsh`, not Windows PowerShell 5.1) | `pwsh --version` |
+| [PowerShell 7+](https://learn.microsoft.com/powershell/scripting/install/installing-powershell) | Compile/test framework, `tools/` scripts, pre-commit hooks, Pester tests | 7.4 or later (`pwsh`, not Windows PowerShell 5.1); Pester 6 does not load on earlier 7.x versions | `pwsh --version` |
 | [Python 3](https://www.python.org/downloads/) | Runs pre-commit | Any supported 3.x | `python --version` |
 | [pre-commit](https://pre-commit.com/#install) | Runs the local quality hooks | Any current | `pre-commit --version` |
 | [Terraform CLI](https://developer.hashicorp.com/terraform/install) | `terraform_fmt` hook | Exactly `1.15.8` (pinned) | `terraform version` |
@@ -17,6 +17,7 @@ Install the tools below, clone the repository, and enable the pre-commit hooks. 
 | [markdownlint-cli2](https://github.com/DavidAnson/markdownlint-cli2) | `markdownlint` hook | Exactly `0.24.2` (pinned, including bundled rules) | `markdownlint-cli2 --help` (version is in the first line) |
 | [PSScriptAnalyzer](https://learn.microsoft.com/powershell/utility-modules/psscriptanalyzer/overview) | `powershell_analyzer` hook | Exactly `1.25.0` (pinned) | `pwsh -NoProfile -Command "(Get-Command PSScriptAnalyzer\Invoke-ScriptAnalyzer).Module.Version"` |
 | [yamllint](https://github.com/adrienverge/yamllint) | `yaml_lint` hook | Exactly `1.38.0` (pinned); requires Python 3.10 or later | `yamllint --version` |
+| [Pester](https://pester.dev/) | Script unit tests (`./Run-AllPesterTests.ps1`) | Exactly `6.2.0` (pinned). Install alongside the Pester 3.4.0 that ships with Windows; see [Install Pester](test-a-template.md#install-pester) | `pwsh -NoProfile -Command "Get-Module -ListAvailable Pester \| Select-Object Version"` |
 | [uv](https://docs.astral.sh/uv/getting-started/installation/) | Runs the `agnix` hook as `uvx agnix@0.66.0`, so agnix itself does not need installing | Any current; the agnix version is pinned and downloaded automatically | `uvx agnix@0.66.0 --version` |
 
 If `pre-commit` installs but the command is not found, its scripts folder is not on `PATH`. Add it to `PATH`, or run it as `python -m pre_commit`.
