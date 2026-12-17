@@ -4,7 +4,13 @@
 # Run with ./Run-AllPesterTests.ps1 from the repository root (uses the Pester version pinned in .toolversions.psd1).
 
 BeforeAll {
-  $script:scriptPath = Join-Path $PSScriptRoot '..' '..' '..' 'scripts' 'terraform' 'terraform_changes_check.ps1'
+  # Resolve from the repository root so the path does not depend on this file's folder depth
+  $repoRoot = git -C $PSScriptRoot rev-parse --show-toplevel
+  $script:scriptPath = Join-Path $repoRoot 'scripts' 'terraform' 'terraform_changes_check.ps1'
+  if (-not (Test-Path -LiteralPath $script:scriptPath))
+  {
+    throw "Script under test not found: $script:scriptPath"
+  }
 
   # Writes a plan JSON file with the given resource changes and runs the script against it,
   # returning everything the script writes to the host as strings.

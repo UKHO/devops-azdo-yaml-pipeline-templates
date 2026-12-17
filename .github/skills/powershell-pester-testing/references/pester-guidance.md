@@ -52,10 +52,13 @@ Agents often write Pester 3/4/5 syntax. Pester 6 removed most of it, and often w
 - `Write-Host` writes to the information stream. Capture it in-process with `6>&1`, and convert each item to a string before asserting.
 - A script that calls `exit 1` should run as a child process, so its exit code and any state it leaks stay out of the test session. Assert on `$LASTEXITCODE` afterwards. When run as a child process, the logging commands arrive on stdout.
 - A script that uses `throw` can run in-process. Assert with `{ ... } | Should -Throw -ExpectedMessage '*text*'`.
+- Find the script under test from the repository root (`git -C $PSScriptRoot rev-parse --show-toplevel`), not by counting `..` segments from the test file. Paths built with `..` break when a test file moves.
+- The runner sets `Should.ErrorAction = 'Continue'`, so every failed assertion in an `It` is reported, not only the first. Do not rely on an earlier `Should` to stop the test before a later one runs; if a later step needs a value to exist, check for it with `if` or `throw`.
 
 ```powershell
 BeforeAll {
-  $script:scriptPath = Join-Path $PSScriptRoot '..' '..' '..' 'scripts' 'snyk' 'snyk_report_check.ps1'
+  $repoRoot = git -C $PSScriptRoot rev-parse --show-toplevel
+  $script:scriptPath = Join-Path $repoRoot 'scripts' 'snyk' 'snyk_report_check.ps1'
 }
 
 Describe 'snyk_report_check.ps1' {

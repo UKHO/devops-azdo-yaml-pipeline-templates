@@ -9,6 +9,7 @@
 
   Exits 0 only when the overall Pester result is Passed. Discovery failures and failing
   BeforeAll/AfterAll blocks fail the run even though they are not counted as failed tests.
+  Every failed assertion in a test is reported, not only the first (Should.ErrorAction = Continue).
   When TF_BUILD is 'True' (Azure Pipelines), output is detailed and NUnit results are written
   to testResults.xml at the repository root.
 
@@ -49,6 +50,8 @@ Import-Module -Name 'Pester' -RequiredVersion $pinned -Force
 $configuration = New-PesterConfiguration
 $configuration.Run.Path = Join-Path $repoRoot $Path
 $configuration.Run.PassThru = $true
+# Report every failed Should in a test, not just the first; the test still fails at the end
+$configuration.Should.ErrorAction = 'Continue'
 if ($env:TF_BUILD -eq 'True')
 {
   $configuration.Output.Verbosity = 'Detailed'

@@ -56,6 +56,8 @@ The runner fails if the pinned Pester version is not installed. It exits non-zer
 
 - Put tests at `tests/scripts/<path under scripts/>/<script>.Tests.ps1`, mirroring `scripts/`. For example, `scripts/terraform/terraform_changes_check.ps1` is tested by `tests/scripts/terraform/terraform_changes_check.Tests.ps1`.
 - Run the script as a pipeline would, with a fixture file written to `$TestDrive`, and assert on the `##vso[...]` logging commands it writes.
+- Find the script under test from the repository root (`git -C $PSScriptRoot rev-parse --show-toplevel`), not with `..` segments, so tests keep working if files move.
+- Every failed assertion in a test is reported, not only the first. One run shows everything that needs fixing.
 - Add or update tests whenever you change a script's behaviour.
 
 AI agents follow the `powershell-pester-testing` skill, which covers Pester 6 syntax and patterns in more detail.
