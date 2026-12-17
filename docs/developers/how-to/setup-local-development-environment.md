@@ -23,13 +23,11 @@ If `pre-commit` installs but the command is not found, its scripts folder is not
 
 ### Pinned Tool Versions
 
-Development tool versions are pinned in `.toolversions.psd1` at the repository root, so the same files pass or fail the same way for every developer and CI agent. It is the single source for these versions: do not copy them into scripts or pipelines; read the file instead (in PowerShell, `Get-PinnedToolVersion` in `tools/pre-commit/HookHelpers.ps1`).
+Development tool versions are pinned in `.toolversions.psd1` at the repository root, so the local hooks pass or fail the same way for every developer. CI does not read these pins yet; that is tracked in [#150](https://github.com/UKHO/devops-azdo-yaml-pipeline-templates/issues/150). For how scripts and pipelines must use the file, see [Tool Version Pinning](../reference/scripts-and-tooling.md#tool-version-pinning).
 
 Each hook checks the installed version before running and fails with a message naming the required version if it does not match. The `agnix` hook is the exception: it runs the pinned version through `uvx`, so there is nothing to install or check.
 
 To change a pinned version, update `.toolversions.psd1` and the table above, run `pre-commit run --all-files`, and fix any new findings in the same Pull Request. To pin a new tool, add it to the file and to the table, and have the tool's script read it.
-
-`.toolversions.psd1` is for tools used to develop this repository. It does not set the Terraform version consumers' pipelines install; that is the `TerraformVersion` parameter default, managed by `tools/Set-TerraformVersionAcrossRepository.ps1`.
 
 If you need a different Terraform version for other work, use a version manager (for example `tfenv` or `tfswitch`) or put the pinned version first on `PATH` when committing in this repository.
 

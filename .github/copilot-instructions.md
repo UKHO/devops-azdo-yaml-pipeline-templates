@@ -10,6 +10,7 @@ This repository provides reusable Azure DevOps YAML pipeline templates. Read and
 | Template design and reuse | [Design Philosophy](../docs/developers/explanation/design-philosophy.md), [Double Wrapping](../docs/developers/explanation/double-wrapping.md) |
 | Parameters, variables, security, performance, error handling | [Template Conventions](../docs/developers/reference/template-conventions.md) |
 | Scripting and paths | [Scripts & Tooling](../docs/developers/reference/scripts-and-tooling.md), [Checkout and Path Behaviour](../docs/developers/explanation/checkout-and-path-behaviour.md) |
+| Development tool versions and root configuration files | [Tool Version Pinning](../docs/developers/reference/scripts-and-tooling.md#tool-version-pinning), [Root Configuration Files](../docs/developers/reference/scripts-and-tooling.md#root-configuration-files) |
 | Public templates or check names/settings | [Versioning Policy](../docs/developers/reference/versioning-policy.md), [Release a Version](../docs/developers/how-to/release-a-version.md) |
 | Testing and PR validation | [Test a Template](../docs/developers/how-to/test-a-template.md) |
 | User-visible changes | [Update the Changelog](../docs/developers/how-to/update-the-changelog.md) |

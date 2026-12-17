@@ -56,3 +56,10 @@ The repository root holds the configuration that tools pick up automatically. Ed
 | `PSScriptAnalyzerSettings.psd1` | PowerShell analysis and formatting rules | `powershell_analyzer` hook, editors |
 | `.agnix.toml` | AI alignment lint settings and the pinned Agent Skills spec revision | `agnix` hook |
 | `.gitignore` | Untracked files | Git |
+
+### Tool Version Pinning
+
+- `.toolversions.psd1` is the only source for the versions of the tools listed in it. Scripts and pipelines that use one of those tools read the version from the file (in PowerShell, with `Get-PinnedToolVersion` from `tools/pre-commit/HookHelpers.ps1`) instead of hard-coding it.
+- To change a version or pin another development tool, follow [Pinned Tool Versions](../how-to/setup-local-development-environment.md#pinned-tool-versions).
+- Versions pinned in a tool's own configuration stay there, for example the TFLint plugin versions in `.tflint.hcl` and the Agent Skills spec revision in `.agnix.toml`.
+- Consumer template defaults, such as the `TerraformVersion` parameter, are not development tool pins. They are managed by `tools/Set-TerraformVersionAcrossRepository.ps1`.
