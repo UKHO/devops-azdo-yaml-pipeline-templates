@@ -28,12 +28,15 @@ jobs:
       # TerraformDestroyMode: Plan                  # 'Plan' or 'Destroy' - determines which terraform command runs.
       # TerraformVersion: '1.14.0'                  # Terraform CLI version, or 'latest'; wildcards like '1.5.x' are not allowed.
       # TerraformArtifactName: 'TerraformArtifact'  # Name of the artifact to download for destroy.
+      # CheckoutAlias: 'AzDOPipelineTemplates'      # Repository alias used to check out this template repo for the plan summary script. Internal usage only.
       # Pool: ''                                    # Agent pool to run this job on; empty uses the pipeline/stage default pool.
       # DependsOn:                                  # (list) Jobs this job depends on.
       # Condition: succeeded()                      # Condition controlling whether this job runs.
 ```
 
 `KeyVaultConfig` is not supported for destroy workflows – use `ConfigSources` instead. `VerificationMode` is also not supported here.
+
+In `Plan` mode the job saves the destroy plan and publishes a summary of it as the `TerraformPlanSummary` output variable of the `TerraformChangesCheck` step. The gated destroy job shows this summary to approvers. See [Approval Summary](../pipelines/terraform_pipeline_manual_verification.md#approval-summary) for its contents and the `AzDOPipelineTemplates` repository alias it requires.
 
 ---
 

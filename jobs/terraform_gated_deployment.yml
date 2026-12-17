@@ -68,7 +68,13 @@ jobs:
           JobName: ManualVerification_${{ parameters.TerraformArtifactName }}
           Condition: and(succeeded(), eq(dependencies.TerraformDeployPlan_${{ parameters.TerraformArtifactName }}.outputs['TerraformDeployPlan_${{ parameters.TerraformArtifactName }}.TerraformChangesCheck.ChangesNeedManualVerification'], 'true'))
           DependsOn: TerraformDeployPlan_${{ parameters.TerraformArtifactName }}
-          Instructions: 'Please validate the terraform plan is acceptable to apply'
+          JobsVariableMappings:
+            - name: TerraformPlanSummary
+              value: $[ dependencies.TerraformDeployPlan_${{ parameters.TerraformArtifactName }}.outputs['TerraformDeployPlan_${{ parameters.TerraformArtifactName }}.TerraformChangesCheck.TerraformPlanSummary'] ]
+          Instructions: |
+            Please validate the terraform plan is acceptable to apply. Review the full plan in the pipeline logs.
+
+            $(TerraformPlanSummary)
           ${{ if parameters.TerraformDeploymentConfig.VerificationTimeoutBehaviour }}:
             OnTimeoutBehaviour: ${{ parameters.TerraformDeploymentConfig.VerificationTimeoutBehaviour }}
           ${{ if parameters.TerraformDeploymentConfig.VerificationTimeoutInMinutes }}:

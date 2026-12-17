@@ -8,6 +8,7 @@ All notable changes to this repository are documented in this file.
 
 - Added an optional `ConfigSources` parameter to `terraform_build` to load Key Vault secrets before Terraform init, including pre-job loading. It defaults to an empty list; build-time access requires an authorised service connection.
 - Added an optional `JobsVariableMappings` list to the `terraform_build` job for variable groups, variable templates from the consuming repository, and inline job variables. It defaults to an empty list; pipeline and stage interfaces are unchanged.
+- Added an optional `JobsVariableMappings` list to `manual_verification`, validated by the same shared schema as `terraform_build`, so approval instructions can show variables such as outputs from earlier jobs. It defaults to an empty list, so existing gates are unchanged.
 - Added end-to-end test fixtures for `terraform_build` `JobsVariableMappings`: variable groups, multiple inline variables, empty list, additional files with checks, two builds with separate mappings, and a build combined with a gated deployment.
 - Added an optional `Checks` list to `terraform_build`, so you can switch on extra quality checks that run after `terraform validate` and before the artifact is packaged. Each entry is `- Check: <Name>` plus any settings for that check; every check accepts `Name` (needed when the same check is listed more than once) and `TreatAsWarnings` (report problems as warnings instead of failing the build). Unsupported or misspelt checks are rejected when the pipeline is queued. Defaults to an empty list, so existing builds are unchanged.
 - Added the `TerraformFormat` check, which fails the build when Terraform files are not formatted canonically (`terraform fmt -check`). Set `Recursive: false` to check only the top-level folder.
@@ -24,6 +25,8 @@ All notable changes to this repository are documented in this file.
 
 ### Changed
 
+- Terraform gated deployment and gated destroy approval instructions now always include a summary of planned resource additions, changes, deletions and replacements; review the full plan in the logs. See Approval Summary in the manual verification flows page.
+- Terraform destroy plans now save the plan and publish a `TerraformPlanSummary` output, so the plan job checks out the template repository. Your template repository resource must be named `AzDOPipelineTemplates`, as already required for deployments.
 - Clarified that `AdditionalFilesToPackage` requires `FilesPattern`, while `SourceDirectory` and `TargetSubdirectoryName` are optional and default to the repository and Terraform artifact roots.
 - Terraform build additional-file copy steps now display the artifact name and target subdirectory instead of the full workspace path.
 - Check names and their settings are now part of the versioned public API: removing or renaming a check or setting, changing a default, or making a check stricter is a breaking change.

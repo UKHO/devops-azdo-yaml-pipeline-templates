@@ -1,0 +1,38 @@
+resources:
+  repositories:
+    - repository: AzDOPipelineTemplates
+      type: github
+      endpoint: UKHO
+      name: UKHO/devops-azdo-yaml-pipeline-templates
+      ref: ${{ variables['Build.SourceBranch'] }} # Build.SourceBranch doesn't work when you click 'Validate' must click the 'Download full YAML' button as it triggers a build
+
+pool:
+  name: 'Mare Nectaris'
+
+trigger: none
+
+pr:
+  branches:
+    include:
+      - main
+  drafts: false
+
+jobs:
+  - job: ProduceOutput
+    steps:
+      - checkout: none
+      - pwsh: Write-Host "##vso[task.setvariable variable=Message;isoutput=true]Value from a previous job"
+        name: SetOutput
+
+  - template: jobs/manual_verification.yml@AzDOPipelineTemplates
+    parameters:
+      DependsOn: ProduceOutput
+      TimeoutInMinutes: 1
+      OnTimeoutBehaviour: resume
+      JobsVariableMappings:
+        - name: PreviousJobMessage
+          value: $[ dependencies.ProduceOutput.outputs['SetOutput.Message'] ]
+      Instructions: |
+        The message below should read 'Value from a previous job':
+
+        $(PreviousJobMessage)

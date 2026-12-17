@@ -30,12 +30,29 @@
     default: ''
     displayName: 'Instructions shown to users for manual validation decision'
 
+  - name: JobsVariableMappings
+    type: object
+    default: []
+    displayName: 'Variable groups, templates, and inline variables for the manual verification job'
+
 jobs:
+  - template: /schemas/jobs_variable_mappings.yml
+    parameters:
+      JobsVariableMappings: ${{ parameters.JobsVariableMappings }}
+
   - job: ${{ parameters.JobName }}
     condition: ${{ parameters.Condition }}
     dependsOn: ${{ parameters.DependsOn }}
     pool: server
     displayName: 'Manual Verification'
+    # Entries are validated by /schemas/jobs_variable_mappings.yml (rendered before this job)
+    ${{ if parameters.JobsVariableMappings }}:
+      variables:
+        - ${{ each mapping in parameters.JobsVariableMappings }}:
+            - ${{ if mapping.template }}:
+                - template: ${{ mapping.template }}@self
+            - ${{ if or(mapping.name, mapping.group) }}:
+                - ${{ mapping }}
     steps:
       - template: /tasks/delay.yml
 
