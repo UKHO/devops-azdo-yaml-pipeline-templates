@@ -14,6 +14,21 @@ if (-not $aliasParameters -or $aliasParameters -cne $mainParameters)
   throw "The alias and main template parameter declarations differ."
 }
 
+$parameterNames = @([regex]::Matches($aliasParameters, '(?m)^  - name: (\w+)\s*$') | ForEach-Object { $_.Groups[1].Value })
+$forwarded = @([regex]::Matches($aliasYaml, '(?m)^      (\w+): \$\{\{ parameters\.(\w+) \}\}\s*$'))
+if ($forwarded.Count -ne $parameterNames.Count)
+{
+  throw "The alias must forward every parameter exactly once."
+}
+foreach ($name in $parameterNames)
+{
+  $forwardMatches = @($forwarded | Where-Object { $_.Groups[1].Value -ceq $name -and $_.Groups[2].Value -ceq $name })
+  if ($forwardMatches.Count -ne 1)
+  {
+    throw "The alias must forward parameter '$name' unchanged."
+  }
+}
+
 $validTestCases = @(
   @{
     Description = "PlanOnly with defaults"
@@ -30,6 +45,28 @@ $validTestCases = @(
       TerraformDeploymentConfig = @{ AzDOEnvironmentName = "compile-tests-only"; RunMode = "ApplyOnly" }
     }
     ExpectedYAML = @("TerraformDeployApply_TerraformArtifact")
+  },
+  @{
+    Description = "PlanOnly with custom condition and dependency"
+    Parameters = @{
+      Condition = "failed()"
+      DependsOn = @("PreviousJob")
+      CheckoutAlias = "self"
+      EnvironmentName = "dev"
+      TerraformDeploymentConfig = @{ AzDOEnvironmentName = "compile-tests-only"; RunMode = "PlanOnly" }
+    }
+    ExpectedYAML = @("TerraformDeployPlan_TerraformArtifact", "condition: failed()", "dependsOn:*PreviousJob")
+  },
+  @{
+    Description = "ApplyOnly with custom condition and dependency"
+    Parameters = @{
+      Condition = "failed()"
+      DependsOn = @("PreviousJob")
+      CheckoutAlias = "self"
+      EnvironmentName = "dev"
+      TerraformDeploymentConfig = @{ AzDOEnvironmentName = "compile-tests-only"; RunMode = "ApplyOnly" }
+    }
+    ExpectedYAML = @("TerraformDeployApply_TerraformArtifact", "condition: failed()", "dependsOn:*PreviousJob")
   },
   @{
     Description = "PlanVerifyApply with custom parameters"
