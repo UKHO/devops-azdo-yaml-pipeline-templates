@@ -10,7 +10,7 @@ jobs:
 
       # RelativePathToTerraformFiles: ''             # Relative path from repo root to your terraform files; empty defaults to repo root.
       # TerraformVersion: '1.14.0'                   # Exact terraform version, or 'latest'; wildcards like '1.5.x' are not allowed.
-      # ArtifactName: 'TerraformArtifact'            # Name of the published artifact.
+      # ArtifactName: 'TerraformArtifact'            # Name of the published artifact; also used in the job name, so letters, numbers and underscores only.
       # Pool: ''                                     # Agent pool to run this job on; empty uses the pipeline/stage default pool.
       # DependsOn:                                   # (list) Jobs this job depends on. Defaults to an empty list.
       # Condition: succeeded()                       # Condition controlling whether this job runs.
@@ -44,6 +44,8 @@ jobs:
       #     ServiceConnection: Snyk                  # Required: your Snyk Authentication service connection.
       #     Organization: my-team                    # Required: your Snyk organisation slug or ID.
 ```
+
+The job is named `TerraformBuild_<ArtifactName>`. See [Names Used in Stage and Job Names](../README.md#names-used-in-stage-and-job-names).
 
 ---
 
@@ -212,3 +214,4 @@ jobs:
 - [Terraform Gated Deployment Job](./terraform_gated_deployment.md) – Orchestrates build with deploy
 - [Terraform Pipeline](../pipelines/terraform_pipeline.md) – Complete pipeline using this job
 - [Additional Files Packaging Guide](../pipelines/terraform_pipeline_additional_files_to_package.md) – Detailed guide on file patterns
+- [Names Used in Stage and Job Names](../README.md#names-used-in-stage-and-job-names) – Characters allowed in `ArtifactName`

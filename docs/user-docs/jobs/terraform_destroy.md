@@ -7,7 +7,7 @@ jobs:
   - template: jobs/terraform_destroy.yml
     parameters:
       # Required - no defaults
-      EnvironmentName: dev                          # Environment identifier; used in job naming.
+      EnvironmentName: dev                          # Environment identifier; used in validation error messages.
       TerraformDestroyConfig:                       # Destroy configuration object.
         # Required
         AzDOEnvironmentName: dev-environment        # Azure DevOps environment for deployment association.
@@ -27,7 +27,7 @@ jobs:
       # Optional - shown at their defaults. Uncomment and change a value to override it.
       # TerraformDestroyMode: Plan                  # 'Plan' or 'Destroy' - determines which terraform command runs.
       # TerraformVersion: '1.14.0'                  # Terraform CLI version, or 'latest'; wildcards like '1.5.x' are not allowed.
-      # TerraformArtifactName: 'TerraformArtifact'  # Name of the artifact to download for destroy.
+      # TerraformArtifactName: 'TerraformArtifact'  # Name of the artifact to download for destroy; also used in the job name, so letters, numbers and underscores only.
       # CheckoutAlias: 'AzDOPipelineTemplates'      # Repository alias used to check out this template repo for the plan summary script. Internal usage only.
       # Pool: ''                                    # Agent pool to run this job on; empty uses the pipeline/stage default pool.
       # DependsOn:                                  # (list) Jobs this job depends on.
@@ -35,6 +35,8 @@ jobs:
 ```
 
 `KeyVaultConfig` is not supported for destroy workflows – use `ConfigSources` instead. `VerificationMode` is also not supported here.
+
+The job is named `TerraformDestroy<TerraformDestroyMode>_<TerraformArtifactName>`, for example `TerraformDestroyPlan_TerraformArtifact`. See [Names Used in Stage and Job Names](../README.md#names-used-in-stage-and-job-names).
 
 In `Plan` mode the job saves the destroy plan and publishes a summary of it as the `TerraformPlanSummary` output variable of the `TerraformChangesCheck` step. The gated destroy job shows this summary to approvers. See [Approval Summary](../pipelines/terraform_pipeline_manual_verification.md#approval-summary) for its contents.
 
@@ -119,3 +121,4 @@ jobs:
 - [Terraform Gated Destroy Job](./terraform_gated_destroy.md)
 - [Terraform Build Job](./terraform_build.md)
 - [Terraform Deploy Job](./terraform_deploy.md)
+- [Names Used in Stage and Job Names](../README.md#names-used-in-stage-and-job-names)

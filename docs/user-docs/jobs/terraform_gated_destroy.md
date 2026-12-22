@@ -7,7 +7,7 @@ jobs:
   - template: jobs/terraform_gated_destroy.yml
     parameters:
       # Required - no defaults
-      EnvironmentName: prod                         # Environment identifier; used in generated job names.
+      EnvironmentName: prod                         # Environment identifier; used in validation error messages.
       TerraformDestroyConfig:                       # Destroy configuration object.
         # Required
         AzDOEnvironmentName: production-environment # Azure DevOps environment for deployment association.
@@ -27,7 +27,7 @@ jobs:
 
       # Optional - shown at their defaults. Uncomment and change a value to override it.
       # TerraformVersion: '1.14.0'                  # Terraform CLI version, or 'latest'; wildcards like '1.5.x' are not allowed.
-      # TerraformArtifactName: 'TerraformArtifact'  # Name of artifact from the build stage.
+      # TerraformArtifactName: 'TerraformArtifact'  # Name of artifact from the build stage; also used in the generated job names, so letters, numbers and underscores only.
       # CheckoutAlias: 'AzDOPipelineTemplates'      # Repository alias used to check out this template repo for the plan summary script. Internal usage only.
       # Pool: ''                                    # Agent pool for generated jobs; empty uses the pipeline/stage default pool.
       # DependsOn:                                  # (list) Jobs this orchestrator depends on.
@@ -59,6 +59,8 @@ Manual Verification Job (ManualVerification_{Artifact})  # always created for Pl
    ↓
 Destroy Job (TerraformDestroyDestroy_{Artifact})
 ```
+
+The job names include `TerraformArtifactName`. See [Names Used in Stage and Job Names](../README.md#names-used-in-stage-and-job-names).
 
 ---
 
@@ -155,3 +157,4 @@ jobs:
 - [Manual Verification Job](./manual_verification.md)
 - [Terraform Gated Deployment Job](./terraform_gated_deployment.md)
 - [Terraform Pipeline](../pipelines/terraform_pipeline.md)
+- [Names Used in Stage and Job Names](../README.md#names-used-in-stage-and-job-names)
