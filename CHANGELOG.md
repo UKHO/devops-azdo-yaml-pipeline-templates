@@ -35,6 +35,8 @@ All notable changes to this repository are documented in this file.
 - Check names and their settings are now part of the versioned public API: removing or renaming a check or setting, changing a default, or making a check stricter is a breaking change.
 - Opt-in build checks may now depend on a licensed or internal Azure DevOps extension, listed under Prerequisites on the check's page. You only need that extension if you use the check.
 - Documented how to tell a Terraform plan from an apply or destroy in Azure DevOps Environment history: both are deployments to the same Environment, so use the job name and result. See Reading Environment History in the manual verification flows page.
+- Documented that environment names and Terraform artifact names become part of generated stage and job names, so they may contain only letters, numbers and underscores; other characters such as hyphens make the pipeline fail to compile. See Names Used in Stage and Job Names in the user documentation.
+- Corrected the Terraform deploy, destroy, gated deployment and gated destroy job documentation: `EnvironmentName` is used in validation error messages, not in job names.
 
 ### Fixed
 
