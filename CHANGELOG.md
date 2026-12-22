@@ -6,6 +6,7 @@ All notable changes to this repository are documented in this file.
 
 ### Added
 
+- Added `jobs/terraform_gated_deploy.yml` as an interchangeable alias for `jobs/terraform_gated_deployment.yml`.
 - Added end-to-end test fixtures for the approval-gate plan summary: a deployment and destroy run on random and `terraform_data` resources that shows every summary group and the 10-address cap, and a gated destroy with nothing to destroy.
 - Added an optional `ConfigSources` parameter to `terraform_build` to load Key Vault secrets before Terraform init, including pre-job loading. It defaults to an empty list; build-time access requires an authorised service connection.
 - Added an optional `JobsVariableMappings` list to the `terraform_build` job for variable groups, variable templates from the consuming repository, and inline job variables. It defaults to an empty list; pipeline and stage interfaces are unchanged.

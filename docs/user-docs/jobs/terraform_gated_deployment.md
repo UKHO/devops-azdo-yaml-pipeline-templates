@@ -2,6 +2,8 @@
 
 An orchestrator job template that combines terraform plan, manual verification, and terraform apply jobs into a cohesive deployment workflow, with automatic gate logic based on the configured run mode.
 
+`jobs/terraform_gated_deploy.yml` is an alias for this template, with identical parameters, validation, job names, and output variables. Either name can be used interchangeably.
+
 ```yaml
 jobs:
   - template: jobs/terraform_gated_deployment.yml
@@ -73,6 +75,20 @@ Apply Job
 ---
 
 ## Examples
+
+### Using the Alias
+
+```yaml
+jobs:
+  - template: jobs/terraform_gated_deploy.yml
+    parameters:
+      EnvironmentName: dev
+      TerraformDeploymentConfig:
+        AzDOEnvironmentName: dev-environment
+        RunMode: PlanOnly
+```
+
+**Live example**: [`tests/jobs/terraform_gated_deploy/plan_verify_apply_test.yml`](../../../tests/jobs/terraform_gated_deploy/plan_verify_apply_test.yml)
 
 ### PlanOnly Mode (Feature Branch Validation)
 
