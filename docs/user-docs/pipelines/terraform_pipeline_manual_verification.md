@@ -91,6 +91,28 @@ flowchart TD
     apply-->succeeded
 ```
 
+## Reading Environment History
+
+The plan job and the apply (or destroy) job are both deployment jobs that target the same Azure DevOps Environment (`AzDOEnvironmentName`). So the Environment's deployment history records a successful **plan** as a successful deployment, even though nothing was applied. Grouping history by pipeline and Environment alone can't tell the two apart.
+
+To tell them apart, use the job name in the run:
+
+| Template | Plan job | Job that changes infrastructure |
+| --- | --- | --- |
+| Gated deployment | `TerraformDeployPlan_<artifact>` | `TerraformDeployApply_<artifact>` |
+| Gated destroy | `TerraformDestroyPlan_<artifact>` | `TerraformDestroyDestroy_<artifact>` |
+
+`<artifact>` is the `TerraformArtifactName`. A successful plan job only means the plan succeeded. Check the result of the apply or destroy job to know whether infrastructure was changed.
+
+- `PlanOnly` has no apply or destroy job.
+- In `PlanVerifyApply`, the apply job:
+  - runs after approval, or after a timeout with `VerificationTimeoutBehaviour: resume`
+  - runs without a gate when the plan has changes that the `VerificationMode` doesn't require approval for (for example additions only with `VerifyOnDestroy`)
+  - is skipped when there are no changes, unless `ApplyEvenIfNoChanges` is `true`
+  - is skipped when the gate is rejected, or times out with `VerificationTimeoutBehaviour: reject`
+  - shows as waiting while the gate is pending
+- In `PlanVerifyDestroy`, the destroy job runs only after the gate is approved, or times out with `VerificationTimeoutBehaviour: resume`.
+
 ## Approval Summary
 
 Every manual verification gate created by the gated deployment and gated destroy templates shows a summary of the plan in its approval instructions. The summary is always included and cannot be turned off.
