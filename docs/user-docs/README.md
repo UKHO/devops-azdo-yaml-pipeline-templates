@@ -16,6 +16,22 @@ resources:
       ref: refs/tags/<version>
 ```
 
+## Names Used in Stage and Job Names
+
+Some parameter values become part of the stage and job names that the templates generate. Azure DevOps allows only letters, numbers and underscores (`_`) in stage and job names, so these values must use only those characters:
+
+- `Name` in each `EnvironmentConfigs` entry of the [Terraform Pipeline](./pipelines/terraform_pipeline.md): used in the stage name `Deploy_<Name>_Terraform`.
+- `ArtifactName` in the [Terraform Build Job](./jobs/terraform_build.md): used in the job name `TerraformBuild_<ArtifactName>`.
+- `TerraformArtifactName` in the Terraform deploy, destroy, gated deployment and gated destroy jobs: used in the job names `TerraformDeployPlan_<TerraformArtifactName>`, `TerraformDeployApply_<TerraformArtifactName>`, `TerraformDestroyPlan_<TerraformArtifactName>`, `TerraformDestroyDestroy_<TerraformArtifactName>` and `ManualVerification_<TerraformArtifactName>`.
+
+Hyphens, spaces and dots are the most common cause of problems. For example, use `pre_prod` or `PreProd` instead of `pre-prod`, and `infra_core` instead of `infra-core`. An artifact name on its own may contain hyphens, but here it also becomes part of a job name.
+
+These names are fixed when the pipeline compiles, so an invalid value stops the pipeline before any job starts; it can't cause a failure part-way through a run. Azure DevOps reports the invalid stage or job name.
+
+Generated job names must also be unique within a stage, so give each build or deployment in the same stage its own artifact name.
+
+See [Azure Pipelines naming restrictions](https://learn.microsoft.com/azure/devops/organizations/settings/naming-restrictions#azure-pipelines) for the full rules.
+
 ## 📋 Pipeline Templates
 
 Complete end-to-end pipeline templates for specific use cases.

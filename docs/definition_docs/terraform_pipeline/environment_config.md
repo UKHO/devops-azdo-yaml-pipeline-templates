@@ -6,7 +6,7 @@ The configuration for each environment in the infrastructure pipeline. This obje
 
 ```yaml
 EnvironmentConfigs:
-  - Name: string                      # REQUIRED
+  - Name: string                      # REQUIRED - Letters, numbers and underscores only
     Stage:                            # REQUIRED
       DependsOn: string | list        # REQUIRED - Stage dependencies
       Condition: string               # REQUIRED - Stage condition
@@ -21,7 +21,9 @@ EnvironmentConfigs:
 
 **Description:** The unique name of the environment. This is used to generate stage names and identify the environment throughout the pipeline.
 
-**Example:** `'dev'`, `'staging'`, `'production'`
+The name becomes part of the stage name `Deploy_<Name>_Terraform`, so it may contain only letters, numbers and underscores. Hyphens, spaces and dots make the pipeline fail to compile; for example, use `pre_prod` instead of `pre-prod`. See [Names Used in Stage and Job Names](../../user-docs/README.md#names-used-in-stage-and-job-names).
+
+**Example:** `'dev'`, `'staging'`, `'production'`, `'pre_prod'`
 
 ---
 
@@ -137,3 +139,4 @@ parameters:
 - [Terraform Job Config Documentation](./terraform_job_config.md) - Complete details on `TerraformDeploymentConfig` properties
 - [Terraform Pipeline User Documentation](../../user-docs/pipelines/terraform_pipeline.md) - End-user pipeline documentation
 - [Terraform Gated Deployment Job](../../user-docs/jobs/terraform_gated_deployment.md) - Job that uses EnvironmentConfigs
+- [Names Used in Stage and Job Names](../../user-docs/README.md#names-used-in-stage-and-job-names) - Characters allowed in names
