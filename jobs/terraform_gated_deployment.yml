@@ -1,3 +1,4 @@
+# Keep parameters in sync with the alias /jobs/terraform_gated_deploy.yml.
 parameters:
   - name: Condition
     type: string
