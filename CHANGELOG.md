@@ -26,7 +26,8 @@ All notable changes to this repository are documented in this file.
 ### Changed
 
 - Terraform gated deployment and gated destroy approval instructions now always include a summary of planned resource additions, changes, deletions and replacements; review the full plan in the logs. See Approval Summary in the manual verification flows page.
-- Terraform destroy plans now save the plan and publish a `TerraformPlanSummary` output, so the plan job checks out the template repository. Your template repository resource must be named `AzDOPipelineTemplates`, as already required for deployments.
+- Terraform destroy plans now save the plan and publish a `TerraformPlanSummary` output, so the plan job checks out the template repository through the standard `AzDOPipelineTemplates` alias.
+- Clarified in the user documentation that the `AzDOPipelineTemplates` repository alias is required for all templates; other aliases are not supported.
 - Clarified that `AdditionalFilesToPackage` requires `FilesPattern`, while `SourceDirectory` and `TargetSubdirectoryName` are optional and default to the repository and Terraform artifact roots.
 - Terraform build additional-file copy steps now display the artifact name and target subdirectory instead of the full workspace path.
 - Check names and their settings are now part of the versioned public API: removing or renaming a check or setting, changing a default, or making a check stricter is a breaking change.

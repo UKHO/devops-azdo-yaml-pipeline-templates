@@ -36,7 +36,7 @@ jobs:
 
 `KeyVaultConfig` is not supported for destroy workflows – use `ConfigSources` instead. `VerificationMode` is also not supported here.
 
-In `Plan` mode the job saves the destroy plan and publishes a summary of it as the `TerraformPlanSummary` output variable of the `TerraformChangesCheck` step. The gated destroy job shows this summary to approvers. See [Approval Summary](../pipelines/terraform_pipeline_manual_verification.md#approval-summary) for its contents and the `AzDOPipelineTemplates` repository alias it requires.
+In `Plan` mode the job saves the destroy plan and publishes a summary of it as the `TerraformPlanSummary` output variable of the `TerraformChangesCheck` step. The gated destroy job shows this summary to approvers. See [Approval Summary](../pipelines/terraform_pipeline_manual_verification.md#approval-summary) for its contents.
 
 ---
 

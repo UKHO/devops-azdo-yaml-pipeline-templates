@@ -101,16 +101,6 @@ Every manual verification gate created by the gated deployment and gated destroy
 - Resource addresses are visible to everyone who can see the approval. Addresses can include instance keys (`for_each` keys), so do not put sensitive values in those keys.
 - The apply or destroy job creates a fresh plan. If state or configuration changes after approval, its actions can differ from the summary that was approved.
 
-The summary is produced by a script in this template repository, so the plan job checks out the repository. Your pipeline's repository resource for the templates must use the alias `AzDOPipelineTemplates`:
-
-```yaml
-resources:
-  repositories:
-    - repository: AzDOPipelineTemplates   # This alias is required
-      type: github
-      endpoint: UKHO
-      name: UKHO/devops-azdo-yaml-pipeline-templates
-      ref: refs/tags/<version>
-```
+The summary is produced by a script in this template repository, so the plan job checks it out through the standard `AzDOPipelineTemplates` alias. See [Referencing This Repository](../README.md#-referencing-this-repository).
 
 The `CheckoutAlias` job parameter only exists so this repository's own tests can check out `self`. Consumers do not need to set it.

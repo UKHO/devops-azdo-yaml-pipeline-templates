@@ -70,6 +70,7 @@ jobs:
           JobsVariableMappings:
             - name: TerraformPlanSummary
               value: $[ dependencies.TerraformDestroyPlan_${{ parameters.TerraformArtifactName }}.outputs['TerraformDestroyPlan_${{ parameters.TerraformArtifactName }}.TerraformChangesCheck.TerraformPlanSummary'] ]
+              readonly: true
           Instructions: |
             Please validate the terraform destroy plan is acceptable to execute. Review the full plan in the pipeline logs.
 

@@ -2,6 +2,20 @@
 
 This directory contains comprehensive documentation for Azure DevOps YAML pipeline templates in this repository.
 
+## 🔗 Referencing This Repository
+
+Declare this repository as a template resource with the alias `AzDOPipelineTemplates`, and reference templates with `@AzDOPipelineTemplates`. This alias is required for all templates: they use it to check out this repository for their own scripts. Other aliases are not supported. See [Reference this repository](../../README.md#reference-this-repository).
+
+```yaml
+resources:
+  repositories:
+    - repository: AzDOPipelineTemplates   # Required alias
+      type: github
+      endpoint: UKHO
+      name: UKHO/devops-azdo-yaml-pipeline-templates
+      ref: refs/tags/<version>
+```
+
 ## 📋 Pipeline Templates
 
 Complete end-to-end pipeline templates for specific use cases.
