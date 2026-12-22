@@ -90,6 +90,37 @@ $validTestCases = @(
     ExpectedYaml = @(
       'dependsOn:*PreviousJob'
     )
+  },
+  @{
+    Description = "with inline JobsVariableMappings referenced in instructions"
+    Parameters = @{
+      JobName = "ManualVerification"
+      JobsVariableMappings = @"
+- name: ExampleSummary
+  value: ExampleValue
+"@
+      Instructions = '$(ExampleSummary)'
+    }
+    ExpectedYaml = @(
+      'variables:*ExampleSummary*ExampleValue'
+      'instructions:*$(ExampleSummary)'
+    )
+  },
+  @{
+    Description = "with variable group, template and inline JobsVariableMappings"
+    Parameters = @{
+      JobName = "ManualVerification"
+      JobsVariableMappings = @"
+- group: ExampleVG1
+- template: /tests/pipelines/terraform_pipeline/variables.yml
+- name: Example
+  value: ExampleValue
+"@
+    }
+    ExpectedYaml = @(
+      'variables:*group: ExampleVG1'
+      'name: Example*value: ExampleValue'
+    )
   }
 )
 
@@ -103,6 +134,20 @@ $invalidTestCases = @(
       JobName = '""'
     }
     ErrorMessage = "Job `"`" has an invalid name. Valid names may only contain alphanumeric characters and '_' and may not start with a number."
+  },
+  @{
+    Description = "with JobsVariableMappings as an object instead of a list"
+    Parameters = @{
+      JobsVariableMappings = "{ name: Example, value: ExampleValue }"
+    }
+    ErrorMessage = "Invalid JobsVariableMappings: must be a list of variable mappings. See: docs/definition_docs/shared/jobs_variable_mappings.md"
+  },
+  @{
+    Description = "with an unrecognized JobsVariableMappings entry"
+    Parameters = @{
+      JobsVariableMappings = "- value: ExampleValue"
+    }
+    ErrorMessage = "Invalid JobsVariableMappings: each entry must specify 'template', 'name', or 'group'. See: docs/definition_docs/shared/jobs_variable_mappings.md"
   }
 )
 

@@ -14,6 +14,14 @@ parameters:
     default: ''
     displayName: 'The pool that this job will run on'
 
+  - name: CheckoutAlias
+    type: string
+    default: AzDOPipelineTemplates
+    values:
+      - AzDOPipelineTemplates
+      - self
+    displayName: 'The checkout alias for the template repository, used by the plan summary script (testing purposes)'
+
   - name: TerraformVersion
     type: string
     default: '1.14.0'
@@ -44,6 +52,7 @@ jobs:
       - template: /jobs/terraform_destroy.yml
         parameters:
           TerraformDestroyMode: Plan
+          CheckoutAlias: ${{ parameters.CheckoutAlias }}
           Condition: ${{ parameters.Condition }}
           DependsOn: ${{ parameters.DependsOn }}
           Pool: ${{ parameters.Pool }}
@@ -58,7 +67,14 @@ jobs:
           JobName: ManualVerification_${{ parameters.TerraformArtifactName }}
           Condition: succeeded('TerraformDestroyPlan_${{ parameters.TerraformArtifactName }}')
           DependsOn: TerraformDestroyPlan_${{ parameters.TerraformArtifactName }}
-          Instructions: 'Please validate the terraform destroy plan is acceptable to execute'
+          JobsVariableMappings:
+            - name: TerraformPlanSummary
+              value: $[ dependencies.TerraformDestroyPlan_${{ parameters.TerraformArtifactName }}.outputs['TerraformDestroyPlan_${{ parameters.TerraformArtifactName }}.TerraformChangesCheck.TerraformPlanSummary'] ]
+              readonly: true
+          Instructions: |
+            Please validate the terraform destroy plan is acceptable to execute. Review the full plan in the pipeline logs.
+
+            $(TerraformPlanSummary)
           ${{ if parameters.TerraformDestroyConfig.VerificationTimeoutBehaviour }}:
             OnTimeoutBehaviour: ${{ parameters.TerraformDestroyConfig.VerificationTimeoutBehaviour }}
           ${{ if parameters.TerraformDestroyConfig.VerificationTimeoutInMinutes }}:

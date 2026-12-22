@@ -10,6 +10,7 @@ jobs:
 
       # JobName: 'ManualVerification'       # Name of the job for identification in pipeline logs.
       # Instructions: ''                    # Text displayed to approvers explaining what they are approving.
+      # JobsVariableMappings:               # (list) Variable groups, templates, or inline variables for the job. See JobsVariableMappings below.
       # TimeoutInMinutes: 60                # Minutes to wait for a decision (max 43200 = 30 days).
       # OnTimeoutBehaviour: reject          # Action on timeout: 'reject' (fail) or 'resume' (auto-approve).
       # Condition: succeeded()              # Condition controlling whether this job runs.
@@ -85,6 +86,26 @@ jobs:
 ```
 
 **Live example**: [`tests/jobs/manual_verification/resume_test.yml`](../../../tests/jobs/manual_verification/resume_test.yml) (also see [`double_resume_test.yml`](../../../tests/jobs/manual_verification/double_resume_test.yml) for two gates in one pipeline)
+
+### Instructions with Output from a Previous Job
+
+`JobsVariableMappings` adds variables to the job, so `Instructions` can show values from earlier jobs. Entries follow the [JobsVariableMappings definition](../../definition_docs/shared/jobs_variable_mappings.md) and are validated when the pipeline is queued.
+
+```yaml
+jobs:
+  - template: jobs/manual_verification.yml
+    parameters:
+      DependsOn: ProduceOutput
+      JobsVariableMappings:
+        - name: PreviousJobMessage
+          value: $[ dependencies.ProduceOutput.outputs['SetOutput.Message'] ]
+      Instructions: |
+        Review the message below before approving:
+
+        $(PreviousJobMessage)
+```
+
+**Live example**: [`tests/jobs/manual_verification/jobs_variable_mappings_test.yml`](../../../tests/jobs/manual_verification/jobs_variable_mappings_test.yml)
 
 ---
 

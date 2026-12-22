@@ -61,6 +61,8 @@ $validTestCases = @(
       "TerraformDeployPlan_TerraformArtifact"
       "TerraformDeployApply_TerraformArtifact"
       "ManualVerification_TerraformArtifact"
+      'dependencies.TerraformDeployPlan_TerraformArtifact.outputs?''TerraformDeployPlan_TerraformArtifact.TerraformChangesCheck.TerraformPlanSummary''?'
+      'instructions:*$(TerraformPlanSummary)'
     )
   },
 

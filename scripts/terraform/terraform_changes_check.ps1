@@ -30,6 +30,52 @@ function Write-DebugLog
   }
 }
 
+# Returns the summary group for a resource's planned actions: Add, Change, Destroy, Replace or Other
+function Get-ResourceChangeGroup
+{
+  param([string[]]$Actions)
+
+  if ($Actions -contains "create" -and $Actions -contains "delete") { return "Replace" }
+  if ($Actions -contains "create") { return "Add" }
+  if ($Actions -contains "delete") { return "Destroy" }
+  if ($Actions -contains "update") { return "Change" }
+  return "Other"
+}
+
+# Builds a summary of resource addresses grouped by action, listing at most $MaxAddressesPerGroup per group
+function Get-PlanSummary
+{
+  param(
+    [System.Collections.Specialized.OrderedDictionary]$ResourceGroups,
+    [int]$MaxAddressesPerGroup = 10
+  )
+
+  $summaryLines = foreach ($group in $ResourceGroups.GetEnumerator())
+  {
+    if ($group.Value.Count -gt 0)
+    {
+      $addresses = @($group.Value | Select-Object -First $MaxAddressesPerGroup | ForEach-Object { "  - $_" })
+      if ($group.Value.Count -gt $MaxAddressesPerGroup)
+      {
+        $addresses += "  - and $($group.Value.Count - $MaxAddressesPerGroup) more"
+      }
+      "$($group.Key):`n$($addresses -join "`n")"
+    }
+  }
+
+  if ($summaryLines) { return $summaryLines -join "`n" }
+  return "No resource changes."
+}
+
+# Publishes a multiline value as an output variable, escaping logging-command data
+function Write-MultilineOutputVariable
+{
+  param([string]$Name, [string]$Value)
+
+  $escapedValue = $Value.Replace('%', '%AZP25').Replace("`r", '%0D').Replace("`n", '%0A')
+  Write-Host "##vso[task.setvariable variable=$Name;isoutput=true]$escapedValue"
+}
+
 # Initialize output variables
 $changesNeedManualVerification = $false
 $changesNeedApplying = $false
@@ -66,6 +112,13 @@ Write-DebugLog "Found $($resourceChanges.Count) resource(s) in plan"
 # Filter out no-op changes to find actual changes
 $actualChanges = @()
 $destroyActions = @()
+$resourceGroups = [ordered]@{
+  Add = [System.Collections.Generic.List[string]]::new()
+  Change = [System.Collections.Generic.List[string]]::new()
+  Destroy = [System.Collections.Generic.List[string]]::new()
+  Replace = [System.Collections.Generic.List[string]]::new()
+  Other = [System.Collections.Generic.List[string]]::new()
+}
 
 foreach ($change in $resourceChanges)
 {
@@ -82,10 +135,14 @@ foreach ($change in $resourceChanges)
     {
       $destroyActions += $change.address
     }
+
+    $resourceGroups[(Get-ResourceChangeGroup -Actions $actions)].Add($change.address)
   }
 }
 
 Write-DebugLog "Found $($actualChanges.Count) resource(s) with actual changes"
+
+Write-MultilineOutputVariable -Name "TerraformPlanSummary" -Value (Get-PlanSummary -ResourceGroups $resourceGroups)
 
 # Check if plan has any changes (excluding no-ops)
 if ($actualChanges.Count -eq 0)

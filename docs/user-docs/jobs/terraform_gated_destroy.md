@@ -28,6 +28,7 @@ jobs:
       # Optional - shown at their defaults. Uncomment and change a value to override it.
       # TerraformVersion: '1.14.0'                  # Terraform CLI version, or 'latest'; wildcards like '1.5.x' are not allowed.
       # TerraformArtifactName: 'TerraformArtifact'  # Name of artifact from the build stage.
+      # CheckoutAlias: 'AzDOPipelineTemplates'      # Repository alias used to check out this template repo for the plan summary script. Internal usage only.
       # Pool: ''                                    # Agent pool for generated jobs; empty uses the pipeline/stage default pool.
       # DependsOn:                                  # (list) Jobs this orchestrator depends on.
       # Condition: succeeded()                      # Condition controlling whether this orchestrator runs.
@@ -48,6 +49,8 @@ Based on the `RunMode` configuration, this job creates one to three sub-jobs:
 | `PlanVerifyDestroy` | Yes | Yes (always) | Yes |
 
 The manual verification job for `PlanVerifyDestroy` is **always** inserted – it is never conditional on the plan's detected changes.
+
+The approval instructions include a summary of the planned resource changes. See [Approval Summary](../pipelines/terraform_pipeline_manual_verification.md#approval-summary) for what it shows.
 
 ```text
 Plan Job (TerraformDestroyPlan_{Artifact})

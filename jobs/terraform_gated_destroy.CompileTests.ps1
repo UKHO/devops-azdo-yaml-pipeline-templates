@@ -50,6 +50,8 @@ $validTestCases = @(
       "ManualVerification_TerraformArtifact"
       "TerraformDestroyDestroy_TerraformArtifact"
       "condition: succeeded('ManualVerification_TerraformArtifact')"
+      'dependencies.TerraformDestroyPlan_TerraformArtifact.outputs?''TerraformDestroyPlan_TerraformArtifact.TerraformChangesCheck.TerraformPlanSummary''?'
+      'instructions:*$(TerraformPlanSummary)'
     )
   },
   @{
@@ -66,6 +68,7 @@ $validTestCases = @(
       "TerraformDestroyPlan_InfraArtifact"
       "ManualVerification_InfraArtifact"
       "TerraformDestroyDestroy_InfraArtifact"
+      'dependencies.TerraformDestroyPlan_InfraArtifact.outputs?''TerraformDestroyPlan_InfraArtifact.TerraformChangesCheck.TerraformPlanSummary''?'
     )
   },
   @{

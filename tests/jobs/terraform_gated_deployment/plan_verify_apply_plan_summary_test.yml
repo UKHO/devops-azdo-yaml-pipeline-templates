@@ -1,0 +1,133 @@
+# End-to-end test for the approval-gate plan summary (TerraformPlanSummary).
+#
+# 1. Baseline: ApplyOnly with Phase=baseline resets the state to a known starting point.
+# 2. Update:   PlanVerifyApply with Phase=update. The gate's instructions should show:
+#      Add (12)      terraform_data.added[0] .. [9], then "- and 2 more"
+#      Change (2)    terraform_data.changed["alpha"], terraform_data.changed["beta"]
+#      Destroy (3)   terraform_data.removed[0] .. [2]
+#      Replace (1)   random_string.replaced
+#    random_pet.unchanged is a no-op and must not be listed.
+# 3. Cleanup:  PlanVerifyDestroy removes everything. Its gate should show Destroy (16):
+#    10 addresses, then "- and 6 more".
+#
+# Gates time out after 1 minute and resume, so the run completes without anyone approving.
+
+resources:
+  repositories:
+    - repository: AzDOPipelineTemplates
+      type: github
+      endpoint: UKHO
+      name: UKHO/devops-azdo-yaml-pipeline-templates
+      ref: ${{ variables['Build.SourceBranch'] }} # Build.SourceBranch doesn't work when you click 'Validate' must click the 'Download full YAML' button as it triggers a build
+
+pool:
+  name: 'Mare Nectaris'
+
+trigger: none
+
+variables:
+  - name: terraform_path
+    value: tests/shared_resources/plan_summary_terraform
+    readonly: true
+  - name: baseline_artifact
+    value: plan_summary_baseline
+    readonly: true
+  - name: update_artifact
+    value: plan_summary_update
+    readonly: true
+  - name: destroy_artifact
+    value: plan_summary_destroy
+    readonly: true
+
+pr:
+  branches:
+    include:
+      - main
+  drafts: false
+
+jobs:
+  # Job names (including ManualVerification_<artifact>) are keyed on the artifact name, so each gated
+  # job needs its own artifact built from the same Terraform.
+  - template: jobs/terraform_build.yml@AzDOPipelineTemplates
+    parameters:
+      RelativePathToTerraformFiles: ${{ variables.terraform_path }}
+      ArtifactName: ${{ variables.baseline_artifact }}
+
+  - template: jobs/terraform_build.yml@AzDOPipelineTemplates
+    parameters:
+      RelativePathToTerraformFiles: ${{ variables.terraform_path }}
+      ArtifactName: ${{ variables.update_artifact }}
+
+  - template: jobs/terraform_build.yml@AzDOPipelineTemplates
+    parameters:
+      RelativePathToTerraformFiles: ${{ variables.terraform_path }}
+      ArtifactName: ${{ variables.destroy_artifact }}
+
+  - template: jobs/terraform_gated_deployment.yml@AzDOPipelineTemplates
+    parameters:
+      DependsOn: TerraformBuild_${{ variables.baseline_artifact }}
+      Condition: succeeded('TerraformBuild_${{ variables.baseline_artifact }}')
+      TerraformArtifactName: ${{ variables.baseline_artifact }}
+      EnvironmentName: Discovery
+      TerraformDeploymentConfig:
+        AzureServiceConnection: DevOps Chapter Dev
+        AzDOEnvironmentName: Discovery
+        BackendConfig:
+          resource_group_name: $(TFStateResourceGroupName)
+          storage_account_name: $(TFStateStorageAccountName)
+          container_name: tfstate-devops-azdo-yaml-pipeline-templates
+          key: template_test.$(Build.DefinitionName).tfstate
+        RunMode: 'ApplyOnly'
+        JobsVariableMappings:
+          - group: DevOpsChapterAzureSubscription
+        EnvironmentVariableMappings:
+          TF_VAR_Phase: baseline
+
+  - template: jobs/terraform_gated_deployment.yml@AzDOPipelineTemplates
+    parameters:
+      DependsOn:
+        - TerraformBuild_${{ variables.update_artifact }}
+        - TerraformDeployApply_${{ variables.baseline_artifact }}
+      Condition: and(succeeded('TerraformBuild_${{ variables.update_artifact }}'), succeeded('TerraformDeployApply_${{ variables.baseline_artifact }}'))
+      TerraformArtifactName: ${{ variables.update_artifact }}
+      EnvironmentName: Discovery
+      TerraformDeploymentConfig:
+        AzureServiceConnection: DevOps Chapter Dev
+        AzDOEnvironmentName: Discovery
+        BackendConfig:
+          resource_group_name: $(TFStateResourceGroupName)
+          storage_account_name: $(TFStateStorageAccountName)
+          container_name: tfstate-devops-azdo-yaml-pipeline-templates
+          key: template_test.$(Build.DefinitionName).tfstate
+        RunMode: 'PlanVerifyApply'
+        VerificationMode: 'VerifyOnAny'
+        VerificationTimeoutInMinutes: 1
+        VerificationTimeoutBehaviour: resume
+        JobsVariableMappings:
+          - group: DevOpsChapterAzureSubscription
+        EnvironmentVariableMappings:
+          TF_VAR_Phase: update
+
+  - template: jobs/terraform_gated_destroy.yml@AzDOPipelineTemplates
+    parameters:
+      DependsOn:
+        - TerraformBuild_${{ variables.destroy_artifact }}
+        - TerraformDeployApply_${{ variables.update_artifact }}
+      Condition: and(succeeded('TerraformBuild_${{ variables.destroy_artifact }}'), succeeded('TerraformDeployApply_${{ variables.update_artifact }}'))
+      TerraformArtifactName: ${{ variables.destroy_artifact }}
+      EnvironmentName: Discovery
+      TerraformDestroyConfig:
+        AzureServiceConnection: DevOps Chapter Dev
+        AzDOEnvironmentName: Discovery
+        BackendConfig:
+          resource_group_name: $(TFStateResourceGroupName)
+          storage_account_name: $(TFStateStorageAccountName)
+          container_name: tfstate-devops-azdo-yaml-pipeline-templates
+          key: template_test.$(Build.DefinitionName).tfstate
+        RunMode: 'PlanVerifyDestroy'
+        JobsVariableMappings:
+          - group: DevOpsChapterAzureSubscription
+        EnvironmentVariableMappings:
+          TF_VAR_Phase: update
+        VerificationTimeoutInMinutes: 1
+        VerificationTimeoutBehaviour: resume
