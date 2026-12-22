@@ -8,7 +8,7 @@ jobs:
     parameters:
       # Required - no defaults
       TerraformDeployMode: Plan                        # 'Plan' or 'Apply' - determines which terraform command runs.
-      EnvironmentName: dev                             # Environment identifier; used in job naming and outputs.
+      EnvironmentName: dev                             # Environment identifier; used in validation error messages.
       TerraformDeploymentConfig:                       # Deployment configuration object.
         # Required
         AzDOEnvironmentName: dev-environment           # Azure DevOps environment for deployment association.
@@ -33,7 +33,7 @@ jobs:
 
       # Optional - shown at their defaults. Uncomment and change a value to override it.
       # TerraformVersion: '1.14.0'                     # Terraform CLI version, or 'latest'; wildcards like '1.5.x' are not allowed.
-      # TerraformArtifactName: 'TerraformArtifact'     # Name of artifact to download from the build stage.
+      # TerraformArtifactName: 'TerraformArtifact'     # Name of artifact to download from the build stage; also used in the job name, so letters, numbers and underscores only.
       # Pool: ''                                       # Agent pool to run this job on; empty uses the pipeline/stage default pool.
       # CheckoutAlias: 'AzDOPipelineTemplates'         # Repository alias used to check out this template repo for output/verification scripts. Internal usage only.
       # DependsOn:                                     # (list) Jobs this job depends on.
@@ -41,6 +41,8 @@ jobs:
 ```
 
 `KeyVaultConfig` and `ConfigSources` are mutually exclusive. Use `ConfigSources` for new configurations.
+
+The job is named `TerraformDeploy<TerraformDeployMode>_<TerraformArtifactName>`, for example `TerraformDeployPlan_TerraformArtifact`. See [Names Used in Stage and Job Names](../README.md#names-used-in-stage-and-job-names).
 
 ---
 
@@ -203,3 +205,4 @@ jobs:
 - [Terraform Destroy Job](./terraform_destroy.md)
 - [Terraform Pipeline](../pipelines/terraform_pipeline.md)
 - [Terraform Backend Configuration](https://www.terraform.io/language/settings/backends)
+- [Names Used in Stage and Job Names](../README.md#names-used-in-stage-and-job-names)
