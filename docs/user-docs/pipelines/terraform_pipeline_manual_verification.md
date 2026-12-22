@@ -104,3 +104,5 @@ Every manual verification gate created by the gated deployment and gated destroy
 The summary is produced by a script in this template repository, so the plan job checks it out through the standard `AzDOPipelineTemplates` alias. See [Referencing This Repository](../README.md#-referencing-this-repository).
 
 The `CheckoutAlias` job parameter only exists so this repository's own tests can check out `self`. Consumers do not need to set it.
+
+**Live examples**: [`plan_verify_apply_plan_summary_test.yml`](../../../tests/jobs/terraform_gated_deployment/plan_verify_apply_plan_summary_test.yml) shows every group, the 10-address cap and `for_each` keys on both a deployment gate and a destroy gate. [`plan_verify_destroy_no_changes_test.yml`](../../../tests/jobs/terraform_gated_destroy/plan_verify_destroy_no_changes_test.yml) shows `No resource changes.`
