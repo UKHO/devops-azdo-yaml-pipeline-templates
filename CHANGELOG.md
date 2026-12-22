@@ -6,6 +6,7 @@ All notable changes to this repository are documented in this file.
 
 ### Added
 
+- Added `jobs/terraform_gated_deploy.yml` as an interchangeable alias for `jobs/terraform_gated_deployment.yml`.
 - Added an optional `ConfigSources` parameter to `terraform_build` to load Key Vault secrets before Terraform init, including pre-job loading. It defaults to an empty list; build-time access requires an authorised service connection.
 - Added an optional `JobsVariableMappings` list to the `terraform_build` job for variable groups, variable templates from the consuming repository, and inline job variables. It defaults to an empty list; pipeline and stage interfaces are unchanged.
 - Added end-to-end test fixtures for `terraform_build` `JobsVariableMappings`: variable groups, multiple inline variables, empty list, additional files with checks, two builds with separate mappings, and a build combined with a gated deployment.
