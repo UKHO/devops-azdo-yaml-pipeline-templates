@@ -9,7 +9,7 @@ jobs:
   - template: jobs/terraform_gated_deployment.yml
     parameters:
       # Required - no defaults
-      EnvironmentName: dev                          # Environment identifier; used in generated job names and outputs.
+      EnvironmentName: dev                          # Environment identifier; used in validation error messages.
       TerraformDeploymentConfig:                    # Deployment configuration object.
         # Required
         AzDOEnvironmentName: dev-environment        # Azure DevOps environment for deployment association.
@@ -35,7 +35,7 @@ jobs:
 
       # Optional - shown at their defaults. Uncomment and change a value to override it.
       # TerraformVersion: '1.14.0'                  # Terraform CLI version, or 'latest'; wildcards like '1.5.x' are not allowed.
-      # TerraformArtifactName: 'TerraformArtifact'  # Name of artifact from the build stage.
+      # TerraformArtifactName: 'TerraformArtifact'  # Name of artifact from the build stage; also used in the generated job names, so letters, numbers and underscores only.
       # Pool: ''                                    # Agent pool for generated jobs; empty uses the pipeline/stage default pool.
       # CheckoutAlias: 'AzDOPipelineTemplates'      # Repository alias used to check out this template repo for output/verification scripts. Internal usage only.
       # DependsOn:                                  # (list) Jobs this orchestrator depends on.
@@ -65,12 +65,14 @@ When approval is required, the approval instructions include a summary of the pl
 If the plan detects **no changes**, Manual Verification and Apply are both skipped by default. Set `ApplyEvenIfNoChanges: true` to run Apply anyway (see [Always Applying](#always-applying-applyevenifnochanges)).
 
 ```text
-Plan Job
+Plan Job (TerraformDeployPlan_{Artifact})
    ↓
-Manual Verification Job (conditional)
+Manual Verification Job (ManualVerification_{Artifact})  # conditional
    ↓
-Apply Job
+Apply Job (TerraformDeployApply_{Artifact})
 ```
+
+The job names include `TerraformArtifactName`. See [Names Used in Stage and Job Names](../README.md#names-used-in-stage-and-job-names).
 
 ---
 
@@ -271,3 +273,4 @@ jobs:
 - [Terraform Gated Destroy Job](./terraform_gated_destroy.md)
 - [Terraform Pipeline](../pipelines/terraform_pipeline.md)
 - [Terraform Verification Modes](../pipelines/terraform_pipeline_manual_verification.md)
+- [Names Used in Stage and Job Names](../README.md#names-used-in-stage-and-job-names)
