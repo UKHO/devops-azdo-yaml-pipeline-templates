@@ -102,7 +102,7 @@ To tell them apart, use the job name in the run:
 | Gated deployment | `TerraformDeployPlan_<artifact>` | `TerraformDeployApply_<artifact>` |
 | Gated destroy | `TerraformDestroyPlan_<artifact>` | `TerraformDestroyDestroy_<artifact>` |
 
-`<artifact>` is the `TerraformArtifactName`. A successful plan job only means the plan succeeded. Check the result of the apply or destroy job to know whether infrastructure was changed.
+`<artifact>` is the `TerraformArtifactName`. A successful plan job only means the plan succeeded. Check the result of the apply or destroy job to see whether it ran successfully. A successful apply or destroy can still make no resource changes; inspect its Terraform execution logs to determine what infrastructure changed.
 
 - `PlanOnly` has no apply or destroy job.
 - In `PlanVerifyApply`, the apply job:
