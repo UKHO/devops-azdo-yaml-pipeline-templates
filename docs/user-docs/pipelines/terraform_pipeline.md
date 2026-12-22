@@ -18,7 +18,7 @@ extends:
       # EnvironmentConfigs is the only required parameter - every other value below is shown at its default.
 
       EnvironmentConfigs:                             # (required, list) One entry per environment. See the EnvironmentConfig docs linked below.
-        - Name: dev                                   # Unique environment name.
+        - Name: dev                                   # Unique environment name; used in the stage name, so letters, numbers and underscores only.
           Stage:
             DependsOn: Build_Terraform                # Stage dependency.
             Condition: succeeded()                    # Stage execution condition.
@@ -177,6 +177,8 @@ For packaging extra files or injecting a `required_version` constraint, see the
 
 **Repository resource not found** (`Repository 'AzDOPipelineTemplates' not found`) — ensure the resource is declared with the exact name `AzDOPipelineTemplates`, the GitHub service connection exists, and it has permission to access the template repository.
 
+**Invalid stage name** — the environment `Name` becomes part of the stage name `Deploy_<Name>_Terraform`, so it may contain only letters, numbers and underscores. Replace hyphens, spaces and dots, for example `pre_prod` instead of `pre-prod`. The pipeline fails when it compiles, before any stage runs. See [Names Used in Stage and Job Names](../README.md#names-used-in-stage-and-job-names).
+
 **Manual verification not triggering** — `RunMode` must be `PlanVerifyApply` and `VerificationMode` must be `VerifyOnAny` or `VerifyOnDestroy` (not `VerifyDisabled`); the plan must detect changes and the AzDO Environment must have approvers configured. When no changes are detected the plan succeeds, verification is skipped, and apply is skipped — this is expected. To run apply anyway (e.g. so output variables are always exported), set `ApplyEvenIfNoChanges: true` - see [ApplyEvenIfNoChanges](../../definition_docs/terraform_pipeline/terraform_job_config.md#applyevenifnochanges).
 
 **Output variables unavailable downstream** — outputs are only exported when `RunMode` includes an apply and the names are listed in `OutputVariables`. Reference them with the dependency syntax, for example:
@@ -203,3 +205,4 @@ Use `dependencies.` (same stage) or `stageDependencies.` (later stage), replace 
 - [EnvironmentConfig](../../definition_docs/terraform_pipeline/environment_config.md) – Environment config structure
 - [TerraformDeploymentConfig](../../definition_docs/terraform_pipeline/terraform_job_config.md) – Deployment config structure
 - [Terraform Build Job](../jobs/terraform_build.md) · [Terraform Deploy Job](../jobs/terraform_deploy.md) – Underlying job templates
+- [Names Used in Stage and Job Names](../README.md#names-used-in-stage-and-job-names) – Characters allowed in environment names
