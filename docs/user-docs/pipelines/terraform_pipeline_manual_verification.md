@@ -14,6 +14,8 @@ When `RunMode` is `PlanOnly`, the pipeline terminates after the plan step. When 
 
 If the Terraform `plan` indicates that any resources will be changed (in `PlanVerifyApply` mode), then `VerificationMode` will be checked and the appropriate verification taken; if no resources will be changed then the `apply` will not be called (unless `ApplyEvenIfNoChanges: true` is set, in which case `apply` runs without a gate so output variables are still exported; manual verification is never bypassed when there are changes). If the gate is triggered, then authorised users will need to approve in Azure DevOps in order to move on to the `apply` step. The gate will fail the pipeline if either rejected or times out.
 
+When the gate is triggered, the approval instructions include a [summary of the planned resource changes](#approval-summary).
+
 The template is broken into three jobs:
 
 - plan job (runs only in `PlanVerifyApply` and `PlanOnly` modes)
@@ -88,3 +90,19 @@ flowchart TD
     gate--Plan not approved or timeout-->failed
     apply-->succeeded
 ```
+
+## Approval Summary
+
+Every manual verification gate created by the gated deployment and gated destroy templates shows a summary of the plan in its approval instructions. The summary is always included and cannot be turned off.
+
+- Resource addresses are grouped by action: `Add`, `Change`, `Destroy`, `Replace` and `Other`. Groups with no resources are left out.
+- Each group lists up to 10 addresses, followed by a count of any remaining, for example `- and 4 more`. Review the full plan in the plan job's logs.
+- When the plan has no changes, the summary reads `No resource changes.`
+- Resource addresses are visible to everyone who can see the approval. Addresses can include instance keys (`for_each` keys), so do not put sensitive values in those keys.
+- The apply or destroy job creates a fresh plan. If state or configuration changes after approval, its actions can differ from the summary that was approved.
+
+The summary is produced by a script in this template repository, so the plan job checks it out through the standard `AzDOPipelineTemplates` alias. See [Referencing This Repository](../README.md#-referencing-this-repository).
+
+The `CheckoutAlias` job parameter only exists so this repository's own tests can check out `self`. Consumers do not need to set it.
+
+**Live examples**: [`plan_verify_apply_plan_summary_test.yml`](../../../tests/jobs/terraform_gated_deployment/plan_verify_apply_plan_summary_test.yml) shows every group, the 10-address cap and `for_each` keys on both a deployment gate and a destroy gate. [`plan_verify_destroy_no_changes_test.yml`](../../../tests/jobs/terraform_gated_destroy/plan_verify_destroy_no_changes_test.yml) shows `No resource changes.`

@@ -1,0 +1,33 @@
+# Schema Template: Jobs Variable Mappings
+# Validates a `JobsVariableMappings` list for job templates that add it to their `variables` block.
+# Used by schemas/terraform_build.yml and jobs/manual_verification.yml.
+# Definition: docs/definition_docs/shared/jobs_variable_mappings.md
+#
+# Used at the jobs level, before the job that consumes the list, so it renders nothing when the list is valid.
+
+parameters:
+  - name: JobsVariableMappings
+    type: object
+    default: []
+    displayName: 'List of job variable mappings'
+
+jobs:
+  - ${{ if not(startsWith(convertToJson(parameters.JobsVariableMappings), '[')) }}:
+      - "Invalid JobsVariableMappings: must be a list of variable mappings. See: docs/definition_docs/shared/jobs_variable_mappings.md": "Error"
+  - ${{ else }}:
+      - ${{ each mapping in parameters.JobsVariableMappings }}:
+          - ${{ if not(startsWith(convertToJson(mapping), '{')) }}:
+              - "Invalid JobsVariableMappings: each entry must be an object. See: docs/definition_docs/shared/jobs_variable_mappings.md": "Error"
+          - ${{ elseif or(and(contains(convertToJson(mapping), '"template":'), or(contains(convertToJson(mapping), '"name":'), contains(convertToJson(mapping), '"group":'))), and(contains(convertToJson(mapping), '"name":'), contains(convertToJson(mapping), '"group":'))) }}:
+              - "Invalid JobsVariableMappings: each entry must specify only one of 'template', 'name', or 'group'. See: docs/definition_docs/shared/jobs_variable_mappings.md": "Error"
+          - ${{ elseif contains(convertToJson(mapping), '"template":') }}:
+              - ${{ if or(not(startsWith(convertToJson(mapping.template), '"')), eq(mapping.template, '')) }}:
+                  - "Invalid JobsVariableMappings: 'template' must be a non-empty string. See: docs/definition_docs/shared/jobs_variable_mappings.md": "Error"
+          - ${{ elseif contains(convertToJson(mapping), '"name":') }}:
+              - ${{ if or(not(startsWith(convertToJson(mapping.name), '"')), eq(mapping.name, '')) }}:
+                  - "Invalid JobsVariableMappings: 'name' must be a non-empty string. See: docs/definition_docs/shared/jobs_variable_mappings.md": "Error"
+          - ${{ elseif contains(convertToJson(mapping), '"group":') }}:
+              - ${{ if or(not(startsWith(convertToJson(mapping.group), '"')), eq(mapping.group, '')) }}:
+                  - "Invalid JobsVariableMappings: 'group' must be a non-empty string. See: docs/definition_docs/shared/jobs_variable_mappings.md": "Error"
+          - ${{ else }}:
+              - "Invalid JobsVariableMappings: each entry must specify 'template', 'name', or 'group'. See: docs/definition_docs/shared/jobs_variable_mappings.md": "Error"

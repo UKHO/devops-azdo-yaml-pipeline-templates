@@ -34,6 +34,26 @@ BeforeAll {
 
   $script:verifyPrefix = '##vso[task.setvariable variable=ChangesNeedManualVerification;isoutput=true]'
   $script:applyPrefix = '##vso[task.setvariable variable=ChangesNeedApplying;isoutput=true]'
+  $script:summaryPrefix = '##vso[task.setvariable variable=TerraformPlanSummary;isoutput=true]'
+
+  # Returns the raw (escaped) TerraformPlanSummary logging-command value from the script output
+  function Get-RawPlanSummary
+  {
+    param([string[]] $Output)
+    $lines = @($Output | Where-Object { $_.StartsWith($script:summaryPrefix) })
+    if ($lines.Count -ne 1)
+    {
+      throw "Expected exactly one TerraformPlanSummary command, found $($lines.Count)"
+    }
+    $lines[0].Substring($script:summaryPrefix.Length)
+  }
+
+  # Returns the TerraformPlanSummary value as the agent would store it, reversing logging-command escaping
+  function Get-PlanSummaryValue
+  {
+    param([string[]] $Output)
+    (Get-RawPlanSummary -Output $Output).Replace('%0D', "`r").Replace('%0A', "`n").Replace('%AZP25', '%')
+  }
 }
 
 Describe 'terraform_changes_check.ps1' {
@@ -109,6 +129,99 @@ Describe 'terraform_changes_check.ps1' {
       $output | Should -Contain '  - module.app.item.one[0]'
       $output | Should -Contain '  - item.two["key"]'
       $output | Should -Not -Contain '  - item.kept'
+    }
+  }
+
+  Context 'TerraformPlanSummary output' {
+    It 'is published in <Mode> mode' -ForEach @(
+      @{ Mode = 'VerifyOnAny' }
+      @{ Mode = 'VerifyOnDestroy' }
+      @{ Mode = 'VerifyDisabled' }
+    ) {
+      $output = Invoke-ChangesCheck -Changes @(ConvertTo-ResourceChange -Address 'item.add' -Actions 'create') -Mode $Mode
+
+      Get-PlanSummaryValue -Output $output | Should -BeExactly "Add:`n  - item.add"
+    }
+
+    It 'reads "No resource changes." for a <Name> plan' -ForEach @(
+      @{ Name = 'no-op only'; Changes = @(@{ address = 'item.same'; change = @{ actions = @('no-op') } }) }
+      @{ Name = 'empty'; Changes = @() }
+    ) {
+      $output = Invoke-ChangesCheck -Changes $Changes
+
+      Get-PlanSummaryValue -Output $output | Should -BeExactly 'No resource changes.'
+    }
+
+    It 'groups addresses as Add, Change, Destroy, Replace and Other, in that order, leaving out no-ops' {
+      $changes = @(
+        ConvertTo-ResourceChange -Address 'item.other' -Actions 'read'
+        ConvertTo-ResourceChange -Address 'item.replaced_create_first' -Actions 'create', 'delete'
+        ConvertTo-ResourceChange -Address 'item.removed' -Actions 'delete'
+        ConvertTo-ResourceChange -Address 'item.same' -Actions 'no-op'
+        ConvertTo-ResourceChange -Address 'item.updated' -Actions 'update'
+        ConvertTo-ResourceChange -Address 'item.replaced_delete_first' -Actions 'delete', 'create'
+        ConvertTo-ResourceChange -Address 'item.added' -Actions 'create'
+      )
+
+      $summary = Get-PlanSummaryValue -Output (Invoke-ChangesCheck -Changes $changes)
+
+      $summary | Should -BeExactly (@(
+          'Add:'
+          '  - item.added'
+          'Change:'
+          '  - item.updated'
+          'Destroy:'
+          '  - item.removed'
+          'Replace:'
+          '  - item.replaced_create_first'
+          '  - item.replaced_delete_first'
+          'Other:'
+          '  - item.other'
+        ) -join "`n")
+    }
+
+    It 'leaves out groups with no resources' {
+      $summary = Get-PlanSummaryValue -Output (Invoke-ChangesCheck -Changes @(ConvertTo-ResourceChange -Address 'item.removed' -Actions 'delete'))
+
+      $summary | Should -BeExactly "Destroy:`n  - item.removed"
+    }
+
+    It 'lists <Count> addresses as <Listed> plus "<Overflow>"' -ForEach @(
+      @{ Count = 10; Listed = 10; Overflow = '' }
+      @{ Count = 11; Listed = 10; Overflow = '  - and 1 more' }
+      @{ Count = 25; Listed = 10; Overflow = '  - and 15 more' }
+    ) {
+      $changes = foreach ($index in 1..$Count)
+      {
+        ConvertTo-ResourceChange -Address ('item.add[{0:d2}]' -f $index) -Actions 'create'
+      }
+
+      $lines = (Get-PlanSummaryValue -Output (Invoke-ChangesCheck -Changes $changes)) -split "`n"
+
+      $lines[0] | Should -BeExactly 'Add:'
+      @($lines | Where-Object { $_ -like '  - item.add`[*' }).Count | Should -Be $Listed
+      $lines[$Listed] | Should -BeExactly '  - item.add[10]'
+      if ($Overflow)
+      {
+        $lines[-1] | Should -BeExactly $Overflow
+      }
+      else
+      {
+        $lines.Count | Should -Be ($Listed + 1)
+      }
+    }
+
+    It 'escapes the value so the multiline summary stays on one logging-command line' {
+      $changes = @(
+        ConvertTo-ResourceChange -Address 'item.add["50%"]' -Actions 'create'
+        ConvertTo-ResourceChange -Address 'item.removed' -Actions 'delete'
+      )
+
+      $output = Invoke-ChangesCheck -Changes $changes
+      $raw = Get-RawPlanSummary -Output $output
+
+      $raw | Should -BeExactly 'Add:%0A  - item.add["50%AZP25"]%0ADestroy:%0A  - item.removed'
+      Get-PlanSummaryValue -Output $output | Should -BeExactly "Add:`n  - item.add[`"50%`"]`nDestroy:`n  - item.removed"
     }
   }
 
