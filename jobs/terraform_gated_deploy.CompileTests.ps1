@@ -136,13 +136,14 @@ Run-Tests -YamlPath "jobs/terraform_gated_deploy.yml" -TransformYamlFunction $tr
   -ValidTestCases $validTestCases -InvalidTestCases $invalidTestCases
 
 $requests = @(
-  foreach ($testCase in $validTestCases)
+  foreach ($testCase in @($validTestCases) + @($invalidTestCases))
   {
     @{ YamlContent = (& $transform $aliasYaml); Parameters = $testCase.Parameters }
     @{ YamlContent = (& $transform $mainYaml); Parameters = $testCase.Parameters }
   }
 )
 $results = Invoke-CompileYamlBatch -Requests $requests
+$parityFailures = 0
 for ($i = 0; $i -lt $validTestCases.Count; $i++)
 {
   $aliasResult = $results[2 * $i]
@@ -155,6 +156,35 @@ for ($i = 0; $i -lt $validTestCases.Count; $i++)
     -Kind 'Valid' -TestCase $description -Passed $passed -Message $message
   if (-not $passed)
   {
-    throw "$description : $message"
+    $parityFailures++
   }
+}
+
+for ($i = 0; $i -lt $invalidTestCases.Count; $i++)
+{
+  $index = 2 * ($validTestCases.Count + $i)
+  $aliasResult = $results[$index]
+  $mainResult = $results[$index + 1]
+  $expected = $invalidTestCases[$i].ErrorMessage
+  $passed = $aliasResult.success -eq $false -and $aliasResult.error.statusCode -eq 400
+  $passed = $passed -and $mainResult.success -eq $false -and $mainResult.error.statusCode -eq 400
+  $passed = $passed -and $null -ne $aliasResult.error.apiMessage -and $null -ne $mainResult.error.apiMessage
+  if ($passed)
+  {
+    $passed = $aliasResult.error.apiMessage.IndexOf($expected, [System.StringComparison]::OrdinalIgnoreCase) -ge 0
+    $passed = $passed -and $mainResult.error.apiMessage.IndexOf($expected, [System.StringComparison]::OrdinalIgnoreCase) -ge 0
+  }
+  $description = "Validation matches main template: $( $invalidTestCases[$i].Description )"
+  $message = if ($passed) { "" } else { "Both templates must reject the input with the expected error: $expected" }
+  New-CompileTestResult -File $PSCommandPath -Template "jobs/terraform_gated_deploy.yml" `
+    -Kind 'Invalid' -TestCase $description -Passed $passed -Message $message
+  if (-not $passed)
+  {
+    $parityFailures++
+  }
+}
+
+if ($parityFailures -gt 0)
+{
+  throw "Alias parity checks failed for $parityFailures test case(s)."
 }
