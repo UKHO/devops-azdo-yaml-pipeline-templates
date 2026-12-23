@@ -166,12 +166,88 @@ function script:Test-ErrorMessageMatch
   return $ApiMessage.IndexOf($ExpectedMessage, [System.StringComparison]::OrdinalIgnoreCase) -ge 0
 }
 
+function script:Get-YamlScopeBlocks
+{
+  # Returns the text of every block whose header line matches $Scope. A header is a line such as
+  # "- job: Name", "- deployment: Name" or "- stage: Name"; the leading "- " is ignored when matching
+  # and $Scope is a wildcard pattern (for example 'deployment: TerraformDeployPlan_*'). A block runs from
+  # its header to the line before the next non-blank line indented no deeper than the header, so it
+  # stops at the next sibling job or stage and never includes content from other jobs.
+  param(
+    [string]$FinalYaml,
+    [string]$Scope
+  )
+  $lines = $FinalYaml -split "\r?\n"
+  $blocks = @()
+  for ($i = 0; $i -lt $lines.Count; $i++)
+  {
+    $header = $lines[$i] -replace '^\s*(-\s+)?', ''
+    if ($lines[$i] -notmatch '^\s*-?\s*\S' -or $header -notlike $Scope)
+    {
+      continue
+    }
+    $indent = $lines[$i].Length - $lines[$i].TrimStart().Length
+    $end = $i + 1
+    while ($end -lt $lines.Count -and ($lines[$end].Trim() -eq '' -or ($lines[$end].Length - $lines[$end].TrimStart().Length) -gt $indent))
+    {
+      $end++
+    }
+    $blocks += ($lines[$i..($end - 1)] -join "`n")
+  }
+  return $blocks
+}
+
+function script:Get-YamlAssertionFailures
+{
+  # ExpectedYaml and UnexpectedYaml are wildcard patterns. They are matched against the whole compiled
+  # document unless the case sets ExpectedYamlScope, in which case they are matched against each block
+  # selected by that scope only. Returns one message per failed assertion.
+  param(
+    [string]$FinalYaml,
+    [hashtable]$TestCase
+  )
+  $failures = @()
+  $targets = @{ 'the compiled YAML' = $FinalYaml }
+  if (-not [string]::IsNullOrWhiteSpace($TestCase.ExpectedYamlScope))
+  {
+    $scope = $TestCase.ExpectedYamlScope
+    $blocks = @(script:Get-YamlScopeBlocks -FinalYaml $FinalYaml -Scope $scope)
+    if ($blocks.Count -eq 0)
+    {
+      return @("No job or stage header matched ExpectedYamlScope '$scope'.")
+    }
+    $targets = [ordered]@{}
+    for ($i = 0; $i -lt $blocks.Count; $i++)
+    {
+      $targets["block $( $i + 1 ) of '$scope'"] = $blocks[$i]
+    }
+  }
+  foreach ($name in $targets.Keys)
+  {
+    foreach ($pattern in @($TestCase.ExpectedYaml))
+    {
+      if ($null -ne $pattern -and $targets[$name] -notlike "*$pattern*")
+      {
+        $failures += "Expected '$pattern' in $name but it was not found."
+      }
+    }
+    foreach ($pattern in @($TestCase.UnexpectedYaml))
+    {
+      if ($null -ne $pattern -and $targets[$name] -like "*$pattern*")
+      {
+        $failures += "Unexpected '$pattern' was found in $name."
+      }
+    }
+  }
+  return $failures
+}
+
 function script:Get-ValidPassCriteriaFunction
 {
   return {
     $hasValidId = $null -ne $result.id -and $result.id -eq -1
     $hasFinalYaml = $null -ne $result.finalYaml
-    $expectedYamlFound = $null -eq $testCase.ExpectedYaml -or @($testCase.ExpectedYaml | Where-Object { $result.finalYaml -notlike "*$_*" }).Count -eq 0
+    $expectedYamlFound = $null -ne $result.finalYaml -and @(script:Get-YamlAssertionFailures -FinalYaml $result.finalYaml -TestCase $testCase).Count -eq 0
     return ($hasValidId -and $hasFinalYaml -and $expectedYamlFound)
   }
 }
@@ -190,7 +266,8 @@ function script:Get-ValidErrorMessageFunction
     }
     else
     {
-      return "Final YAML did not contain expected content:  $( $testCase.ExpectedYaml -join ", " )`nActual content: $( $result.finalYaml )"
+      $failures = @(script:Get-YamlAssertionFailures -FinalYaml $result.finalYaml -TestCase $testCase)
+      return "Final YAML assertions failed:`n  - $( $failures -join "`n  - " )`nActual content: $( $result.finalYaml )"
     }
   }
 }

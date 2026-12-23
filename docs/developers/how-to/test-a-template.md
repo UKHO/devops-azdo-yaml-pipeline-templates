@@ -181,6 +181,10 @@ How values are matched:
 | --- | --- |
 | `ErrorMessage` | **Literal**, case-insensitive substring of the Azure DevOps error message. `*`, `?`, `[` and `]` have no special meaning. |
 | `ExpectedYaml` | **Wildcard** (`-like "*<value>*"`). `*` matches any text, including line breaks, so `'inputs:*TerraformVersion:**1.14.0'` spans lines. `?`, `[` and `]` are also pattern characters: avoid them, or escape them with a backtick. |
+| `ExpectedYamlScope` | Optional, **wildcard** matched against a job or stage header line without its leading `- `, for example `'deployment: TerraformDeployPlan_*'`. When set, `ExpectedYaml` and `UnexpectedYaml` are matched only inside that block, which ends at the next line indented no deeper than the header (the next sibling job or stage). The case fails if no header matches; if several match, every block must satisfy the patterns. |
+| `UnexpectedYaml` | Optional, **wildcard** like `ExpectedYaml`, but the case fails if any pattern is found. Whole document unless `ExpectedYamlScope` is set. |
+
+Without `ExpectedYamlScope`, a `*` between two `ExpectedYaml` parts can be satisfied by content in a different job. Use the scope, with `UnexpectedYaml` where needed, to assert that a mapping is in one job and absent from another, for example `ExpectedYamlScope = 'job: ManualVerification_*'` with `UnexpectedYaml = @('group: X')`. Scoping is opt-in; existing cases are unchanged.
 
 ### Writing an `ErrorMessage`
 
