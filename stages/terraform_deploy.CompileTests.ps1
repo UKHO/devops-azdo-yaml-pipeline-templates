@@ -52,6 +52,33 @@ $validTestCases = @(
       "inputs:*TerraformVersion:* 1.6.0"
       "InfraArtifact"
     )
+  },
+  @{
+    # The stage passes TerraformDeploymentConfig through unchanged, so the mappings must reach
+    # every deployment job. Inline mappings use [ordered] so 'name' is serialised before 'value'.
+    Description = "JobsVariableMappings are passed through to the plan and apply jobs, in order"
+    Parameters = @{
+      EnvironmentConfig = @{
+        Name = "dev"
+        Stage = @{
+          DependsOn = @("Build_Terraform")
+          Condition = "succeeded('Build_Terraform')"
+        }
+        TerraformDeploymentConfig = @{
+          AzDOEnvironmentName = "compile-tests-only"
+          RunMode = "PlanVerifyApply"
+          VerificationMode = "VerifyOnAny"
+          JobsVariableMappings = @(
+            @{ group = "CommonVariables" }
+            @{ template = "/tests/pipelines/terraform_pipeline/variables.yml" }
+            [ordered]@{ name = "StageExample"; value = "StageValue" }
+          )
+        }
+      }
+    }
+    ExpectedYaml = @(
+      "deployment: TerraformDeployPlan_TerraformArtifact*group: CommonVariables*name: TemplateTest*value: ThisIsATemplateVariable*name: StageExample*value: StageValue*deployment: TerraformDeployApply_TerraformArtifact*group: CommonVariables*name: TemplateTest*value: ThisIsATemplateVariable*name: StageExample*value: StageValue"
+    )
   }
 )
 

@@ -318,6 +318,34 @@ $validTestCases = @(
     ExpectedYAML = @(
       "dependsOn:*PreviousJob"
     )
+  },
+
+  # ========================================================================
+  # JOBS VARIABLE MAPPINGS TESTS
+  # ========================================================================
+
+  @{
+    # Mappings must reach both the plan and the apply jobs, in order. The manual verification
+    # job gets its own TerraformPlanSummary mapping, not the consumer's.
+    # The job template adds '@self' to template mappings; the leading '/' resolves from the repository root.
+    # Inline mappings use [ordered] so 'name' is serialised before 'value'.
+    Description = "PlanVerifyApply passes mixed JobsVariableMappings to the plan and apply jobs, in order"
+    Parameters = @{
+      EnvironmentName = "staging"
+      TerraformDeploymentConfig = @{
+        AzDOEnvironmentName = "compile-tests-only"
+        RunMode = "PlanVerifyApply"
+        VerificationMode = "VerifyOnAny"
+        JobsVariableMappings = @(
+          @{ group = "CommonVariables" }
+          @{ template = "/tests/pipelines/terraform_pipeline/variables.yml" }
+          [ordered]@{ name = "DeployExample"; value = "DeployValue" }
+        )
+      }
+    }
+    ExpectedYAML = @(
+      "deployment: TerraformDeployPlan_TerraformArtifact*group: CommonVariables*name: TemplateTest*value: ThisIsATemplateVariable*name: DeployExample*value: DeployValue*job: ManualVerification_TerraformArtifact*name: TerraformPlanSummary*deployment: TerraformDeployApply_TerraformArtifact*group: CommonVariables*name: TemplateTest*value: ThisIsATemplateVariable*name: DeployExample*value: DeployValue"
+    )
   }
 )
 
