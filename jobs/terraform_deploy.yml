@@ -116,12 +116,10 @@ jobs:
         value: $(Pipeline.Workspace)/$(CheckoutPath)/scripts
         readonly: true
 
-      - ${{ if parameters.TerraformDeploymentConfig.JobsVariableMappings }}: # Only run validation if the optional parameter is present
-          - ${{ each mapping in parameters.TerraformDeploymentConfig.JobsVariableMappings }}:
-              - ${{ if mapping.template }}:
-                  - template: ${{ mapping.template }}@self
-              - ${{ if or(mapping.name, mapping.group) }}:
-                  - ${{ mapping }}
+      - ${{ if parameters.TerraformDeploymentConfig.JobsVariableMappings }}: # Only add the mappings if the optional parameter is present
+          - template: /utils/jobs_variable_mappings.yml
+            parameters:
+              JobsVariableMappings: ${{ parameters.TerraformDeploymentConfig.JobsVariableMappings }}
     strategy:
       runOnce:
         deploy:

@@ -48,11 +48,9 @@ jobs:
     # Entries are validated by /schemas/jobs_variable_mappings.yml (rendered before this job)
     ${{ if parameters.JobsVariableMappings }}:
       variables:
-        - ${{ each mapping in parameters.JobsVariableMappings }}:
-            - ${{ if mapping.template }}:
-                - template: ${{ mapping.template }}@self
-            - ${{ if or(mapping.name, mapping.group) }}:
-                - ${{ mapping }}
+        - template: /utils/jobs_variable_mappings.yml
+          parameters:
+            JobsVariableMappings: ${{ parameters.JobsVariableMappings }}
     steps:
       - template: /tasks/delay.yml
 

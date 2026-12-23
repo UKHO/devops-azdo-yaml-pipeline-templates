@@ -107,11 +107,9 @@ jobs:
         readonly: true
 
       - ${{ if parameters.TerraformDestroyConfig.JobsVariableMappings }}:
-          - ${{ each mapping in parameters.TerraformDestroyConfig.JobsVariableMappings }}:
-              - ${{ if mapping.template }}:
-                  - template: ${{ mapping.template }}@self
-              - ${{ if or(mapping.name, mapping.group) }}:
-                  - ${{ mapping }}
+          - template: /utils/jobs_variable_mappings.yml
+            parameters:
+              JobsVariableMappings: ${{ parameters.TerraformDestroyConfig.JobsVariableMappings }}
     strategy:
       runOnce:
         deploy:
