@@ -173,7 +173,7 @@ For detailed field documentation, see [ConfigSources Definition](../shared/confi
 
 **Type:** `object` · **Optional**
 
-List of variable mappings (variable groups, templates, or inline variables) added to the deployment job's variables block.
+List of variable mappings (variable groups, templates, or inline variables) added to the deployment job's variables block. Validated as described in [JobsVariableMappings](../shared/jobs_variable_mappings.md).
 
 ```yaml
 JobsVariableMappings:
@@ -425,7 +425,7 @@ Ordered list of configuration sources used before Terraform execution. Supports 
 
 **Type:** `object` · **Optional**
 
-Variable groups, templates, or inline variable mappings added to the job variables block.
+Variable groups, templates, or inline variable mappings added to the job variables block. Validated as described in [JobsVariableMappings](../shared/jobs_variable_mappings.md).
 
 #### EnvironmentVariableMappings
 
