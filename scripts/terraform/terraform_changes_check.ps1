@@ -1,3 +1,25 @@
+<#
+.SYNOPSIS
+  Decides whether a Terraform plan needs manual verification and applying.
+
+.DESCRIPTION
+  Reads the JSON written by 'terraform show -json' for a saved plan and writes these output variables:
+  - ChangesNeedApplying: True when the plan has any change other than no-op.
+  - ChangesNeedManualVerification: True when VerificationMode requires approval for the changes found.
+  - TerraformPlanSummary: the changed resource addresses grouped as Add, Change, Destroy, Replace and Other.
+
+  Fails if the plan file cannot be read or is not valid JSON.
+
+.PARAMETER VerificationMode
+  VerifyOnDestroy, VerifyOnAny or VerifyDisabled.
+
+.PARAMETER TerraformPlannedChangesFilePath
+  Path to the JSON written by 'terraform show -json' for the saved plan.
+
+.EXAMPLE
+  ./terraform_changes_check.ps1 -VerificationMode VerifyOnDestroy -TerraformPlannedChangesFilePath ./plan.json
+#>
+[CmdletBinding()]
 param (
   [Parameter(Mandatory,
     HelpMessage = "Specify the verification mode, whether to verify on destroy actions, any changes, or disable verification.")]
@@ -110,8 +132,8 @@ $resourceChanges = $terraformPlanJson.resource_changes
 Write-DebugLog "Found $($resourceChanges.Count) resource(s) in plan"
 
 # Filter out no-op changes to find actual changes
-$actualChanges = @()
-$destroyActions = @()
+$actualChanges = [System.Collections.Generic.List[object]]::new()
+$destroyActions = [System.Collections.Generic.List[string]]::new()
 $resourceGroups = [ordered]@{
   Add = [System.Collections.Generic.List[string]]::new()
   Change = [System.Collections.Generic.List[string]]::new()
@@ -128,12 +150,12 @@ foreach ($change in $resourceChanges)
   # Only consider non-no-op actions
   if ($actions -notcontains "no-op" -or $actions.Count -gt 1)
   {
-    $actualChanges += $change
+    $actualChanges.Add($change)
 
     # Check for destroy actions
     if ($actions -contains "delete")
     {
-      $destroyActions += $change.address
+      $destroyActions.Add($change.address)
     }
 
     $resourceGroups[(Get-ResourceChangeGroup -Actions $actions)].Add($change.address)

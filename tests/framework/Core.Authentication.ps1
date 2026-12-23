@@ -63,22 +63,33 @@ function Get-AccessToken
   }
 
   Write-Verbose "Retrieving access token from Azure CLI logged-in context..."
-  try
+  # Keep stderr so the Azure CLI's own error can be reported if the call fails
+  $cliOutput = az account get-access-token --output json 2>&1
+  $exitCode = $LASTEXITCODE
+  $standardError = @($cliOutput | Where-Object { $_ -is [System.Management.Automation.ErrorRecord] } | ForEach-Object { $_.ToString() })
+  $json = @($cliOutput | Where-Object { $_ -isnot [System.Management.Automation.ErrorRecord] })
+
+  $token = $null
+  if ($exitCode -eq 0 -and $json)
   {
-    $json = az account get-access-token --output json 2> $null
-    if ($LASTEXITCODE -ne 0 -or -not $json)
+    try
     {
-      throw "Failed to retrieve access token from Azure CLI"
+      $token = ($json -join "`n") | ConvertFrom-Json -ErrorAction Stop
     }
-    $token = ($json -join "`n") | ConvertFrom-Json
-    if (-not $token.accessToken)
+    catch
     {
-      throw "Failed to retrieve access token from Azure CLI"
+      $standardError += "Could not parse the Azure CLI output: $( $_.Exception.Message )"
     }
   }
-  catch
+
+  if (-not $token.accessToken)
   {
-    throw "Unable to get access token from Azure CLI. Ensure you are logged in with 'az login' and have the required permissions."
+    $details = ($standardError -join ' ').Trim()
+    if (-not $details)
+    {
+      $details = "Azure CLI exited with code $exitCode."
+    }
+    throw "Unable to get access token from Azure CLI. Ensure you are logged in with 'az login' and have the required permissions. Azure CLI error: $details"
   }
 
   $global:AzDOCompileTestTokenCache = $token
@@ -111,7 +122,11 @@ function Invoke-AutoSignIn
     {
       Write-Host "  -> Not signed in, attempting signin.." -ForegroundColor Cyan
       Write-Verbose "User not signed in, initiating interactive sign-in..."
-      az login | Out-Null
+      az login --output none
+      if ($LASTEXITCODE -ne 0)
+      {
+        throw "az login failed with exit code $LASTEXITCODE"
+      }
       Write-Verbose "Successfully signed in to Azure"
       Write-Host "  [OK] Signed in successfully" -ForegroundColor Green
     }

@@ -1,3 +1,25 @@
+<#
+.SYNOPSIS
+  Exports Terraform outputs as Azure DevOps output variables.
+
+.DESCRIPTION
+  Reads the JSON written by 'terraform output -json' and, for each requested output, writes a
+  task.setvariable logging command with isoutput=true. Outputs marked sensitive are exported
+  with issecret=true and their values are not written anywhere else in the log.
+
+  Fails if the file cannot be read, is empty or is not valid JSON, or if a requested output
+  is missing.
+
+.PARAMETER OutputVariablesToExport
+  Names of the Terraform outputs to export.
+
+.PARAMETER OutputFileName
+  Path to the JSON file written by 'terraform output -json'.
+
+.EXAMPLE
+  ./terraform_export_outputs.ps1 -OutputVariablesToExport resource_group_name, app_service_url -OutputFileName ./output.json
+#>
+[CmdletBinding()]
 param (
   [Parameter(Mandatory,
     HelpMessage = "Specify the Terraform output variables to export, separated by spaces.")]
@@ -13,9 +35,9 @@ param (
   [string] $OutputFileName
 )
 
-Write-Host "Starting $( $MyInvocation.MyCommand.Name ) script"
+$ErrorActionPreference = 'Stop'
 
-$OutputFileContent
+Write-Host "Starting $( $MyInvocation.MyCommand.Name ) script"
 
 # Read the entire file as a single string to preserve JSON structure
 try
@@ -39,7 +61,7 @@ if ( [string]::IsNullOrWhiteSpace($outputFileContent))
 # Parse JSON with better error handling
 try
 {
-  $terraformOutputVariables = $outputFileContent | ConvertFrom-Json
+  $terraformOutputVariables = $outputFileContent | ConvertFrom-Json -ErrorAction Stop
 }
 catch
 {
@@ -77,9 +99,9 @@ foreach ($outputVariableToExport in $OutputVariablesToExport)
   }
   else
   {
-    Write-Host "##[error]Cannot find variable '$outputVariableToExport' inside of '$OutputFileName'"
-    Write-Host "Script failed: missing variable."
-    throw
+    $message = "Cannot find variable '$outputVariableToExport' inside of '$OutputFileName'"
+    Write-Host "##[error]$message"
+    throw $message
   }
 }
 
