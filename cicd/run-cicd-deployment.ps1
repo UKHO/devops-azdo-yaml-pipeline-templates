@@ -1,4 +1,4 @@
-#Requires -Version 5.1
+#Requires -Version 7.0
 <#
 .SYNOPSIS
     Runs the complete CI/CD deployment pipeline for the CICD folder.
@@ -7,9 +7,12 @@
     This script performs the following operations:
     1. Authenticates to Azure
     2. Initializes Terraform with backend configuration
-    3. Validates and formats the Terraform code
+    3. Validates the Terraform code and checks its formatting
     4. Plans the Terraform deployment
-    5. Applies the Terraform changes
+    5. Asks for confirmation of the plan
+    6. Applies the Terraform changes
+
+    The script stops as soon as any az or terraform command fails.
 
 .PARAMETER TenantId
     The Azure tenant ID to authenticate against.
@@ -18,25 +21,36 @@
     The Azure Subscription ID to find the backend state file.
 
 .EXAMPLE
-    .\run-cicd-deployment.ps1
-
+    ./run-cicd-deployment.ps1 -TenantId <tenant-guid> -SubscriptionId <subscription-guid>
 #>
-
+[CmdletBinding()]
 param(
-  [Parameter(Mandatory = $true)]
-  [guid]$TenantId,
+  [Parameter(Mandatory)]
+  [guid] $TenantId,
 
-  [Parameter(Mandatory = $true)]
-  [guid]$SubscriptionId
+  [Parameter(Mandatory)]
+  [guid] $SubscriptionId
 )
 
-# Set strict error handling
-$ErrorActionPreference = "Stop"
-$VerbosePreference = "Continue"
+$ErrorActionPreference = 'Stop'
 
-# Get the script directory
-$scriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
-Set-Location $scriptDir
+# Native commands such as az and terraform ignore $ErrorActionPreference, so check their exit code
+function Assert-LastExitCode
+{
+  [CmdletBinding()]
+  param(
+    [Parameter(Mandatory)]
+    [string] $Command
+  )
+
+  if ($LASTEXITCODE -ne 0)
+  {
+    throw "'$Command' failed with exit code $LASTEXITCODE."
+  }
+}
+
+$scriptDir = $PSScriptRoot
+Set-Location -Path $scriptDir
 Write-Host "======================================" -ForegroundColor Cyan
 Write-Host "Current Directory: $( Get-Location )" -ForegroundColor Cyan
 Write-Host "======================================" -ForegroundColor Cyan
@@ -45,23 +59,14 @@ Write-Host "======================================" -ForegroundColor Cyan
 Write-Host ""
 
 # Step 1: Azure Authentication
+Write-Host "[1/6] Authenticating to Azure..." -ForegroundColor Green
 Write-Host "Checking for existing Azure token..."
-$existingToken = $null
-try
-{
-  # Try to get an existing token without logging in
-  $existingToken = az account get-access-token --resource "https://storage.azure.com/" 2> $null
-}
-catch
-{
-  # No existing token
-  $existingToken = $null
-}
-
-if (-not $existingToken)
+az account get-access-token --resource "https://storage.azure.com/" --output none 2> $null
+if ($LASTEXITCODE -ne 0)
 {
   Write-Host "No valid token found. Logging in to tenant: $TenantId"
-  az login --tenant $TenantId
+  az login --tenant $TenantId --output none
+  Assert-LastExitCode -Command 'az login'
 }
 else
 {
@@ -69,10 +74,12 @@ else
 }
 
 Write-Host "Verifying access token for Azure Storage..."
-az account get-access-token --resource "https://storage.azure.com/" | Out-Null
+az account get-access-token --resource "https://storage.azure.com/" --output none
+Assert-LastExitCode -Command 'az account get-access-token'
 
 Write-Host "Displaying current account..."
 az account show --output table
+Assert-LastExitCode -Command 'az account show'
 
 Write-Host "[OK] Azure authentication successful" -ForegroundColor Green
 Write-Host ""
@@ -87,36 +94,42 @@ terraform init -migrate-state `
   -backend-config="resource_group_name=DevOps Chapter Dev" `
   -backend-config="subscription_id=$SubscriptionId" `
   -backend-config="use_azuread_auth=true"
+Assert-LastExitCode -Command 'terraform init'
 
 Write-Host "[OK] Terraform initialization successful" -ForegroundColor Green
 Write-Host ""
 
 # Step 3: Validation and Formatting
-
-Write-Host "[3/6] Validating and formatting Terraform code..." -ForegroundColor Green
+Write-Host "[3/6] Validating Terraform code and checking its formatting..." -ForegroundColor Green
 
 Write-Host "Running terraform validate..."
 terraform validate
+Assert-LastExitCode -Command 'terraform validate'
 
-Write-Host "Running terraform fmt..."
-terraform fmt
+# Check formatting only; rewriting files part-way through a deployment would deploy unreviewed changes
+Write-Host "Running terraform fmt -check..."
+terraform fmt -check -diff
+Assert-LastExitCode -Command "terraform fmt -check (run 'terraform fmt' in cicd/ to fix)"
 
-Write-Host "[OK] Validation and formatting successful" -ForegroundColor Green
+Write-Host "[OK] Validation and formatting check successful" -ForegroundColor Green
 Write-Host ""
 
 # Step 4: Terraform Plan
 Write-Host "[4/6] Planning Terraform deployment..." -ForegroundColor Green
 
-Write-Host "Running terraform plan..." -ForegroundColor Green
-Write-Host "Current Location: $( Get-Location )"
-Get-ChildItem | Write-Host
-Write-Host "terraform plan -var-file=`"$scriptDir\ukho.tfvars`" -out tfplan"
-terraform plan -var-file="$scriptDir\ukho.tfvars" -out tfplan
+# Remove any earlier plan, so a failed plan can never lead to applying a stale one
+$planFile = Join-Path -Path $scriptDir -ChildPath 'tfplan'
+Remove-Item -LiteralPath $planFile -ErrorAction SilentlyContinue
+
+$varFile = Join-Path -Path $scriptDir -ChildPath 'ukho.tfvars'
+Write-Host "Running terraform plan -var-file=`"$varFile`" -out=`"$planFile`""
+terraform plan -var-file="$varFile" -out="$planFile"
+Assert-LastExitCode -Command 'terraform plan'
+
 Write-Host "[OK] Terraform plan successful" -ForegroundColor Green
 Write-Host ""
 
-# Step 5: Validation of Plan
-
+# Step 5: Confirmation of Plan
 Write-Host "[5/6] Confirmation..." -ForegroundColor Green
 $confirmation = Read-Host -Prompt "Are you happy with the plan? (yes to continue)"
 if ($confirmation -ne "yes")
@@ -127,19 +140,19 @@ if ($confirmation -ne "yes")
 
 # Step 6: Terraform Apply
 Write-Host "[6/6] Applying Terraform changes..." -ForegroundColor Green
-Write-Host "Running terraform apply..."
-if (Test-Path -Path 'tfplan')
+if (-not (Test-Path -LiteralPath $planFile -PathType Leaf))
 {
-  terraform apply "tfplan"
-  Write-Host "[OK] Terraform apply successful" -ForegroundColor Green
-  Write-Host ""
-}
-else
-{
-  Write-Host "[ERROR] Terraform plan file 'tfplan' not found." -ForegroundColor Red
+  Write-Host "[ERROR] Terraform plan file '$planFile' not found." -ForegroundColor Red
   Write-Host "    Ensure a plan has been created." -ForegroundColor Red
   exit 1
 }
+
+Write-Host "Running terraform apply..."
+terraform apply "$planFile"
+Assert-LastExitCode -Command 'terraform apply'
+
+Write-Host "[OK] Terraform apply successful" -ForegroundColor Green
+Write-Host ""
 Write-Host "======================================" -ForegroundColor Cyan
 Write-Host "[OK] CI/CD Deployment Complete!" -ForegroundColor Cyan
 Write-Host "======================================" -ForegroundColor Cyan

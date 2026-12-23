@@ -41,6 +41,7 @@ All notable changes to this repository are documented in this file.
 ### Fixed
 
 - Terraform deploy and destroy configuration validation now accepts string values containing `[` or `{` and correctly rejects strings or objects passed where lists or objects are required.
+- When a requested Terraform output is missing, the Terraform deploy job's output export now fails with "Cannot find variable '<name>'" instead of a generic `ScriptHalted` error.
 
 ## 0.4.0 - 2026-10-23
 
