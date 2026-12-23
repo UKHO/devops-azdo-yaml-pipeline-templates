@@ -267,6 +267,17 @@ $invalidTestCases = @(
     ErrorMessage = "Invalid JobsVariableMappings: must be a list of variable mappings. See: docs/definition_docs/shared/jobs_variable_mappings.md"
   },
   @{
+    Description = "ERROR: JobsVariableMappings is an empty string instead of a list"
+    Parameters = @{
+      EnvironmentName = "compile-tests-only"
+      TerraformDestroyConfig = @{
+        AzDOEnvironmentName = "compile-tests-only"
+        JobsVariableMappings = ""
+      }
+    }
+    ErrorMessage = "Invalid JobsVariableMappings: must be a list of variable mappings. See: docs/definition_docs/shared/jobs_variable_mappings.md"
+  },
+  @{
     Description = "ERROR: JobsVariableMappings entry has more than one of template, name or group"
     Parameters = @{
       EnvironmentName = "compile-tests-only"

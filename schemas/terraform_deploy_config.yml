@@ -58,7 +58,7 @@ jobs:
               - ${{ if or(not(mapping.Key), not(mapping.Value), eq(mapping.Key, ''), eq(mapping.Value, '')) }}:
                   - "'${{ parameters.EnvironmentName }}' environment error: EnvironmentVariableMappings is not correct. Key: '${{ mapping.Key }}'. Value: '${{ mapping.Value }}'. Must be an object of key/value pairs.": "Error"
 
-  - ${{ if parameters.TerraformDeploymentConfig.JobsVariableMappings }}: # Only run validation if the optional parameter is present
+  - ${{ if ne(convertToJson(parameters.TerraformDeploymentConfig.JobsVariableMappings), 'null') }}: # Validate whenever the key is supplied, even if the value is empty or falsy
       - template: /schemas/jobs_variable_mappings.yml
         parameters:
           JobsVariableMappings: ${{ parameters.TerraformDeploymentConfig.JobsVariableMappings }}

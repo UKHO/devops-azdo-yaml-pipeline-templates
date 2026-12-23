@@ -49,7 +49,7 @@ jobs:
                     : "Error"
 
 
-  - ${{ if parameters.TerraformDestroyConfig.JobsVariableMappings }}:
+  - ${{ if ne(convertToJson(parameters.TerraformDestroyConfig.JobsVariableMappings), 'null') }}: # Validate whenever the key is supplied, even if the value is empty or falsy
       - template: /schemas/jobs_variable_mappings.yml
         parameters:
           JobsVariableMappings: ${{ parameters.TerraformDestroyConfig.JobsVariableMappings }}

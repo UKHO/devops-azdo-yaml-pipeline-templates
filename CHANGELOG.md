@@ -44,7 +44,7 @@ All notable changes to this repository are documented in this file.
 
 - Terraform deploy and destroy configuration validation now accepts string values containing `[` or `{` and correctly rejects strings or objects passed where lists or objects are required.
 - When a requested Terraform output is missing, the Terraform deploy job's output export now fails with "Cannot find variable '<name>'" instead of a generic `ScriptHalted` error.
-- The Terraform deploy and destroy jobs now validate `JobsVariableMappings` and reject an entry that combines more than one of `template`, `name` or `group`. The variable expansion is now shared by the build, deploy, destroy and manual verification jobs.
+- The Terraform deploy and destroy jobs now validate `JobsVariableMappings` and reject an entry that combines more than one of `template`, `name` or `group`. If an entry is rejected, split it into separate list items, one each for the `template`, `name` or `group`.
 
 ## 0.4.0 - 2026-10-23
 
