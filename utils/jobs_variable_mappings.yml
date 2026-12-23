@@ -1,0 +1,36 @@
+# Azure DevOps Template: JobsVariableMappings
+#
+# Purpose:
+#   Renders a JobsVariableMappings list as job variables, in the order given. Variable groups and inline
+#   variables are added as they are, and variable templates are included from the consuming repository.
+#   Used in the `variables` block of the jobs that accept JobsVariableMappings.
+#
+# Parameters:
+#   - JobsVariableMappings (object, optional): The list of mappings. Each entry is one of
+#     `group`, `name` (with `value`), or `template`. Default: [].
+#
+# Example Usage:
+#   variables:
+#     - template: /utils/jobs_variable_mappings.yml
+#       parameters:
+#         JobsVariableMappings: ${{ parameters.JobsVariableMappings }}
+#
+# Notes:
+#   - Does not validate the list. Validate it with schemas/jobs_variable_mappings.yml, rendered at the
+#     jobs level before the job that uses this template. Validation is not possible here because this
+#     template is rendered inside the job, after the variable templates have been loaded.
+#   - Template paths get '@self' added, so they resolve from the root of the consuming repository.
+#   - A single entry with more than one of `template`, `name` or `group` is invalid and is rejected by the schema.
+
+parameters:
+  - name: JobsVariableMappings
+    type: object
+    default: []
+    displayName: 'List of job variable mappings (group, name and value, or template entries).'
+
+variables:
+  - ${{ each mapping in parameters.JobsVariableMappings }}:
+      - ${{ if mapping.template }}:
+          - template: ${{ mapping.template }}@self
+      - ${{ if or(mapping.name, mapping.group) }}:
+          - ${{ mapping }}

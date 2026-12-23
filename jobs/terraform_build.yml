@@ -100,11 +100,9 @@ jobs:
         readonly: true
       # Entries are validated by /schemas/terraform_build.yml (rendered before this job)
       - ${{ if parameters.JobsVariableMappings }}:
-          - ${{ each mapping in parameters.JobsVariableMappings }}:
-              - ${{ if mapping.template }}:
-                  - template: ${{ mapping.template }}@self
-              - ${{ if or(mapping.name, mapping.group) }}:
-                  - ${{ mapping }}
+          - template: /utils/jobs_variable_mappings.yml
+            parameters:
+              JobsVariableMappings: ${{ parameters.JobsVariableMappings }}
 
     steps:
       - checkout: self

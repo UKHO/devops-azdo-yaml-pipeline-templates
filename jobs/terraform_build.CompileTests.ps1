@@ -350,13 +350,6 @@ $invalidTestCases = @(
     ErrorMessage = "Invalid JobsVariableMappings: each entry must specify only one of 'template', 'name', or 'group'. See: docs/definition_docs/shared/jobs_variable_mappings.md"
   },
   @{
-    Description = "with invalid job variable mapping"
-    Parameters = @{
-      JobsVariableMappings = "- { value: missing-name }"
-    }
-    ErrorMessage = "Invalid JobsVariableMappings: each entry must specify 'template', 'name', or 'group'. See: docs/definition_docs/shared/jobs_variable_mappings.md"
-  },
-  @{
     Description = "with job variable mappings that are not a list"
     Parameters = @{
       JobsVariableMappings = "{ name: Example, value: ExampleValue }"

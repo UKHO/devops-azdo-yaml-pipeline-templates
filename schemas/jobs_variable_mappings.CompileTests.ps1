@@ -88,6 +88,13 @@ $invalidTestCases = @(
     ErrorMessage = "Invalid JobsVariableMappings: each entry must specify only one of 'template', 'name', or 'group'. $seeDocs"
   },
   @{
+    Description = "with a template and group in one mapping"
+    Parameters = @{
+      JobsVariableMappings = "- { template: variables.yml, group: ExampleVG1 }"
+    }
+    ErrorMessage = "Invalid JobsVariableMappings: each entry must specify only one of 'template', 'name', or 'group'. $seeDocs"
+  },
+  @{
     Description = "with an empty variable template path"
     Parameters = @{
       JobsVariableMappings = "- { template: '' }"

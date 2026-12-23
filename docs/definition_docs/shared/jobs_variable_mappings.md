@@ -1,6 +1,6 @@
 # JobsVariableMappings
 
-`JobsVariableMappings` adds variable groups, variable templates and inline variables to the `variables` block of the `terraform_build` and `manual_verification` jobs. It is an optional job parameter and defaults to an empty list. Omit it, or leave it empty, when no variables are needed.
+`JobsVariableMappings` adds variable groups, variable templates and inline variables to the `variables` block of the `terraform_build`, `terraform_deploy`, `terraform_destroy` and `manual_verification` jobs. For deploy and destroy it is set in `TerraformDeploymentConfig` and `TerraformDestroyConfig`. It is an optional job parameter and defaults to an empty list. Omit it, or leave it empty, when no variables are needed.
 
 Entries are added in list order, after the job's own variables. A job variable overrides a pipeline or stage variable with the same name, so avoid using the job's internal variable names.
 
