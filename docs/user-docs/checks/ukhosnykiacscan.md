@@ -70,6 +70,8 @@ Checks:
     SeverityThreshold: high
 ```
 
+**Live example**: [`tests/jobs/terraform_build/checks_ukho_snyk_iac_scan_severity_medium_below_threshold_test.yml`](../../../tests/jobs/terraform_build/checks_ukho_snyk_iac_scan_severity_medium_below_threshold_test.yml) (Medium issues pass a `high` threshold), and [`tests/jobs/terraform_build/checks_ukho_snyk_iac_scan_severity_high_at_threshold_test.yml`](../../../tests/jobs/terraform_build/checks_ukho_snyk_iac_scan_severity_high_at_threshold_test.yml) (a High issue is flagged at a `high` threshold)
+
 ### Warn Instead of Fail
 
 ```yaml
@@ -91,6 +93,8 @@ Checks:
     Organization: my-team
     AdditionalArguments: --report --target-name=my-infrastructure
 ```
+
+There is no automated test for the upload; check the project appears in your Snyk organisation after the first run.
 
 ---
 

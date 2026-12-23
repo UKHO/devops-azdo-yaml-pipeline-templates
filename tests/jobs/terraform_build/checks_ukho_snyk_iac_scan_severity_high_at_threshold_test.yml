@@ -1,0 +1,54 @@
+resources:
+  repositories:
+    - repository: AzDOPipelineTemplates
+      type: github
+      endpoint: UKHO
+      name: UKHO/devops-azdo-yaml-pipeline-templates
+      ref: ${{ variables['Build.SourceBranch'] }} # Build.SourceBranch doesn't work when you click 'Validate' must click the 'Download full YAML' button as it triggers a build
+
+pool:
+  name: 'Mare Nectaris'
+
+trigger: none
+
+pr:
+  branches:
+    include:
+      - main
+  drafts: false
+
+variables:
+  - group: DevOpsChapterAzureSubscription
+
+# The fixture has only a High finding, so a High threshold must flag it.
+# TreatAsWarnings keeps the run green; ValidateResults asserts the warning was raised.
+jobs:
+  - template: jobs/terraform_build.yml@AzDOPipelineTemplates
+    parameters:
+      TerraformVersion: 1.13.0
+      RelativePathToTerraformFiles: tests/shared_resources/snyk_iac/high
+      Checks:
+        - Check: UkhoSnykIacScan
+          ServiceConnection: Snyk
+          Organization: $(SnykOrgId)
+          SeverityThreshold: high
+          TreatAsWarnings: true
+
+  - job: ValidateResults
+    dependsOn:
+      - TerraformBuild_TerraformArtifact
+    variables:
+      - name: TerraformBuildResult
+        value: $[ dependencies.TerraformBuild_TerraformArtifact.result ]
+        readonly: true
+    steps:
+      - pwsh: |
+          if ($env:TERRAFORM_BUILD_RESULT -ne 'SucceededWithIssues') {
+            throw "Expected UkhoSnykIacScan to flag a High finding at a High threshold (SucceededWithIssues), got '$env:TERRAFORM_BUILD_RESULT'."
+          }
+        displayName: 'Assert UkhoSnykIacScan reported a warning'
+        env:
+          TERRAFORM_BUILD_RESULT: $(TerraformBuildResult)
+      - template: tasks/download_pipeline_artifact.yml@AzDOPipelineTemplates
+        parameters:
+          ArtifactName: TerraformArtifact
