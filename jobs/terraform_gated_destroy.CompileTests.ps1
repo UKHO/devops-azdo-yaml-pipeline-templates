@@ -158,6 +158,28 @@ $validTestCases = @(
     ExpectedYAML = @(
       "inputs:*TerraformVersion:* 1.6.0"
     )
+  },
+  @{
+    # Mappings must reach both the destroy plan and the destroy jobs, in order. The manual
+    # verification job gets its own TerraformPlanSummary mapping, not the consumer's.
+    # The job template adds '@self' to template mappings; the leading '/' resolves from the repository root.
+    # Inline mappings use [ordered] so 'name' is serialised before 'value'.
+    Description = "PlanVerifyDestroy passes mixed JobsVariableMappings to the plan and destroy jobs, in order"
+    Parameters = @{
+      EnvironmentName = "staging"
+      TerraformDestroyConfig = @{
+        AzDOEnvironmentName = "compile-tests-only"
+        RunMode = "PlanVerifyDestroy"
+        JobsVariableMappings = @(
+          @{ group = "CommonVariables" }
+          @{ template = "/tests/pipelines/terraform_pipeline/variables.yml" }
+          [ordered]@{ name = "DestroyExample"; value = "DestroyValue" }
+        )
+      }
+    }
+    ExpectedYAML = @(
+      "deployment: TerraformDestroyPlan_TerraformArtifact*group: CommonVariables*name: TemplateTest*value: ThisIsATemplateVariable*name: DestroyExample*value: DestroyValue*job: ManualVerification_TerraformArtifact*name: TerraformPlanSummary*deployment: TerraformDestroyDestroy_TerraformArtifact*group: CommonVariables*name: TemplateTest*value: ThisIsATemplateVariable*name: DestroyExample*value: DestroyValue"
+    )
   }
 )
 

@@ -164,6 +164,60 @@ $validTestCases = @(
     ExpectedYAML = @(
       "inputs:*TerraformVersion:* 1.6.0"
     )
+  },
+  @{
+    # The job template adds '@self' to template mappings, so don't add a repository here.
+    # The leading '/' resolves from the repository root.
+    # Inline mappings use [ordered] so 'name' is serialised before 'value'; Azure DevOps
+    # reads a variable entry by its first key and rejects a 'value'-first mapping.
+    Description = "Plan mode with mixed variable groups, template and inline variables (in order)"
+    Parameters = @{
+      EnvironmentName = "dev"
+      TerraformDestroyConfig = @{
+        AzDOEnvironmentName = "compile-tests-only"
+        JobsVariableMappings = @(
+          @{ group = "CommonVariables" }
+          @{ template = "/tests/pipelines/terraform_pipeline/variables.yml" }
+          [ordered]@{ name = "DestroyExample"; value = "DestroyValue" }
+          @{ group = "EnvironmentVariables" }
+        )
+      }
+    }
+    ExpectedYAML = @(
+      "TerraformDestroyPlan_TerraformArtifact*group: CommonVariables*name: TemplateTest*value: ThisIsATemplateVariable*name: DestroyExample*value: DestroyValue*group: EnvironmentVariables"
+    )
+  },
+  @{
+    Description = "Destroy mode with mixed variable groups, template and inline variables (in order)"
+    Parameters = @{
+      TerraformDestroyMode = "Destroy"
+      EnvironmentName = "dev"
+      TerraformDestroyConfig = @{
+        AzDOEnvironmentName = "compile-tests-only"
+        JobsVariableMappings = @(
+          @{ template = "/tests/pipelines/terraform_pipeline/variables.yml" }
+          @{ group = "CommonVariables" }
+          [ordered]@{ name = "DestroyExample"; value = "DestroyValue" }
+        )
+      }
+    }
+    ExpectedYAML = @(
+      "TerraformDestroyDestroy_TerraformArtifact*name: TemplateTest*value: ThisIsATemplateVariable*group: CommonVariables*name: DestroyExample*value: DestroyValue"
+    )
+  },
+  @{
+    Description = "Destroy mode with empty JobsVariableMappings keeps the default variables"
+    Parameters = @{
+      TerraformDestroyMode = "Destroy"
+      EnvironmentName = "dev"
+      TerraformDestroyConfig = @{
+        AzDOEnvironmentName = "compile-tests-only"
+        JobsVariableMappings = @()
+      }
+    }
+    ExpectedYAML = @(
+      "TerraformDestroyDestroy_TerraformArtifact*name: TerraformWorkingDirectory"
+    )
   }
 )
 

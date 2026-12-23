@@ -15,9 +15,16 @@ function New-EnvironmentConfigYaml
   [CmdletBinding()]
   param(
     [string]$Name,
-    [string]$DependsOn = "Build_Terraform"
+    [string]$DependsOn = "Build_Terraform",
+    # Optional JobsVariableMappings entries, one YAML list item per string
+    [string[]]$JobsVariableMappings = @()
   )
   $nameLine = if ($Name) { "- Name: $Name`n  " } else { "- " }
+  $mappingLines = if ($JobsVariableMappings.Count -gt 0)
+  {
+    "`n    JobsVariableMappings:" + (($JobsVariableMappings | ForEach-Object { "`n      $_" }) -join '')
+  }
+  else { "" }
   return @"
 ${nameLine}Stage:
     DependsOn:
@@ -25,7 +32,7 @@ ${nameLine}Stage:
     Condition: succeeded('$DependsOn')
   TerraformDeploymentConfig:
     AzDOEnvironmentName: compile-tests-only
-    RunMode: PlanOnly
+    RunMode: PlanOnly$mappingLines
 "@
 }
 
@@ -57,6 +64,25 @@ $validTestCases = @(
     }
     ExpectedYaml = @(
       "- stage: Build_Terraform*TerraformVersion:* 1.6.0*- stage: Deploy_dev_Terraform*TerraformVersion:* 1.6.0"
+    )
+  },
+  @{
+    # Each environment's JobsVariableMappings must reach that environment's deployment job only, in order.
+    Description = "each environment's JobsVariableMappings reach its own deployment job, in order"
+    Parameters = @{
+      EnvironmentConfigs = (New-EnvironmentConfigYaml -Name "dev" -JobsVariableMappings @(
+          "- group: DevVariables"
+          "- template: /tests/pipelines/terraform_pipeline/variables.yml"
+          "- name: DevExample"
+          "  value: DevValue"
+        )) + "`n" + (New-EnvironmentConfigYaml -Name "prod" -DependsOn "Deploy_dev_Terraform" -JobsVariableMappings @(
+          "- name: ProdExample"
+          "  value: ProdValue"
+          "- group: ProdVariables"
+        ))
+    }
+    ExpectedYaml = @(
+      "- stage: Deploy_dev_Terraform*group: DevVariables*name: TemplateTest*value: ThisIsATemplateVariable*name: DevExample*value: DevValue*- stage: Deploy_prod_Terraform*name: ProdExample*value: ProdValue*group: ProdVariables"
     )
   }
 )

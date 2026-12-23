@@ -92,6 +92,26 @@ $validTestCases = @(
       "ManualVerification_InfrastructureArtifact"
       "TerraformDeployApply_InfrastructureArtifact"
     )
+  },
+  @{
+    # Also compared against jobs/terraform_gated_deployment.yml by the parity check below.
+    Description = "PlanVerifyApply passes mixed JobsVariableMappings to the plan and apply jobs, in order"
+    Parameters = @{
+      EnvironmentName = "staging"
+      TerraformDeploymentConfig = @{
+        AzDOEnvironmentName = "compile-tests-only"
+        RunMode = "PlanVerifyApply"
+        VerificationMode = "VerifyOnAny"
+        JobsVariableMappings = @(
+          @{ group = "CommonVariables" }
+          @{ template = "/tests/pipelines/terraform_pipeline/variables.yml" }
+          [ordered]@{ name = "DeployExample"; value = "DeployValue" }
+        )
+      }
+    }
+    ExpectedYAML = @(
+      "deployment: TerraformDeployPlan_TerraformArtifact*group: CommonVariables*name: TemplateTest*value: ThisIsATemplateVariable*name: DeployExample*value: DeployValue*deployment: TerraformDeployApply_TerraformArtifact*group: CommonVariables*name: TemplateTest*value: ThisIsATemplateVariable*name: DeployExample*value: DeployValue"
+    )
   }
 )
 
