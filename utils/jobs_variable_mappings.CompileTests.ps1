@@ -69,7 +69,8 @@ $invalidTestCases = @(
     Parameters = @{
       JobsVariableMappings = "- { template: /tests/does_not_exist/variables.yml }"
     }
-    ErrorMessage = "does_not_exist/variables.yml"
+    # Omits the harness-specific pipeline file prefix and the commit id that follow the message
+    ErrorMessage = "Could not find /tests/does_not_exist/variables.yml in repository self hosted on https://github.com/"
   }
 )
 
