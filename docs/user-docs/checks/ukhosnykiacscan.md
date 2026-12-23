@@ -70,7 +70,12 @@ Checks:
     SeverityThreshold: high
 ```
 
-**Live example**: [`tests/jobs/terraform_build/checks_ukho_snyk_iac_scan_severity_medium_below_threshold_test.yml`](../../../tests/jobs/terraform_build/checks_ukho_snyk_iac_scan_severity_medium_below_threshold_test.yml) (Medium issues pass a `high` threshold), and [`tests/jobs/terraform_build/checks_ukho_snyk_iac_scan_severity_high_at_threshold_test.yml`](../../../tests/jobs/terraform_build/checks_ukho_snyk_iac_scan_severity_high_at_threshold_test.yml) (a High issue is flagged at a `high` threshold)
+**Live example**:
+
+- [`tests/jobs/terraform_build/checks_ukho_snyk_iac_scan_severity_medium_below_threshold_test.yml`](../../../tests/jobs/terraform_build/checks_ukho_snyk_iac_scan_severity_medium_below_threshold_test.yml): a Medium issue passes a `high` threshold
+- [`tests/jobs/terraform_build/checks_ukho_snyk_iac_scan_severity_medium_at_threshold_test.yml`](../../../tests/jobs/terraform_build/checks_ukho_snyk_iac_scan_severity_medium_at_threshold_test.yml): a Medium issue is flagged at a `medium` threshold
+- [`tests/jobs/terraform_build/checks_ukho_snyk_iac_scan_severity_high_below_threshold_test.yml`](../../../tests/jobs/terraform_build/checks_ukho_snyk_iac_scan_severity_high_below_threshold_test.yml): a High issue passes a `critical` threshold
+- [`tests/jobs/terraform_build/checks_ukho_snyk_iac_scan_severity_high_at_threshold_test.yml`](../../../tests/jobs/terraform_build/checks_ukho_snyk_iac_scan_severity_high_at_threshold_test.yml): a High issue is flagged at a `high` threshold
 
 ### Warn Instead of Fail
 
