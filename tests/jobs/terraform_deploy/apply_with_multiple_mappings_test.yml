@@ -41,11 +41,14 @@ jobs:
           - group: DevOpsChapterAzureSubscription
           - group: ExampleVG1
           - group: ExampleVG2
+          - template: /tests/pipelines/terraform_pipeline/variables.yml
           - name: Example
             value: ExampleValue
         EnvironmentVariableMappings:
           TF_VAR_MinRandom: 1000
           TF_VAR_MaxRandom: 100000
+          TF_VAR_MappedInlineValue: $(Example)
+          TF_VAR_MappedTemplateValue: $(TemplateTest)
         VariableFiles:
           - config/common.tfvars
           - config/discovery.tfvars
