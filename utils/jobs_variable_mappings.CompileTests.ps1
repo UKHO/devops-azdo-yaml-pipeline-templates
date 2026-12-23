@@ -12,6 +12,8 @@ $repoRoot = git rev-parse --show-toplevel
 # project. Variable groups are covered at job level by the job tests (for example jobs/terraform_deploy.CompileTests.ps1).
 # Inline mappings use [ordered] so 'name' is serialised before 'value'; Azure DevOps reads a variable entry by
 # its first key and rejects a 'value'-first mapping.
+# The framework serialises a top-level array parameter through the pipeline, which turns a one-element array into
+# an object and an empty array into an empty string, so single-entry and empty lists are written as YAML strings.
 
 $validTestCases = @(
   @{
@@ -21,7 +23,7 @@ $validTestCases = @(
   @{
     Description = "with an empty list"
     Parameters = @{
-      JobsVariableMappings = @()
+      JobsVariableMappings = "[]"
     }
   },
   @{
@@ -40,9 +42,7 @@ $validTestCases = @(
   @{
     Description = "with a variable template from the consuming repository"
     Parameters = @{
-      JobsVariableMappings = @(
-        @{ template = "/tests/pipelines/terraform_pipeline/variables.yml" }
-      )
+      JobsVariableMappings = "- { template: /tests/pipelines/terraform_pipeline/variables.yml }"
     }
     ExpectedYaml = @(
       "name: TemplateTest*value: ThisIsATemplateVariable"
@@ -67,9 +67,7 @@ $invalidTestCases = @(
   @{
     Description = "ERROR: variable template does not exist in the consuming repository"
     Parameters = @{
-      JobsVariableMappings = @(
-        @{ template = "/tests/does_not_exist/variables.yml" }
-      )
+      JobsVariableMappings = "- { template: /tests/does_not_exist/variables.yml }"
     }
     ErrorMessage = "does_not_exist/variables.yml"
   }
