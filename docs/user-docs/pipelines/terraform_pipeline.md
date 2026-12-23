@@ -37,6 +37,12 @@ The `EnvironmentConfigs` object is the heart of this pipeline. For its full stru
 
 ---
 
+## Prerequisites
+
+- The [**Terraform** extension by Microsoft DevLabs](https://marketplace.visualstudio.com/items?itemName=ms-devlabs.custom-terraform-tasks) (`ms-devlabs.custom-terraform-tasks`) installed in your Azure DevOps organisation. It is free and open source, and provides the `TerraformInstaller@1` task that installs the Terraform CLI. Without it the pipeline fails to queue.
+
+---
+
 ## Setup Requirements
 
 - **Repository resource** — You **must** declare the repository resource named exactly `AzDOPipelineTemplates` (shown above); the pipeline checks it out to access helper scripts.

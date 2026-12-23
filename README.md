@@ -74,7 +74,7 @@ These templates are built on a few deliberate principles. Each links to its full
 - [**Fully-declared, self-documenting parameters**](docs/developers/explanation/design-philosophy.md#fully-declared-self-documenting-parameters): required inputs have no default and fail loudly; the declaration is the contract.
 - [**Protected internal state**](docs/developers/explanation/design-philosophy.md#protect-template-internal-state): template-internal variables are `readonly`, so consumers cannot silently override them.
 - [**Defensive rendering**](docs/developers/explanation/design-philosophy.md#defensive-safe-rendering): templates produce valid output or a clear compile-time error, never something subtly wrong.
-- [**Cross-platform and open-source**](docs/developers/explanation/design-philosophy.md#cross-platform-and-open-source-by-default): run on Windows and Linux agents, preferring built-in or open-source tasks over paid Marketplace extensions.
+- [**Cross-platform and open-source**](docs/developers/explanation/design-philosophy.md#cross-platform-and-open-source-by-default): run on Windows and Linux agents, preferring built-in tasks or free, open-source extensions over paid Marketplace extensions, and listing every extension a template needs under Prerequisites.
 
 ## Feedback and contributing
 

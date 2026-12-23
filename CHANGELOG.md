@@ -37,6 +37,7 @@ All notable changes to this repository are documented in this file.
 - Documented how to tell a Terraform plan from an apply or destroy in Azure DevOps Environment history: both are deployments to the same Environment, so use the job name and result. See Reading Environment History in the manual verification flows page.
 - Documented that environment names and Terraform artifact names become part of generated stage and job names, so they may contain only letters, numbers and underscores; other characters such as hyphens make the pipeline fail to compile. See Names Used in Stage and Job Names in the user documentation.
 - Corrected the Terraform deploy, destroy, gated deployment and gated destroy job documentation: `EnvironmentName` is used in validation error messages, not in job names.
+- Documented the Azure DevOps extension the Terraform templates need. The Terraform pipeline page and the Terraform build, deploy, destroy, gated deployment and gated destroy job pages now have a Prerequisites section naming the free Microsoft DevLabs Terraform extension (`ms-devlabs.custom-terraform-tasks`, which provides `TerraformInstaller@1`), and the user documentation index has a Required Extensions table. This extension was already required; nothing else changed.
 
 ### Fixed
 

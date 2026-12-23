@@ -38,6 +38,12 @@ There is no `VerificationMode` option for destroy – verification behavior is d
 
 ---
 
+## Prerequisites
+
+- The [**Terraform** extension by Microsoft DevLabs](https://marketplace.visualstudio.com/items?itemName=ms-devlabs.custom-terraform-tasks) (`ms-devlabs.custom-terraform-tasks`) installed in your Azure DevOps organisation. It is free and open source, and provides the `TerraformInstaller@1` task that the plan and destroy jobs use to install the Terraform CLI. Without it the pipeline fails to queue.
+
+---
+
 ## What This Job Does
 
 Based on the `RunMode` configuration, this job creates one to three sub-jobs:

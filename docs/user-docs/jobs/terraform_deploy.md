@@ -46,6 +46,12 @@ The job is named `TerraformDeploy<TerraformDeployMode>_<TerraformArtifactName>`,
 
 ---
 
+## Prerequisites
+
+- The [**Terraform** extension by Microsoft DevLabs](https://marketplace.visualstudio.com/items?itemName=ms-devlabs.custom-terraform-tasks) (`ms-devlabs.custom-terraform-tasks`) installed in your Azure DevOps organisation. It is free and open source, and provides the `TerraformInstaller@1` task that installs the Terraform CLI. Without it the pipeline fails to queue.
+
+---
+
 ## Output Variables
 
 When `OutputVariables` are configured for an Apply job, Terraform outputs are exported after a successful apply as pipeline variables available to later jobs in the same stage or jobs in later stages.
