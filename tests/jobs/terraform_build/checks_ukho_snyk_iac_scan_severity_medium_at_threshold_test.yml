@@ -1,0 +1,92 @@
+resources:
+  repositories:
+    - repository: AzDOPipelineTemplates
+      type: github
+      endpoint: UKHO
+      name: UKHO/devops-azdo-yaml-pipeline-templates
+      ref: ${{ variables['Build.SourceBranch'] }} # Build.SourceBranch doesn't work when you click 'Validate' must click the 'Download full YAML' button as it triggers a build
+
+pool:
+  name: 'Mare Nectaris'
+
+trigger: none
+
+pr:
+  branches:
+    include:
+      - main
+  drafts: false
+
+variables:
+  - group: DevOpsChapterAzureSubscription
+
+# The fixture has only Medium findings, so a Medium threshold must flag them.
+# TreatAsWarnings keeps the run green; ValidateResults asserts the warning was raised.
+jobs:
+  - template: jobs/terraform_build.yml@AzDOPipelineTemplates
+    parameters:
+      TerraformVersion: 1.13.0
+      RelativePathToTerraformFiles: tests/shared_resources/snyk_iac/medium
+      Checks:
+        - Check: UkhoSnykIacScan
+          ServiceConnection: Snyk
+          Organization: $(SnykOrgId)
+          SeverityThreshold: medium
+          TreatAsWarnings: true
+
+  - job: ValidateResults
+    dependsOn:
+      - TerraformBuild_TerraformArtifact
+    variables:
+      - name: TerraformBuildResult
+        value: $[ dependencies.TerraformBuild_TerraformArtifact.result ]
+        readonly: true
+    steps:
+      - pwsh: |
+          if ($env:TERRAFORM_BUILD_RESULT -ne 'SucceededWithIssues') {
+            throw "Expected UkhoSnykIacScan to flag Medium findings at a Medium threshold (SucceededWithIssues), got '$env:TERRAFORM_BUILD_RESULT'."
+          }
+        displayName: 'Assert UkhoSnykIacScan reported a warning'
+        env:
+          TERRAFORM_BUILD_RESULT: $(TerraformBuildResult)
+      # SucceededWithIssues alone could come from a scan error or a missing report, so also confirm the attached
+      # report holds the expected finding at the expected severity and nothing more severe.
+      - pwsh: |
+          $ErrorActionPreference = 'Stop'
+          $severityRank = @{ low = 1; medium = 2; high = 3; critical = 4 }
+          $headers = @{ Authorization = "Bearer $env:SYSTEM_ACCESSTOKEN" }
+          $uri = '{0}{1}/_apis/build/builds/{2}/attachments/JSON_ATTACHMENT_TYPE?api-version=7.1' -f `
+            $env:COLLECTION_URI, [uri]::EscapeDataString($env:TEAM_PROJECT), $env:BUILD_ID
+
+          $attachment = (Invoke-RestMethod -Uri $uri -Headers $headers -Method Get).value |
+            Where-Object { $_.name -eq 'snyk-iac.json' } | Select-Object -First 1
+          if (-not $attachment) { throw "The 'snyk-iac.json' report was not attached to the run." }
+
+          $report = Invoke-RestMethod -Uri $attachment._links.self.href -Headers $headers -Method Get
+          if ($report -is [string]) { $report = $report | ConvertFrom-Json }
+          $results = @($report)
+          $scanErrors = @($results | Where-Object { $_.PSObject.Properties['error'] -and $_.error })
+          if ($scanErrors.Count -gt 0) { throw "The scan reported an error: $($scanErrors[0].error)" }
+
+          $issues = @($results | ForEach-Object { $_.infrastructureAsCodeIssues } | Where-Object { $_ })
+          Write-Host "Findings: $(($issues | ForEach-Object { "$($_.id) ($($_.severity))" }) -join ', ')"
+
+          if (-not ($issues | Where-Object { $_.id -eq $env:EXPECTED_RULE_ID -and $_.severity -eq $env:EXPECTED_SEVERITY })) {
+            throw "Expected finding $env:EXPECTED_RULE_ID at '$env:EXPECTED_SEVERITY' severity was not in the report."
+          }
+          $moreSevere = @($issues | Where-Object { $severityRank[$_.severity] -gt $severityRank[$env:EXPECTED_SEVERITY] })
+          if ($moreSevere.Count -gt 0) {
+            throw "The fixture should only have '$env:EXPECTED_SEVERITY' or lower findings, but found: $(($moreSevere | ForEach-Object { "$($_.id) ($($_.severity))" }) -join ', ')"
+          }
+          Write-Host "Found $env:EXPECTED_RULE_ID at '$env:EXPECTED_SEVERITY' severity, and nothing more severe."
+        displayName: 'Assert the Snyk report has the expected finding'
+        env:
+          EXPECTED_RULE_ID: SNYK-CC-TF-149
+          EXPECTED_SEVERITY: medium
+          SYSTEM_ACCESSTOKEN: $(System.AccessToken)
+          COLLECTION_URI: $(System.CollectionUri)
+          TEAM_PROJECT: $(System.TeamProject)
+          BUILD_ID: $(Build.BuildId)
+      - template: tasks/download_pipeline_artifact.yml@AzDOPipelineTemplates
+        parameters:
+          ArtifactName: TerraformArtifact
