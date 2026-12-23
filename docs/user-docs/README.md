@@ -63,6 +63,17 @@ Optional quality checks enabled through a build job's `Checks` parameter. See **
 | **[TerraformFormat](./checks/terraformformat.md)** | Fails when Terraform files are not formatted canonically |
 | **[UkhoSnykIacScan](./checks/ukhosnykiacscan.md)** | Scans Terraform for security misconfigurations with the UKHO Snyk scan task |
 
+## Required Extensions
+
+Most templates use only built-in Azure DevOps tasks. The ones below need an extension installed in your Azure DevOps organisation; each template's page lists it under **Prerequisites**.
+
+| Extension | Needed by |
+| --- | --- |
+| [Terraform (Microsoft DevLabs)](https://marketplace.visualstudio.com/items?itemName=ms-devlabs.custom-terraform-tasks) (`ms-devlabs.custom-terraform-tasks`), free and open source | Terraform Pipeline; Terraform Build, Deploy, Destroy, Gated Deployment (and its Gated Deploy alias) and Gated Destroy jobs |
+| UKHO Azure Pipeline Scan Task, see [UkhoSnykIacScan](./checks/ukhosnykiacscan.md#prerequisites) | Only if you opt in to the `UkhoSnykIacScan` check |
+
+The Manual Verification Job and the `TerraformFormat` check need no extension.
+
 ## 📦 Upgrade Guides
 
 Guides for upgrading between versions of this repository.

@@ -42,6 +42,12 @@ In `Plan` mode the job saves the destroy plan and publishes a summary of it as t
 
 ---
 
+## Prerequisites
+
+- The [**Terraform** extension by Microsoft DevLabs](https://marketplace.visualstudio.com/items?itemName=ms-devlabs.custom-terraform-tasks) (`ms-devlabs.custom-terraform-tasks`) installed in your Azure DevOps organisation. It is free and open source, and provides the `TerraformInstaller@1` task that installs the Terraform CLI. Without it the pipeline fails to queue.
+
+---
+
 ## Examples
 
 ### Plan Destroy

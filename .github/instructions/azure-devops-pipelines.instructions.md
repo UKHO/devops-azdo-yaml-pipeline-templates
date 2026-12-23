@@ -13,7 +13,7 @@ Read and apply the linked policies before creating or changing YAML:
 | Parameters, variables, anti-patterns, security, performance, cleanup and retries | [Template Conventions](../../docs/developers/reference/template-conventions.md) |
 | Compile-time guards, types, required fields and error messages | [Schema Validation](../../docs/developers/reference/schema-validation.md) |
 | Template layering and wrapping exceptions | [Double Wrapping](../../docs/developers/explanation/double-wrapping.md) |
-| Windows/Linux portability, agent pools and task-extension exceptions | [Design Philosophy](../../docs/developers/explanation/design-philosophy.md#cross-platform-and-open-source-by-default) |
+| Windows/Linux portability, agent pools, task extensions and their exceptions | [Design Philosophy](../../docs/developers/explanation/design-philosophy.md#cross-platform-and-open-source-by-default) |
 | Script language and path handling | [Scripts & Tooling](../../docs/developers/reference/scripts-and-tooling.md) |
 | Documentation placement and formats | [Documentation update instructions](update-documentation.instructions.md) |
 | Compile fixtures, assertions and green end-to-end pipelines | [Test a Template](../../docs/developers/how-to/test-a-template.md) |
@@ -38,4 +38,4 @@ The interface comment and check-page requirements live in [Documentation updates
 
 ## Terraform Installation
 
-Terraform commands use `cmdline`/`script` steps. Installing the CLI still requires the free Microsoft DevLabs Terraform extension supplying `TerraformInstaller@1`.
+Terraform commands use `cmdline`/`script` steps. Installing the CLI still requires the free Microsoft DevLabs Terraform extension supplying `TerraformInstaller@1`; it is listed under Prerequisites on the Terraform job and pipeline pages.

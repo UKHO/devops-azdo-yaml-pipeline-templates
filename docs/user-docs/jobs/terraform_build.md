@@ -49,6 +49,13 @@ The job is named `TerraformBuild_<ArtifactName>`. See [Names Used in Stage and J
 
 ---
 
+## Prerequisites
+
+- The [**Terraform** extension by Microsoft DevLabs](https://marketplace.visualstudio.com/items?itemName=ms-devlabs.custom-terraform-tasks) (`ms-devlabs.custom-terraform-tasks`) installed in your Azure DevOps organisation. It is free and open source, and provides the `TerraformInstaller@1` task that installs the Terraform CLI. Without it the pipeline fails to queue.
+- Any checks you list in `Checks` may need more; see each check's page.
+
+---
+
 ## Supported Checks
 
 The `Checks` parameter accepts the following checks. See [Build Checks](../checks/README.md) for how checks run and the settings every check shares.
