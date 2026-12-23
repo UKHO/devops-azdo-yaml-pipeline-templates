@@ -105,68 +105,12 @@ $invalidTestCases = @(
     ErrorMessage = "Invalid JobsVariableMappings: must be a list of variable mappings. See: docs/definition_docs/shared/jobs_variable_mappings.md"
   },
   @{
-    Description = "with a scalar variable mapping"
-    Parameters = @{
-      Checks = "[]"
-      JobsVariableMappings = "- Example"
-    }
-    ErrorMessage = "Invalid JobsVariableMappings: each entry must be an object. See: docs/definition_docs/shared/jobs_variable_mappings.md"
-  },
-  @{
-    Description = "with an unrecognized variable mapping"
-    Parameters = @{
-      Checks = "[]"
-      JobsVariableMappings = "- value: ExampleValue"
-    }
-    ErrorMessage = "Invalid JobsVariableMappings: each entry must specify 'template', 'name', or 'group'. See: docs/definition_docs/shared/jobs_variable_mappings.md"
-  },
-  @{
     Description = "with multiple mapping kinds in one entry"
     Parameters = @{
       Checks = "[]"
       JobsVariableMappings = "- { name: Example, group: ExampleVG1 }"
     }
     ErrorMessage = "Invalid JobsVariableMappings: each entry must specify only one of 'template', 'name', or 'group'. See: docs/definition_docs/shared/jobs_variable_mappings.md"
-  },
-  @{
-    Description = "with a template and name in one mapping"
-    Parameters = @{
-      Checks = "[]"
-      JobsVariableMappings = "- { template: variables.yml, name: Example }"
-    }
-    ErrorMessage = "Invalid JobsVariableMappings: each entry must specify only one of 'template', 'name', or 'group'. See: docs/definition_docs/shared/jobs_variable_mappings.md"
-  },
-  @{
-    Description = "with a template and group in one mapping"
-    Parameters = @{
-      Checks = "[]"
-      JobsVariableMappings = "- { template: variables.yml, group: ExampleVG1 }"
-    }
-    ErrorMessage = "Invalid JobsVariableMappings: each entry must specify only one of 'template', 'name', or 'group'. See: docs/definition_docs/shared/jobs_variable_mappings.md"
-  },
-  @{
-    Description = "with an empty variable template path"
-    Parameters = @{
-      Checks = "[]"
-      JobsVariableMappings = "- { template: '' }"
-    }
-    ErrorMessage = "Invalid JobsVariableMappings: 'template' must be a non-empty string. See: docs/definition_docs/shared/jobs_variable_mappings.md"
-  },
-  @{
-    Description = "with a non-string variable name"
-    Parameters = @{
-      Checks = "[]"
-      JobsVariableMappings = "- { name: [Example] }"
-    }
-    ErrorMessage = "Invalid JobsVariableMappings: 'name' must be a non-empty string. See: docs/definition_docs/shared/jobs_variable_mappings.md"
-  },
-  @{
-    Description = "with an empty variable group name"
-    Parameters = @{
-      Checks = "[]"
-      JobsVariableMappings = "- { group: '' }"
-    }
-    ErrorMessage = "Invalid JobsVariableMappings: 'group' must be a non-empty string. See: docs/definition_docs/shared/jobs_variable_mappings.md"
   },
   @{
     Description = "with a string instead of a list"

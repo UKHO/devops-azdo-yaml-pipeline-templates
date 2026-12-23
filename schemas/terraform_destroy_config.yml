@@ -49,6 +49,11 @@ jobs:
                     : "Error"
 
 
+  - ${{ if parameters.TerraformDestroyConfig.JobsVariableMappings }}:
+      - template: /schemas/jobs_variable_mappings.yml
+        parameters:
+          JobsVariableMappings: ${{ parameters.TerraformDestroyConfig.JobsVariableMappings }}
+
   - ${{ if parameters.TerraformDestroyConfig.VariableFiles }}:
       - ${{ if not(startsWith(convertToJson(parameters.TerraformDestroyConfig.VariableFiles), '[')) }}:
           - "'${{ parameters.EnvironmentName }}' environment error: VariableFiles is not correct. Must be a list of string values.": "Error"

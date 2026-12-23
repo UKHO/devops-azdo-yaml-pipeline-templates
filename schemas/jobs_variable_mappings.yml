@@ -1,6 +1,7 @@
 # Schema Template: Jobs Variable Mappings
 # Validates a `JobsVariableMappings` list for job templates that add it to their `variables` block.
-# Used by schemas/terraform_build.yml and jobs/manual_verification.yml.
+# Used by schemas/terraform_build.yml, schemas/terraform_deploy_config.yml, schemas/terraform_destroy_config.yml
+# and jobs/manual_verification.yml. The jobs render the list with utils/jobs_variable_mappings.yml.
 # Definition: docs/definition_docs/shared/jobs_variable_mappings.md
 #
 # Used at the jobs level, before the job that consumes the list, so it renders nothing when the list is valid.

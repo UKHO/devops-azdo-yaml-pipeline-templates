@@ -523,6 +523,31 @@ $invalidTestCases = @(
       TerraformDeploymentConfig = @{ }
     }
     ErrorMessage = "AzDOEnvironmentName is not properly defined and is a required field"
+  },
+  # Entries are validated by schemas/jobs_variable_mappings.yml; the cases there cover each rule.
+  @{
+    Description = "ERROR: JobsVariableMappings is an object instead of a list"
+    Parameters = @{
+      EnvironmentName = "compile-tests-only"
+      TerraformDeploymentConfig = @{
+        AzDOEnvironmentName = "compile-tests-only"
+        JobsVariableMappings = @{ name = "Example"; value = "ExampleValue" }
+      }
+    }
+    ErrorMessage = "Invalid JobsVariableMappings: must be a list of variable mappings. See: docs/definition_docs/shared/jobs_variable_mappings.md"
+  },
+  @{
+    Description = "ERROR: JobsVariableMappings entry has more than one of template, name or group"
+    Parameters = @{
+      EnvironmentName = "compile-tests-only"
+      TerraformDeploymentConfig = @{
+        AzDOEnvironmentName = "compile-tests-only"
+        JobsVariableMappings = @(
+          @{ template = "/tests/pipelines/terraform_pipeline/variables.yml"; group = "ExampleVG1" }
+        )
+      }
+    }
+    ErrorMessage = "Invalid JobsVariableMappings: each entry must specify only one of 'template', 'name', or 'group'. See: docs/definition_docs/shared/jobs_variable_mappings.md"
   }
 )
 
